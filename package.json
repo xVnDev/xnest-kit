@@ -27,11 +27,11 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsdown",
-    "lint": "echo \"lint not configured yet\"",
+    "lint": "oxlint . --type-aware --deny-warnings",
     "typecheck": "echo \"typecheck not configured yet\"",
     "test": "echo \"test not configured yet\"",
-    "format": "echo \"format not configured yet\"",
-    "format:check": "echo \"format:check not configured yet\""
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
