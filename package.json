@@ -275,7 +275,7 @@
     "build": "tsdown --config tsdown.config.ts",
     "lint": "oxlint . --type-aware --deny-warnings --config .oxlintrc.json --tsconfig tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --config vitest.config.ts",
+    "test": "npm run build && vitest run --config vitest.config.ts",
     "format": "prettier --write . --ignore-path .prettierignore",
     "format:check": "prettier --check . --ignore-path .prettierignore"
   },
