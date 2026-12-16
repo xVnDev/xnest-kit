@@ -273,6 +273,7 @@
   },
   "scripts": {
     "build": "tsdown --config tsdown.config.ts",
+    "example:nest12:build": "npm run build -w examples/nest12-app",
     "lint": "oxlint . --type-aware --deny-warnings --config .oxlintrc.json --tsconfig tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && vitest run --config vitest.config.ts",
