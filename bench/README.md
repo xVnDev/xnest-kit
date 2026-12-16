@@ -12,10 +12,12 @@ npm run bench:smoke    # short, deterministic CPU-only smoke run (used by CI)
 npm run bench:compare  # compare a candidate run with the committed baseline
 ```
 
-`bench:compare` accepts an optional path to a candidate JSON file and exits
-non-zero when any metric regresses by more than `BENCH_REGRESSION_THRESHOLD`
-(default `0.2`, i.e. 20%). With no argument it compares the baseline with
-itself and passes.
+`bench:compare` accepts an optional candidate file name (for example
+`candidate.json`) that must be a plain `.json` file directly inside `bench/`.
+Paths with separators, `..`, or characters outside `[A-Za-z0-9._-]` are
+rejected. It exits non-zero when any metric regresses by more than
+`BENCH_REGRESSION_THRESHOLD` (default `0.2`, i.e. 20%). With no argument it
+compares the baseline with itself and passes.
 
 Each benchmark prints one JSON object on stdout:
 
