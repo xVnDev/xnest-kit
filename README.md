@@ -57,6 +57,12 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## CI and releases
+
+CI runs lint, typecheck, tests, and build on pushes and pull requests to `dev`/`master` across the supported Node LTS versions.
+
+Releases are managed with [Changesets](https://changesets.dev). The release workflow runs when a GitHub Release is published from `dev` or `master`; releases targeting other branches are ignored. Both prereleases and standard releases are published: prereleases use the `next` dist-tag, standard releases use `latest`. Publishing uses npm Trusted Publishing over GitHub OIDC (`id-token: write`) without a long-lived npm token.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
