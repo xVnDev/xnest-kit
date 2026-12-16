@@ -57,6 +57,31 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## CI and releases
+
+CI runs lint, typecheck, tests, and build on pushes and pull requests to `dev`/`master` across the supported Node LTS versions.
+
+Releases are managed with [Changesets](https://changesets.dev):
+
+```bash
+# add a changeset for your change
+$ npm run changeset
+
+# apply pending changesets to package.json and CHANGELOG.md
+$ npm run version
+```
+
+Publishing uses npm Trusted Publishing with GitHub OIDC. Configure a trusted publisher on npmjs.com for this repository and `release.yml` (allow `npm publish`; allow `npm dist-tag` only if you manage tags separately). The publish job requests `id-token: write`; no long-lived npm token secret is stored in the repository. Node 24.x from `setup-node` satisfies the npm CLI 11.5.1+ requirement.
+
+### Dist-tag policy
+
+- `next`: GitHub Releases marked as prerelease. Mark the release as prerelease before publishing; the workflow uses `github.event.release.prerelease` to select `next`.
+- `latest`: standard published GitHub Releases. Uncheck prerelease to publish to `latest`.
+
+For manual publishing, use `npm run release:next` or `npm run release`. The `pre:enter`/`pre:exit` scripts control Changesets prerelease mode when you need prerelease version numbers.
+
+The release workflow runs on `release: published` only when the release targets `dev` or `master`; releases from other branches are ignored. Both prereleases and standard releases are published, with the dist-tag selected from the release prerelease flag.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
