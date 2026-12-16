@@ -28,8 +28,8 @@
   "scripts": {
     "build": "tsdown",
     "lint": "oxlint . --type-aware --deny-warnings",
-    "typecheck": "echo \"typecheck not configured yet\"",
-    "test": "echo \"test not configured yet\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -46,7 +46,7 @@
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.0.0",
-    "@vitest/coverage-v8": "^4.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
     "prettier": "^3.4.2",
@@ -55,6 +55,6 @@
     "tsdown": "^0.23.10",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
-    "vitest": "^4.1.2"
+    "vitest": "^4.1.12"
   }
 }
