@@ -7,7 +7,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "start:dev": "npm run build && node --watch dist/main.js",
+    "test:e2e": "npm run build && vitest run --config ../../vitest.config.e2e.ts test/app.e2e-spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.2",
@@ -20,6 +22,9 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "typescript": "^6.0.2"
+    "@types/supertest": "^7.0.0",
+    "supertest": "^7.0.0",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.12"
   }
 }
