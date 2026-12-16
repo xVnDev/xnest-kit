@@ -7,9 +7,15 @@ timing thresholds or flaky assertions.
 ## Commands
 
 ```bash
-npm run bench:smoke    # short, deterministic CPU-only smoke run
-npm run bench:compare  # validate the committed baseline format
+npm run bench          # full local run (opt-in HTTP mode with autocannon)
+npm run bench:smoke    # short, deterministic CPU-only smoke run (used by CI)
+npm run bench:compare  # compare a candidate run with the committed baseline
 ```
+
+`bench:compare` accepts an optional path to a candidate JSON file and exits
+non-zero when any metric regresses by more than `BENCH_REGRESSION_THRESHOLD`
+(default `0.2`, i.e. 20%). With no argument it compares the baseline with
+itself and passes.
 
 Each benchmark prints one JSON object on stdout:
 
