@@ -4,7 +4,12 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
-import { bootstrapXNestApp, loggerConfig, swaggerConfig } from 'xnest-kit';
+import {
+  bootstrapXNestApp,
+  loggerConfig,
+  securityConfig,
+  swaggerConfig,
+} from 'xnest-kit';
 import { AppModule } from './app.module.js';
 
 const isDisabled = (feature: string): boolean =>
@@ -12,8 +17,9 @@ const isDisabled = (feature: string): boolean =>
 
 const setupOptions = {
   port: process.env.PORT ?? 3000,
-  securityHeaders: isDisabled('SECURITY_HEADERS') ? false : {},
-  csrf: isDisabled('CSRF') ? false : { enabled: true },
+  security: isDisabled('SECURITY')
+    ? false
+    : securityConfig(isDisabled('CSRF') ? {} : { csrf: {} }),
   swagger: isDisabled('SWAGGER')
     ? false
     : swaggerConfig({

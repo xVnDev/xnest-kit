@@ -11,8 +11,6 @@ export default defineConfig({
     core: 'src/core/index.ts',
     logger: 'src/logger/index.ts',
     swagger: 'src/swagger/index.ts',
-    csrf: 'src/csrf/index.ts',
-    'security-headers': 'src/security-headers/index.ts',
     'rate-limit': 'src/rate-limit/index.ts',
     cache: 'src/cache/index.ts',
     typeorm: 'src/typeorm/index.ts',

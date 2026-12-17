@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 
+import { securityConfig } from '../security/index.js';
 import { bootstrapXNestApp } from './bootstrap.js';
 import {
   DEFAULT_BOOTSTRAP_PORT,
@@ -23,6 +24,7 @@ function createFakeApp(): {
   calls: RecordedCall[];
   spies: {
     use: ReturnType<typeof vi.fn>;
+    useSecurityHeaders: ReturnType<typeof vi.fn>;
     enableCors: ReturnType<typeof vi.fn>;
     enableCsrfProtection: ReturnType<typeof vi.fn>;
     useGlobalPipes: ReturnType<typeof vi.fn>;
@@ -41,6 +43,7 @@ function createFakeApp(): {
 
   const spies = {
     use: vi.fn(record('use')),
+    useSecurityHeaders: vi.fn(record('useSecurityHeaders')),
     enableCors: vi.fn(record('enableCors')),
     enableCsrfProtection: vi.fn(record('enableCsrfProtection')),
     useGlobalPipes: vi.fn(record('useGlobalPipes')),
@@ -81,9 +84,7 @@ describe('bootstrap options', () => {
 
     expect(resolved.port).toBe(DEFAULT_BOOTSTRAP_PORT);
     expect(resolved.listen).toBe(true);
-    expect(resolved.securityHeaders).toEqual({});
-    expect(resolved.cors).toBeUndefined();
-    expect(resolved.csrf).toBeUndefined();
+    expect(resolved.security).toEqual(securityConfig());
     expect(resolved.pipes).toEqual([]);
     expect(resolved.filters).toEqual([]);
     expect(resolved.interceptors).toEqual([]);
@@ -94,10 +95,10 @@ describe('bootstrap options', () => {
 
   it('rejects unsafe or invalid options', () => {
     expect(() =>
-      resolveBootstrapOptions({ cors: true } as unknown as {
-        cors?: false;
+      resolveBootstrapOptions({
+        security: { cors: true } as never,
       }),
-    ).toThrow(/wildcard/);
+    ).toThrow(/options/);
     expect(() =>
       resolveBootstrapOptions({
         shutdownHooks: null,
@@ -149,45 +150,23 @@ describe('bootstrap options', () => {
     ]);
   });
 
-  it('normalizes and validates CSRF options', () => {
+  it('resolves partial security configuration', () => {
     const predicate = (request: unknown) =>
       (request as { path?: string }).path === '/health';
-    expect(
-      resolveBootstrapOptions({
-        csrf: {
-          enabled: true,
-          trustedOrigins: ['https://admin.example.com'],
-          exclude: [{ path: '/webhooks', method: 1 }],
-        },
-      }).csrf,
-    ).toEqual({
-      enabled: true,
-      trustedOrigins: ['https://admin.example.com'],
-      exclude: [{ path: '/webhooks', method: 1 }],
+    const config = securityConfig({
+      csrf: {
+        trustedOrigins: ['https://admin.example.com'],
+        exclude: predicate,
+      },
     });
+
+    expect(resolveBootstrapOptions({ security: config }).security).toEqual(
+      config,
+    );
     expect(
-      resolveBootstrapOptions({ csrf: { exclude: predicate } }).csrf,
-    ).toEqual({ enabled: true, exclude: predicate });
-    expect(
-      resolveBootstrapOptions({ csrf: { disabled: true } }).csrf?.enabled,
-    ).toBe(false);
-    expect(() =>
-      resolveBootstrapOptions({
-        csrf: { trustedOrigins: [1] } as unknown as {
-          trustedOrigins?: string[];
-        },
-      }),
-    ).toThrow(/trustedOrigins/);
-    expect(() =>
-      resolveBootstrapOptions({
-        csrf: { exclude: [1] } as unknown as { exclude?: string[] },
-      }),
-    ).toThrow(/exclude/);
-    expect(() =>
-      resolveBootstrapOptions({
-        csrf: { ignored: true } as unknown as { enabled?: boolean },
-      }),
-    ).toThrow(/Unsupported bootstrap CSRF options/);
+      resolveBootstrapOptions({ security: { csrf: {} } }).security,
+    ).toEqual(securityConfig({ csrf: {} }));
+    expect(resolveBootstrapOptions({ security: false }).security).toBe(false);
   });
 });
 
@@ -198,10 +177,41 @@ describe('bootstrapXNestApp', () => {
     const result = await bootstrapXNestApp({ app, listen: false });
 
     expect(result).toBe(app);
-    expect(calls.map((call) => call.name)).toEqual(['use']);
-    expect(spies.enableCors).not.toHaveBeenCalled();
+    expect(calls.map((call) => call.name)).toEqual([
+      'useSecurityHeaders',
+      'enableCors',
+    ]);
+    expect(spies.useSecurityHeaders).toHaveBeenCalledWith(
+      securityConfig().headers,
+    );
+    expect(spies.enableCors).toHaveBeenCalledWith({});
     expect(spies.enableCsrfProtection).not.toHaveBeenCalled();
     expect(spies.listen).not.toHaveBeenCalled();
+  });
+
+  it('applies configured security headers to real responses', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [HealthModule],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+
+    await bootstrapXNestApp({
+      app,
+      listen: false,
+      security: securityConfig(),
+    });
+    await app.init();
+
+    const response = await request(app.getHttpServer())
+      .get('/health')
+      .expect(200);
+
+    expect(response.headers['content-security-policy']).toContain(
+      'https://cdn.jsdelivr.net',
+    );
+    expect(response.headers['x-frame-options']).toBe('DENY');
+    expect(response.headers['referrer-policy']).toBe('no-referrer');
+    await app.close();
   });
 
   it('runs built-in helpers and custom steps in deterministic order', async () => {
@@ -216,12 +226,13 @@ describe('bootstrapXNestApp', () => {
     await bootstrapXNestApp({
       app,
       listen: false,
-      cors: { origin: 'https://app.example.com' },
-      csrf: {
-        enabled: true,
-        trustedOrigins: ['https://admin.example.com'],
-        exclude: ['/health'],
-      },
+      security: securityConfig({
+        cors: { origin: 'https://app.example.com' },
+        csrf: {
+          trustedOrigins: ['https://admin.example.com'],
+          exclude: ['/health'],
+        },
+      }),
       pipes: [pipe],
       filters: [filter as never],
       interceptors: [interceptor as never],
@@ -230,7 +241,7 @@ describe('bootstrapXNestApp', () => {
     });
 
     expect(calls.map((call) => call.name)).toEqual([
-      'use',
+      'useSecurityHeaders',
       'enableCors',
       'enableCsrfProtection',
       'useGlobalPipes',
@@ -239,6 +250,9 @@ describe('bootstrapXNestApp', () => {
       'custom',
       'enableShutdownHooks',
     ]);
+    expect(spies.useSecurityHeaders).toHaveBeenCalledWith(
+      securityConfig().headers,
+    );
     expect(spies.enableCors).toHaveBeenCalledWith({
       origin: 'https://app.example.com',
     });
@@ -259,9 +273,7 @@ describe('bootstrapXNestApp', () => {
     await bootstrapXNestApp({
       app,
       listen: false,
-      securityHeaders: false,
-      cors: false,
-      csrf: false,
+      security: false,
       shutdownHooks: false,
     });
 
@@ -273,7 +285,7 @@ describe('bootstrapXNestApp', () => {
     await bootstrapXNestApp({
       app: signalApp.app,
       listen: false,
-      securityHeaders: false,
+      security: false,
       shutdownHooks: ['SIGTERM'],
     });
     expect(signalApp.spies.enableShutdownHooks).toHaveBeenCalledWith([
@@ -284,7 +296,7 @@ describe('bootstrapXNestApp', () => {
     await bootstrapXNestApp({
       app: optionApp.app,
       listen: false,
-      securityHeaders: false,
+      security: false,
       shutdownHooks: { useProcessExit: false },
     });
     expect(optionApp.spies.enableShutdownHooks).toHaveBeenCalledWith(
@@ -310,7 +322,7 @@ describe('bootstrapXNestApp', () => {
     await bootstrapXNestApp({
       app,
       listen: false,
-      securityHeaders: false,
+      security: false,
       swagger: {
         title: 'Bootstrap test API',
         version: '1.0.0',
@@ -329,7 +341,7 @@ describe('bootstrapXNestApp', () => {
     const fromModule = await bootstrapXNestApp({
       module: EmptyModule,
       listen: false,
-      securityHeaders: false,
+      security: false,
       appOptions: { logger: false, abortOnError: false },
     });
     expect(fromModule).toBeDefined();
@@ -338,7 +350,7 @@ describe('bootstrapXNestApp', () => {
     const fromImports = await bootstrapXNestApp({
       imports: [EmptyModule],
       listen: false,
-      securityHeaders: false,
+      security: false,
       appOptions: { logger: false, abortOnError: false },
     });
     expect(fromImports).toBeDefined();
@@ -348,7 +360,7 @@ describe('bootstrapXNestApp', () => {
       module: EmptyModule,
       adapter: new FastifyAdapter(),
       listen: false,
-      securityHeaders: false,
+      security: false,
       appOptions: { logger: false, abortOnError: false },
     });
     expect(fromAdapter).toBeDefined();
@@ -358,7 +370,7 @@ describe('bootstrapXNestApp', () => {
 
   it('requires an app, module, or imports when creating an app', async () => {
     await expect(
-      bootstrapXNestApp({ listen: false, securityHeaders: false }),
+      bootstrapXNestApp({ listen: false, security: false }),
     ).rejects.toThrow(/requires an app, entry module, or imports/);
   });
 });

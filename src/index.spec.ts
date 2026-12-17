@@ -12,7 +12,7 @@ describe('root export', () => {
         'config',
         'core',
         'logger',
-        'securityHeaders',
+        'security',
         'rateLimit',
       ]),
     );

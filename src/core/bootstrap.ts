@@ -1,5 +1,4 @@
 import type {
-  CorsOptions,
   DynamicModule,
   INestApplication,
   ShutdownHooksOptions,
@@ -7,8 +6,6 @@ import type {
 import type { AbstractHttpAdapter, IEntryNestModule } from '@nestjs/core';
 import { NestFactory } from '@nestjs/core';
 
-import { setupCsrf } from '../csrf/index.js';
-import { setupSecurityHeaders } from '../security-headers/index.js';
 import type {
   ResolvedBootstrapOptions,
   XNestBootstrapContext,
@@ -29,31 +26,35 @@ function builtinSteps<
       name: 'securityHeaders',
       phase: 'securityHeaders',
       setup: (app, context) => {
-        if (context.options.securityHeaders === false) {
+        const security = context.options.security;
+        if (security === false) {
           return;
         }
-        setupSecurityHeaders(app, context.options.securityHeaders);
+        app.useSecurityHeaders(security.headers);
       },
     },
     {
       name: 'cors',
       phase: 'cors',
       setup: (app, context) => {
-        const cors = context.options.cors;
-        if (cors) {
-          app.enableCors(cors as CorsOptions);
+        const security = context.options.security;
+        if (security === false) {
+          return;
         }
+        app.enableCors(security.cors);
       },
     },
     {
       name: 'csrf',
       phase: 'csrf',
       setup: (app, context) => {
-        const csrf = context.options.csrf;
-        if (!csrf?.enabled) {
+        const security = context.options.security;
+        if (security === false) {
           return;
         }
-        setupCsrf(app, csrf);
+        if (security.csrf) {
+          app.enableCsrfProtection(security.csrf);
+        }
       },
     },
     {

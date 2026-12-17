@@ -89,30 +89,6 @@
       },
       "default": "./dist/swagger.js"
     },
-    "./csrf": {
-      "types": "./dist/csrf.d.ts",
-      "import": {
-        "types": "./dist/csrf.d.ts",
-        "default": "./dist/csrf.js"
-      },
-      "require": {
-        "types": "./dist/csrf.d.cts",
-        "default": "./dist/csrf.cjs"
-      },
-      "default": "./dist/csrf.js"
-    },
-    "./security-headers": {
-      "types": "./dist/security-headers.d.ts",
-      "import": {
-        "types": "./dist/security-headers.d.ts",
-        "default": "./dist/security-headers.js"
-      },
-      "require": {
-        "types": "./dist/security-headers.d.cts",
-        "default": "./dist/security-headers.cjs"
-      },
-      "default": "./dist/security-headers.js"
-    },
     "./rate-limit": {
       "types": "./dist/rate-limit.d.ts",
       "import": {
@@ -291,7 +267,6 @@
   "dependencies": {
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
-    "helmet": "^9.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^4.6.7"
