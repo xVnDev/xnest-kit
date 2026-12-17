@@ -1,5 +1,5 @@
 ---
-'xnest-kit': major
+'xnest-kit': minor
 ---
 
 Simplify the logger subpath to a single `loggerConfig` export. It can be used

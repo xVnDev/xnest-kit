@@ -1,5 +1,5 @@
 ---
-'xnest-kit': major
+'xnest-kit': minor
 ---
 
 Simplify the swagger subpath to a single `swaggerConfig` export. It can be used
