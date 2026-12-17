@@ -89,16 +89,16 @@ $ npm run changeset
 $ npm run version
 ```
 
-Publishing uses npm Trusted Publishing with GitHub OIDC. Configure a trusted publisher on npmjs.com for this repository and `release.yml` (allow `npm publish`; allow `npm dist-tag` only if you manage tags separately). The publish job requests `id-token: write`; no long-lived npm token secret is stored in the repository. Node 24.x from `setup-node` satisfies the npm CLI 11.5.1+ requirement.
+Versioning starts at the `12.0.0` baseline; the existing `0.0.x` tags and npm versions are left untouched. Add a changeset with `npm run changeset`, then push to `master`: the release workflow opens or updates a **Version Packages** PR. Merging that PR publishes the new version from GitHub Actions.
+
+Publishing uses npm Trusted Publishing with GitHub OIDC. Configure a trusted publisher on npmjs.com for `xVnDev/xnest-kit`, workflow filename `release.yml`, with `npm publish` allowed (enable `npm dist-tag` only if you manage tags separately). The `publish` job is the only job with `id-token: write`; no long-lived npm token is stored in the repository. Node 24.x from `setup-node` satisfies the npm CLI 11.5.1+ requirement. Trusted publisher configurations created after 2026-09-03 allow only `npm stage publish` by default, so `npm publish` must be selected explicitly.
 
 ### Dist-tag policy
 
-- `next`: GitHub Releases marked as prerelease. Mark the release as prerelease before publishing; the workflow uses `github.event.release.prerelease` to select `next`.
-- `latest`: standard published GitHub Releases. Uncheck prerelease to publish to `latest`.
+- `next`: while `.changeset/pre.json` is in `pre` mode (`npm run pre:enter`), the Version Packages PR produces prerelease versions and the workflow publishes them to `next`.
+- `latest`: after `npm run pre:exit`, stable versions are published to `latest`.
 
-For manual publishing, use `npm run release:next` or `npm run release`. The `pre:enter`/`pre:exit` scripts control Changesets prerelease mode when you need prerelease version numbers.
-
-The release workflow runs on `release: published` only when the release targets `dev` or `master`; releases from other branches are ignored. Both prereleases and standard releases are published, with the dist-tag selected from the release prerelease flag.
+The workflow only runs on pushes to `master`. Publishing is done in GitHub Actions only; the local `release`/`release:next` scripts have been removed.
 
 ## Deployment
 

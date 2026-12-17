@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "start:dev": "npm run build && node --watch dist/main.js",
-    "test:e2e": "npm run build && vitest run --config ../../vitest.config.e2e.ts test/app.e2e-spec.ts"
+    "test:e2e": "npm --prefix ../.. run build && npm run build && vitest run --config ../../vitest.config.e2e.ts test/app.e2e-spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.2",

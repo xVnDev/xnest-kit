@@ -1,6 +1,6 @@
 {
   "name": "xnest-kit",
-  "version": "12.0.0",
+  "version": "12.0.1",
   "description": "NestJS 12 toolkit package",
   "author": "xVnDev <hi@vndev.top> (https://github.com/xVnDev)",
   "private": false,
@@ -15,12 +15,12 @@
     "email": "hi@vndev.top"
   },
   "type": "module",
+  "workspaces": [
+    "examples/nest12-app"
+  ],
   "engines": {
     "node": "^20.19.0||>=22.12.0"
   },
-  "workspaces": [
-    "examples/*"
-  ],
   "files": [
     "dist"
   ],
@@ -273,7 +273,8 @@
   },
   "scripts": {
     "build": "tsdown --config tsdown.config.ts",
-    "example:nest12:build": "npm run build -w examples/nest12-app",
+    "example:nest12:install": "npm --prefix examples/nest12-app install",
+    "example:nest12:build": "npm --prefix examples/nest12-app run build",
     "lint": "oxlint . --type-aware --deny-warnings --config .oxlintrc.json --tsconfig tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && vitest run --config vitest.config.ts",
@@ -284,8 +285,6 @@
     "bench:compare": "node scripts/bench/compare.ts",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "npm run build && changeset publish --tag latest",
-    "release:next": "npm run build && changeset publish --tag next",
     "pre:enter": "changeset pre enter next",
     "pre:exit": "changeset pre exit"
   },
@@ -293,11 +292,13 @@
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
     "@nestjs/cli": "^12.0.0",
+    "@nestjs/config": "^12.1.1",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
     "@types/autocannon": "^7.12.7",
@@ -316,5 +317,13 @@
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.12"
+  },
+  "peerDependencies": {
+    "@nestjs/config": "^12.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/config": {
+      "optional": true
+    }
   }
 }

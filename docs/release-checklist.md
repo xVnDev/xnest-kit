@@ -45,19 +45,19 @@ npm pack --dry-run
 
 ## 5. Publish
 
-Preferred: GitHub Release-driven publish (`.github/workflows/release.yml`).
+Publishing happens only in `.github/workflows/release.yml` on a push to
+`master`. Merging the **Version Packages** PR is what triggers the publish.
 
-- [ ] npm Trusted Publishing is configured for this repo/workflow.
-- [ ] Create GitHub Release targeting `dev` or `master`.
-- [ ] Set **Prerelease** for `next` dist-tag; leave unchecked for `latest`.
-- [ ] Confirm workflow selects tag from `github.event.release.prerelease`.
+- [ ] npmjs trusted publisher is configured for `xVnDev/xnest-kit`, workflow
+      `release.yml`, with `npm publish` allowed (and `npm dist-tag` only if tags
+      are managed separately). Configs created after 2026-09-03 allow only
+      `npm stage publish` by default.
+- [ ] Pre mode matches the target channel: `.changeset/pre.json` present for
+      `next`, removed via `npm run pre:exit` for `latest`.
+- [ ] Merge the Version Packages PR; do not publish locally.
 
-Manual fallback (only when intended):
-
-```bash
-npm run release:next   # prerelease channel
-npm run release        # latest channel
-```
+No `release`/`release:next` scripts are available; local publishing is not part
+of the process.
 
 ## 6. Post-publish
 

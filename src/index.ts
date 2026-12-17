@@ -12,6 +12,32 @@ export {
   defineXNestAsyncModuleOptions,
   defineXNestModuleOptions,
 } from './core/index.js';
+export {
+  XNEST_CONFIG,
+  XNestConfigModule,
+  XNestConfigService,
+} from './config/index.js';
+export type {
+  EnvPresetName,
+  EnvRecord,
+  EnvSchema,
+  EnvValidationErrorOptions,
+  EnvValidationIssue,
+  InferEnv,
+  ValidateEnvOptions,
+  XNestConfigModuleAsyncOptions,
+  XNestConfigModuleOptions,
+} from './config/index.js';
+export {
+  appEnvPreset,
+  authEnvPreset,
+  createPresetEnvSchema,
+  dbEnvPreset,
+  defaultEnvPresetNames,
+  envPresets,
+  mailEnvPreset,
+  redisEnvPreset,
+} from './config/index.js';
 
 export * as auth from './auth/index.js';
 export * as cache from './cache/index.js';
