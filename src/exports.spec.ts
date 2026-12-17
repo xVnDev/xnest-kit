@@ -101,7 +101,7 @@ describe('package exports', () => {
   it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      if (name !== 'config' && name !== 'swagger' && name !== 'logger') {
+      if (!['config', 'swagger', 'logger', 'securityHeaders'].includes(name)) {
         callPlaceholders(module);
       }
     }
@@ -114,6 +114,10 @@ describe('package exports', () => {
     expect(typeof logger.XNestLoggerModule.forRootAsync).toBe('function');
     expect(typeof logger.XNestLoggerService).toBe('function');
     expect(typeof logger.createHttpLoggingMiddleware).toBe('function');
+    expect(typeof securityHeaders.setupSecurityHeaders).toBe('function');
+    expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(
+      'function',
+    );
   });
 
   it('resolves every built subpath through the export map', async () => {

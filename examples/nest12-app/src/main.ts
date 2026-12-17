@@ -5,6 +5,7 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { setupOpenApi } from 'xnest-kit/swagger';
+import { setupSecurityHeaders } from 'xnest-kit/security-headers';
 import { AppModule } from './app.module.js';
 
 const app =
@@ -24,5 +25,7 @@ await setupOpenApi(app, {
   docsPath: 'reference',
   ui: 'scalar',
 });
+
+setupSecurityHeaders(app);
 
 await app.listen(process.env.PORT ?? 3000);

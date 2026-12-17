@@ -71,6 +71,24 @@ recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
   Nest packages to the same verified 12.x line. No unverified ranges are
   documented as supported.
 
+## Security headers
+
+Once wired into bootstrap, security headers are opt-out. The NestJS 12 example
+applies them during startup:
+
+```ts
+import { setupSecurityHeaders } from 'xnest-kit/security-headers';
+
+const app = await NestFactory.create(AppModule);
+setupSecurityHeaders(app);
+await app.listen(3000);
+```
+
+This applies Helmet's secure defaults, sets `Referrer-Policy: no-referrer` and
+`X-Frame-Options: DENY`, and enables HSTS only when `NODE_ENV=production`. Use
+`setupSecurityHeaders(app, { disabled: true })` to skip registration, or pass
+explicit header options to override the defaults.
+
 ## Versioning and releases
 
 `xnest-kit` aligns its **major version with the NestJS major line** (`12.x.y` targets NestJS 12). Minor versions add backward-compatible features; patch versions ship backward-compatible fixes. See [`docs/release-versioning.md`](docs/release-versioning.md) for the full policy.
