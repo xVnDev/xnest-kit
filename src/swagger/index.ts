@@ -1,11 +1,12 @@
-import type { XNestModuleOptions } from '../core/index.js';
-
-/** Placeholder Swagger subpath API. No external integration is wired. */
-
-export function forRoot(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
-
-export function register(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
+export { setupOpenApi } from './setup-openapi.js';
+export {
+  normalizeOpenApiPath,
+  resolveOpenApiOptions,
+} from './swagger.options.js';
+export type {
+  OpenApiApiKeyAuthOptions,
+  OpenApiAuthOptions,
+  OpenApiBearerAuthOptions,
+  ResolvedOpenApiOptions,
+  XNestOpenApiOptions,
+} from './swagger.options.js';
