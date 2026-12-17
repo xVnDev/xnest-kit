@@ -16,6 +16,7 @@
   },
   "type": "module",
   "workspaces": [
+    ".",
     "examples/nest12-app"
   ],
   "engines": {
