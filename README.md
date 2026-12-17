@@ -89,6 +89,27 @@ This applies Helmet's secure defaults, sets `Referrer-Policy: no-referrer` and
 `setupSecurityHeaders(app, { disabled: true })` to skip registration, or pass
 explicit header options to override the defaults.
 
+## CSRF protection
+
+CSRF protection is opt-in through NestJS 12's built-in
+`app.enableCsrfProtection()` API:
+
+```ts
+import { setupCsrf } from 'xnest-kit/csrf';
+
+setupCsrf(app, {
+  trustedOrigins: ['https://admin.example.com'],
+  exclude: ['/webhooks/github'],
+});
+```
+
+`setupCsrf()` is a thin wrapper: it only maps supported options to Nest's
+built-in protection and can be disabled with `{ enabled: false }` or
+`{ disabled: true }`. Call it before `app.init()`/`app.listen()`. Nest's
+protection is browser-metadata based (`Sec-Fetch-Site` / `Origin` fallback),
+so requests from non-browser clients or proxies that rewrite `Host` may need
+explicit `trustedOrigins` or route exclusions.
+
 ## Versioning and releases
 
 `xnest-kit` aligns its **major version with the NestJS major line** (`12.x.y` targets NestJS 12). Minor versions add backward-compatible features; patch versions ship backward-compatible fixes. See [`docs/release-versioning.md`](docs/release-versioning.md) for the full policy.
