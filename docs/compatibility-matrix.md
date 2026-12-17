@@ -71,8 +71,66 @@ not re-implement them.
 
 ## Replica-client assumptions (P0-07c)
 
-_Status: to be completed in P0-07c._
+Verified: 2026-12-16 (TypeORM docs + ioredis README + npm package metadata).
+No replica client/wrapper is implemented in `xnest-kit` yet; this section records
+assumptions and risks for future integration.
+
+### Postgres (TypeORM replication)
+
+- **Verified driver/packages:** `pg@8.23.1` (npm). TypeORM `DataSourceOptions` supports `replication` with `master` and `slaves` (or replica sets per driver docs); reads may go to replicas, writes go to master.
+- **Assumptions:** application uses a single `DataSource`; write paths run against master; read-scaling is opt-in per query/operation (`replication` mode / query runner choice) and never implicit for read-after-write flows.
+- **Risks / controls:**
+  - **Replication lag:** stale reads after writes. Control: route read-after-write/critical reads to master; document consistency expectations per endpoint/use case.
+  - **Failover:** master promotion requires connection recovery and topology awareness. Control: set connect/query timeouts, retry only idempotent reads, surface health-check failures; validate driver behavior during failover before claiming support.
+  - **Connection pools:** master and each replica have separate pools. Control: size pools per node (`poolSize`/driver options) to avoid exhausting Postgres `max_connections`.
+  - **Transactions/migrations:** transactions and schema migrations must run on master. Control: never run migrations against replicas; keep migration/locking paths explicit.
+  - **Observability:** replica routing bugs are silent. Control: log/trace target (master/replica) in debug mode and add integration tests for routing decisions.
+
+### Valkey / Redis-compatible cache/queue clients
+
+- **Verified packages:** `ioredis@6.2.0` supports Sentinel (`sentinels`, `name`, optional `role`/`preferredSlaves`, Sentinel TLS options) and Cluster (startup nodes + discovery, retry strategy). `@valkey/valkey-glide@2.7.0` exists as a Valkey client option (not evaluated in this package yet).
+- **Assumptions:** Valkey is treated as Redis-protocol compatible for cache/pubsub/queue use cases; topology (standalone, Sentinel, Cluster) is selected by explicit config. No automatic topology guessing.
+- **Risks / controls:**
+  - **Read-after-write lag:** replica reads can be stale. Control: default writes/critical reads to primary; allow replica reads only for explicitly safe cache/get paths.
+  - **Sentinel failover:** clients must follow master changes. Control: configure Sentinel nodes + master name, reconnect strategy, and command timeouts; test failover before production.
+  - **Cluster redirects/slot moves:** commands may require redirection during resharding/failover. Control: use cluster-aware client mode; avoid multi-key commands across slots unless hash tags are designed.
+  - **TLS/auth drift:** Sentinel and data nodes can have different TLS/auth settings. Control: separate `sentinelTLS`/TLS/password config; never log secrets.
+  - **Operational mismatch:** Valkey/Redis version or module differences can break assumptions. Control: pin supported versions in future matrix rows; run smoke/integration checks against the chosen topology.
+
+### Decision
+
+- Do not claim replica support until integration tests cover routing, failover, and read-after-write behavior.
+- Default to single primary (Postgres primary, Valkey/Redis primary) for correctness-sensitive paths.
 
 ## Replica-client assumptions (P0-07c)
 
-_Status: to be completed in P0-07c._
+Verified: 2026-12-16 (TypeORM docs + ioredis README + npm package metadata).
+No replica client/wrapper is implemented in `xnest-kit` yet; this section records
+assumptions and risks for future integration.
+
+### Postgres (TypeORM replication)
+
+- **Verified driver/packages:** `pg@8.23.1` (npm). TypeORM `DataSourceOptions` supports `replication` with `master` and `slaves` (or replica sets per driver docs); reads may go to replicas, writes go to master.
+- **Assumptions:** application uses a single `DataSource`; write paths run against master; read-scaling is opt-in per query/operation (`replication` mode / query runner choice) and never implicit for read-after-write flows.
+- **Risks / controls:**
+  - **Replication lag:** stale reads after writes. Control: route read-after-write/critical reads to master; document consistency expectations per endpoint/use case.
+  - **Failover:** master promotion requires connection recovery and topology awareness. Control: set connect/query timeouts, retry only idempotent reads, surface health-check failures; validate driver behavior during failover before claiming support.
+  - **Connection pools:** master and each replica have separate pools. Control: size pools per node (`poolSize`/driver options) to avoid exhausting Postgres `max_connections`.
+  - **Transactions/migrations:** transactions and schema migrations must run on master. Control: never run migrations against replicas; keep migration/locking paths explicit.
+  - **Observability:** replica routing bugs are silent. Control: log/trace target (master/replica) in debug mode and add integration tests for routing decisions.
+
+### Valkey / Redis-compatible cache/queue clients
+
+- **Verified packages:** `ioredis@6.2.0` supports Sentinel (`sentinels`, `name`, optional `role`/`preferredSlaves`, Sentinel TLS options) and Cluster (startup nodes + discovery, retry strategy). `@valkey/valkey-glide@2.7.0` exists as a Valkey client option (not evaluated in this package yet).
+- **Assumptions:** Valkey is treated as Redis-protocol compatible for cache/pubsub/queue use cases; topology (standalone, Sentinel, Cluster) is selected by explicit config. No automatic topology guessing.
+- **Risks / controls:**
+  - **Read-after-write lag:** replica reads can be stale. Control: default writes/critical reads to primary; allow replica reads only for explicitly safe cache/get paths.
+  - **Sentinel failover:** clients must follow master changes. Control: configure Sentinel nodes + master name, reconnect strategy, and command timeouts; test failover before production.
+  - **Cluster redirects/slot moves:** commands may require redirection during resharding/failover. Control: use cluster-aware client mode; avoid multi-key commands across slots unless hash tags are designed.
+  - **TLS/auth drift:** Sentinel and data nodes can have different TLS/auth settings. Control: separate `sentinelTLS`/TLS/password config; never log secrets.
+  - **Operational mismatch:** Valkey/Redis version or module differences can break assumptions. Control: pin supported versions in future matrix rows; run smoke/integration checks against the chosen topology.
+
+### Decision
+
+- Do not claim replica support until integration tests cover routing, failover, and read-after-write behavior.
+- Default to single primary (Postgres primary, Valkey/Redis primary) for correctness-sensitive paths.
