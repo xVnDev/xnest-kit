@@ -86,6 +86,7 @@ describe('package exports', () => {
         'XNEST_MODULE_OPTIONS',
         'defineXNestAsyncModuleOptions',
         'defineXNestModuleOptions',
+        'bootstrapXNestApp',
         'config',
         'core',
         'logger',
@@ -101,7 +102,11 @@ describe('package exports', () => {
   it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      if (!['config', 'swagger', 'logger', 'securityHeaders'].includes(name)) {
+      if (
+        !['config', 'swagger', 'logger', 'securityHeaders', 'core'].includes(
+          name,
+        )
+      ) {
         callPlaceholders(module);
       }
     }
@@ -118,6 +123,9 @@ describe('package exports', () => {
     expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(
       'function',
     );
+    expect(typeof core.bootstrapXNestApp).toBe('function');
+    expect(typeof core.resolveBootstrapOptions).toBe('function');
+    expect(typeof core.orderBootstrapSteps).toBe('function');
   });
 
   it('resolves every built subpath through the export map', async () => {
