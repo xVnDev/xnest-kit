@@ -88,10 +88,10 @@ function builtinSteps<
       phase: 'swagger',
       setup: async (app, context) => {
         const swagger = context.options.swagger;
-        if (!swagger?.enabled) {
+        if (!swagger) {
           return;
         }
-        const { setupOpenApi } = await import('../swagger/index.js');
+        const { setupOpenApi } = await import('../swagger/setup-openapi.js');
         await setupOpenApi(app, swagger);
       },
     },

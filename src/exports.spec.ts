@@ -91,6 +91,8 @@ describe('package exports', () => {
         'core',
         'logger',
         'loggerConfig',
+        'swagger',
+        'swaggerConfig',
       ]),
     );
     expect(typeof core.XNEST_MODULE_OPTIONS).toBe('symbol');
@@ -102,14 +104,9 @@ describe('package exports', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
       if (
-        ![
-          'config',
-          'swagger',
-          'securityHeaders',
-          'core',
-          'csrf',
-          'rateLimit',
-        ].includes(name)
+        !['config', 'securityHeaders', 'core', 'csrf', 'rateLimit'].includes(
+          name,
+        )
       ) {
         callPlaceholders(module);
       }
@@ -117,8 +114,7 @@ describe('package exports', () => {
     expect(typeof config.XNestConfigModule.forRoot).toBe('function');
     expect(typeof config.XNestConfigModule.forRootAsync).toBe('function');
     expect(typeof config.XNestConfigService).toBe('function');
-    expect(typeof swagger.setupOpenApi).toBe('function');
-    expect(typeof swagger.resolveOpenApiOptions).toBe('function');
+    expect(typeof swagger.swaggerConfig).toBe('function');
     expect(typeof logger.loggerConfig).toBe('function');
     expect(typeof securityHeaders.setupSecurityHeaders).toBe('function');
     expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(

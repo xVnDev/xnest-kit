@@ -78,7 +78,7 @@ order: security headers, CORS, CSRF, pipes, filters, interceptors, custom steps,
 OpenAPI, then shutdown hooks. The NestJS 12 example boots through it:
 
 ```ts
-import { bootstrapXNestApp } from 'xnest-kit';
+import { bootstrapXNestApp, swaggerConfig } from 'xnest-kit';
 import { AppModule } from './app.module.js';
 
 await bootstrapXNestApp({
@@ -86,12 +86,11 @@ await bootstrapXNestApp({
   port: 3000,
   securityHeaders: {},
   csrf: { enabled: true },
-  swagger: {
-    enabled: true,
+  swagger: swaggerConfig({
     title: 'API',
     version: '1.0.0',
     ui: 'scalar',
-  },
+  }),
   shutdownHooks: true,
 });
 ```
@@ -108,14 +107,43 @@ directly to `new ConsoleLogger(loggerConfig)` or call it to override values
 (`loggerConfig({ json: false }, process.env)`). It enables `json` in production
 only and masks common secret fields by default.
 
+For docs, `swaggerConfig` is a ready-to-use config object and a resolver. Pass
+it directly or call it with overrides, for example
+`swaggerConfig({ ui: 'scalar', scalar: { theme: 'moon' } })`. Passing the config
+to the bootstrap enables docs. `path` sets the UI mount path (`docs` by
+default) and the JSON document is served at `/${path}-json` (`/docs-json` by
+default), matching Nest's own default. `ui: 'scalar'` mounts Scalar's API
+Reference on that path instead of Nest's built-in Swagger UI. Scalar requires the optional `@scalar/nestjs-api-reference`
+peer; `ui: false` mounts the JSON document only. Scalar loads its browser
+bundle from jsDelivr by default. Use `scalar: { cdn: '<url>' }` to pin or replace
+that URL; add a custom CDN origin to your CSP as well. `scalar: { nonce: '<nonce>' }`
+can be used with a nonce-based CSP.
+
+`auth` documents `bearer`, `apiKey` and `cookie` schemes. API keys can
+live in a `header`, query string or `cookie`; the `cookie` scheme defaults to
+`__Host-sid`, the secure session cookie issued by `@nestjs/authentication`.
+Override it with `{ name: 'sid' }` when `cookie.secure` is disabled:
+
+```ts
+swaggerConfig({
+  auth: {
+    bearer: true,
+    cookie: true,
+    apiKey: { name: 'x-api-key', in: 'header' },
+  },
+});
+```
+
 ## Security headers
 
 Security headers are enabled by default in `bootstrapXNestApp`. They apply
 Helmet's secure defaults, set `Referrer-Policy: no-referrer` and
-`X-Frame-Options: DENY`, and enable HSTS only when `NODE_ENV=production`. Pass
-`securityHeaders: false` to skip registration, or explicit header options to
-override the defaults. `setupSecurityHeaders(app, options?)` remains available
-for manual setup.
+`X-Frame-Options: DENY`, and enable HSTS only when `NODE_ENV=production`. The
+default CSP extends `script-src` with `https://cdn.jsdelivr.net` and
+`'unsafe-inline'` so Scalar's CDN bundle works out of the box; Helmet already
+allows inline styles. Pass `securityHeaders: false` to skip registration, or
+explicit header options to override the defaults. `setupSecurityHeaders(app,
+options?)` remains available for manual setup.
 
 ## CSRF protection
 

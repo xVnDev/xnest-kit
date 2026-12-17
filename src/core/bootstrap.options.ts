@@ -11,7 +11,7 @@ import type {
 import type { AbstractHttpAdapter, IEntryNestModule } from '@nestjs/core';
 
 import type { XNestSecurityHeadersOptions } from '../security-headers/index.js';
-import type { XNestOpenApiOptions } from '../swagger/index.js';
+import type { SwaggerOptions } from '../swagger/index.js';
 import {
   isXNestSetupPhase,
   type XNestSetupPhase,
@@ -103,7 +103,7 @@ export interface XNestBootstrapOptions<
   /** Global interceptors applied in the configured order. */
   readonly interceptors?: readonly NestInterceptor[];
   /** OpenAPI/Swagger setup; opt-in. */
-  readonly swagger?: XNestOpenApiOptions | false;
+  readonly swagger?: SwaggerOptions | false;
   /** Shutdown hooks; opt-in. */
   readonly shutdownHooks?: boolean | readonly string[] | ShutdownHooksOptions;
   /** Custom setup steps merged into the canonical phase order. */
@@ -125,7 +125,7 @@ export interface ResolvedBootstrapOptions<
   readonly pipes: readonly PipeTransform[];
   readonly filters: readonly ExceptionFilter[];
   readonly interceptors: readonly NestInterceptor[];
-  readonly swagger?: XNestOpenApiOptions;
+  readonly swagger?: SwaggerOptions;
   readonly shutdownHooks: boolean | readonly string[] | ShutdownHooksOptions;
   readonly steps: readonly OrderedBootstrapStep<TApp>[];
 }

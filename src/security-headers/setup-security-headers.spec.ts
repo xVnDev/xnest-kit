@@ -31,7 +31,15 @@ describe('security header options', () => {
     ).toEqual({
       enabled: true,
       helmet: {
-        contentSecurityPolicy: true,
+        contentSecurityPolicy: {
+          directives: {
+            'script-src': [
+              "'self'",
+              'https://cdn.jsdelivr.net',
+              "'unsafe-inline'",
+            ],
+          },
+        },
         hsts: false,
         referrerPolicy: { policy: 'no-referrer' },
         xFrameOptions: { action: 'deny' },
@@ -103,6 +111,12 @@ describe('setupSecurityHeaders', () => {
 
     expect(response.headers['content-security-policy']).toContain(
       "default-src 'self'",
+    );
+    expect(response.headers['content-security-policy']).toContain(
+      "script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'",
+    );
+    expect(response.headers['content-security-policy']).toContain(
+      "style-src 'self' https: 'unsafe-inline'",
     );
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('DENY');

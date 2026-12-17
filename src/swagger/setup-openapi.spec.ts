@@ -7,11 +7,9 @@ import { SwaggerModule } from '@nestjs/swagger';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { ScalarModuleLoader } from './setup-openapi.js';
 import { setupOpenApi } from './setup-openapi.js';
-import {
-  normalizeOpenApiPath,
-  resolveOpenApiOptions,
-} from './swagger.options.js';
+import { swaggerConfig } from './swagger.config.js';
 
 @Controller()
 class DocsController {
@@ -28,181 +26,248 @@ async function createApp(): Promise<INestApplication> {
   return moduleRef.createNestApplication();
 }
 
-describe('OpenAPI options', () => {
-  it('uses safe defaults and normalizes paths', () => {
-    expect(resolveOpenApiOptions({ title: 'API', version: '1.0.0' })).toEqual({
-      enabled: false,
+function fakeScalarLoader(
+  apiReference: ReturnType<typeof vi.fn>,
+): ScalarModuleLoader {
+  return (async () => ({ apiReference })) as unknown as ScalarModuleLoader;
+}
+
+describe('swaggerConfig', () => {
+  it('provides safe defaults in its static and callable forms', () => {
+    const defaults = {
       title: 'API',
       version: '1.0.0',
       description: 'API documentation',
       tags: [],
-      path: '/openapi.json',
-      docsPath: 'docs',
+      path: 'docs',
       ui: 'swagger',
+    };
+
+    expect(swaggerConfig.title).toBe(defaults.title);
+    expect(swaggerConfig.version).toBe(defaults.version);
+    expect(swaggerConfig.description).toBe(defaults.description);
+    expect(swaggerConfig.tags).toEqual(defaults.tags);
+    expect(swaggerConfig.path).toBe(defaults.path);
+    expect(swaggerConfig.ui).toBe(defaults.ui);
+    expect(swaggerConfig()).toEqual(defaults);
+    expect(swaggerConfig({ title: 'Users' })).toEqual({
+      ...defaults,
+      title: 'Users',
     });
-    expect(normalizeOpenApiPath('api.json', '/openapi.json')).toBe('/api.json');
-    expect(normalizeOpenApiPath('  ', '/fallback.json')).toBe('/fallback.json');
-    expect(
-      resolveOpenApiOptions({
-        title: 'API',
-        version: '1.0.0',
-        path: ' /spec.json ',
-        docsPath: '/reference/',
-      }),
-    ).toMatchObject({ path: '/spec.json', docsPath: 'reference' });
   });
 
-  it('is a no-op until enabled', async () => {
-    const setup = vi.spyOn(SwaggerModule, 'setup');
-
-    await setupOpenApi({} as INestApplication, {
-      enabled: false,
-      title: 'API',
-      version: '1.0.0',
+  it('normalizes the mount path and trims metadata', () => {
+    expect(
+      swaggerConfig({
+        title: '  Users  ',
+        version: '  2.0.0 ',
+        path: '///reference///',
+      }),
+    ).toMatchObject({
+      title: 'Users',
+      version: '2.0.0',
+      path: 'reference',
     });
+    expect(swaggerConfig({ path: ' / ' }).path).toBe('docs');
+  });
 
-    expect(setup).not.toHaveBeenCalled();
+  it('only includes scalar and auth when configured', () => {
+    expect(swaggerConfig({ ui: 'scalar' })).not.toHaveProperty('scalar');
+    expect(
+      swaggerConfig({
+        ui: 'scalar',
+        scalar: { theme: 'moon', nonce: 'test-nonce' },
+        auth: { bearer: true, apiKey: { name: 'x-api-key' } },
+      }),
+    ).toMatchObject({
+      ui: 'scalar',
+      scalar: { theme: 'moon', nonce: 'test-nonce' },
+      auth: { bearer: true, apiKey: { name: 'x-api-key' } },
+    });
+  });
+
+  it('passes cookie auth options through', () => {
+    expect(
+      swaggerConfig({
+        auth: {
+          cookie: {
+            name: 'sid',
+            schemeName: 'session',
+            description: 'Session',
+          },
+        },
+      }).auth,
+    ).toEqual({
+      cookie: { name: 'sid', schemeName: 'session', description: 'Session' },
+    });
   });
 });
 
 describe('setupOpenApi', () => {
-  afterEach(() => {
+  const apps: INestApplication[] = [];
+
+  afterEach(async () => {
+    await Promise.all(apps.splice(0).map((app) => app.close()));
     vi.restoreAllMocks();
   });
 
-  it('builds a swagger document with auth schemes and serves it', async () => {
+  async function startApp() {
     const app = await createApp();
+    apps.push(app);
+    return app;
+  }
 
-    await setupOpenApi(app, {
-      enabled: true,
-      title: 'Configured API',
-      version: '2.1.0',
-      description: 'Configured description',
-      tags: ['health'],
-      path: 'openapi.json',
-      docsPath: 'docs',
-      auth: {
-        bearer: true,
-        apiKey: { name: 'x-api-key', in: 'header', description: 'API key' },
-      },
-    });
+  it('mounts the JSON document and built-in Swagger UI with static defaults', async () => {
+    const app = await startApp();
+
+    await setupOpenApi(app, swaggerConfig);
     await app.init();
 
-    const document = await request(app.getHttpServer())
-      .get('/openapi.json')
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
       .expect(200);
-
-    expect(document.body.info).toMatchObject({
-      title: 'Configured API',
-      version: '2.1.0',
-      description: 'Configured description',
-    });
-    expect(document.body.paths['/health']).toBeDefined();
-    expect(document.body.components.securitySchemes).toMatchObject({
-      bearer: { type: 'http', scheme: 'bearer' },
-      apiKey: { type: 'apiKey', name: 'x-api-key', in: 'header' },
+    expect(response.body.info).toMatchObject({
+      title: 'API',
+      version: '1.0.0',
+      description: 'API documentation',
     });
     await request(app.getHttpServer()).get('/docs').expect(200);
-    await app.close();
   });
 
-  it('maps custom auth scheme names and descriptions', async () => {
-    const app = await createApp();
+  it('mounts the JSON document and built-in Swagger UI with overrides', async () => {
+    const app = await startApp();
 
-    await setupOpenApi(app, {
-      enabled: true,
-      title: 'Named API',
-      version: '1.0.0',
-      path: '/spec.json',
-      docsPath: 'reference',
-      auth: {
-        bearer: { name: 'jwt', description: 'JWT bearer' },
-        apiKey: {
-          name: 'key',
-          schemeName: 'custom-key',
-          description: 'Custom key',
+    await setupOpenApi(
+      app,
+      swaggerConfig({ title: 'Users', version: '2.0.0' }),
+    );
+    await app.init();
+
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+    expect(response.body.info).toMatchObject({
+      title: 'Users',
+      version: '2.0.0',
+      description: 'API documentation',
+    });
+    await request(app.getHttpServer()).get('/docs').expect(200);
+  });
+
+  it('registers configured tags and auth schemes in the document', async () => {
+    const app = await startApp();
+
+    await setupOpenApi(
+      app,
+      swaggerConfig({
+        tags: ['users'],
+        auth: {
+          bearer: { name: 'access', description: 'JWT access token' },
+          apiKey: { name: 'x-api-key', in: 'header', schemeName: 'api-key' },
+          cookie: true,
         },
+      }),
+    );
+    await app.init();
+
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+    expect(response.body.tags).toMatchObject([{ name: 'users' }]);
+    expect(response.body.components.securitySchemes).toMatchObject({
+      access: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      'api-key': { type: 'apiKey', name: 'x-api-key', in: 'header' },
+      cookie: { type: 'apiKey', in: 'cookie', name: '__Host-sid' },
+    });
+  });
+
+  it('registers custom cookie scheme metadata', async () => {
+    const app = await startApp();
+
+    await setupOpenApi(
+      app,
+      swaggerConfig({
+        auth: {
+          cookie: {
+            name: 'sid',
+            schemeName: 'session',
+            description: 'Session',
+          },
+        },
+      }),
+    );
+    await app.init();
+
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+    expect(response.body.components.securitySchemes).toMatchObject({
+      session: {
+        type: 'apiKey',
+        in: 'cookie',
+        name: 'sid',
+        description: 'Session',
       },
     });
-    await app.init();
-
-    const document = await request(app.getHttpServer())
-      .get('/spec.json')
-      .expect(200);
-
-    expect(document.body.components.securitySchemes.jwt).toMatchObject({
-      type: 'http',
-      description: 'JWT bearer',
-    });
-    expect(
-      document.body.components.securitySchemes['custom-key'],
-    ).toMatchObject({ type: 'apiKey', name: 'key', in: 'header' });
-    await request(app.getHttpServer()).get('/reference').expect(200);
-    await app.close();
   });
 
-  it('works with the minimal option set', async () => {
-    const app = await createApp();
-
-    await setupOpenApi(app, {
-      enabled: true,
-      title: 'Minimal API',
-      version: '1.0.0',
+  it('mounts Scalar instead of the built-in UI with forwarded options', async () => {
+    const apiReference = vi.fn(() => (_req: unknown, res: unknown) => {
+      (res as { end: () => void }).end();
     });
+    const app = await startApp();
+
+    await setupOpenApi(
+      app,
+      swaggerConfig({
+        ui: 'scalar',
+        path: '/reference/',
+        scalar: {
+          theme: 'purple',
+          cdn: 'https://cdn.example.com',
+          nonce: 'test-nonce',
+        },
+      }),
+      fakeScalarLoader(apiReference),
+    );
     await app.init();
 
-    const document = await request(app.getHttpServer())
-      .get('/openapi.json')
-      .expect(200);
-
-    expect(document.body.info.title).toBe('Minimal API');
-    expect(document.body.components.securitySchemes).toBeUndefined();
-    await app.close();
+    expect(apiReference).toHaveBeenCalledWith({
+      url: '/reference-json',
+      theme: 'purple',
+      cdn: 'https://cdn.example.com',
+      nonce: 'test-nonce',
+      withFastify: false,
+    });
+    await request(app.getHttpServer()).get('/reference/').expect(200);
+    await request(app.getHttpServer()).get('/reference-json').expect(200);
   });
 
-  it('serves definitions only when the UI is disabled', async () => {
-    const app = await createApp();
+  it('mounts the installed Scalar peer by default', async () => {
+    const app = await startApp();
 
-    await setupOpenApi(app, {
-      enabled: true,
-      title: 'Definitions API',
-      version: '1.0.0',
-      ui: false,
-    });
-    await app.init();
-
-    await request(app.getHttpServer()).get('/openapi.json').expect(200);
-    await request(app.getHttpServer()).get('/docs').expect(404);
-    await app.close();
-  });
-
-  it('mounts the optional Scalar UI using the installed peer', async () => {
-    const app = await createApp();
-
-    await setupOpenApi(app, {
-      enabled: true,
-      title: 'Scalar API',
-      version: '1.0.0',
-      ui: 'scalar',
-      path: 'openapi.json',
-      docsPath: 'reference',
-    });
+    await setupOpenApi(
+      app,
+      swaggerConfig({
+        ui: 'scalar',
+        path: 'reference',
+        scalar: { nonce: 'test-nonce' },
+      }),
+    );
     await app.init();
 
     const response = await request(app.getHttpServer())
       .get('/reference')
       .expect(200);
-
     expect(response.headers['content-type']).toMatch(/html/);
-    await request(app.getHttpServer()).get('/openapi.json').expect(200);
-    await app.close();
+    expect(response.text).toContain('https://cdn.jsdelivr.net');
+    expect(response.text).toContain('nonce="test-nonce"');
+    await request(app.getHttpServer()).get('/reference-json').expect(200);
   });
 
-  it('passes Scalar options and detects the Fastify adapter', async () => {
+  it('detects Fastify unless withFastify is overridden', async () => {
+    vi.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
     const use = vi.fn();
-    const setup = vi
-      .spyOn(SwaggerModule, 'setup')
-      .mockImplementation(() => undefined);
     const apiReference = vi.fn(() => vi.fn());
     const app = {
       use,
@@ -211,20 +276,57 @@ describe('setupOpenApi', () => {
 
     await setupOpenApi(
       app,
-      {
-        enabled: true,
-        title: 'Scalar API',
-        version: '1.0.0',
+      swaggerConfig({ ui: 'scalar' }),
+      fakeScalarLoader(apiReference),
+    );
+    expect(apiReference).toHaveBeenCalledWith(
+      expect.objectContaining({ withFastify: true }),
+    );
+
+    apiReference.mockClear();
+    await setupOpenApi(
+      app,
+      swaggerConfig({
         ui: 'scalar',
-        path: 'openapi.json',
-        docsPath: 'docs',
-        scalar: {
-          theme: 'purple',
-          cdn: 'https://cdn.example',
-          withFastify: false,
-        },
-      },
-      async () => ({ apiReference }),
+        scalar: { withFastify: false },
+      }),
+      fakeScalarLoader(apiReference),
+    );
+    expect(apiReference).toHaveBeenCalledWith(
+      expect.objectContaining({ withFastify: false }),
+    );
+  });
+
+  it('reports a missing Scalar peer with an actionable error', async () => {
+    vi.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
+    const app = {
+      use: vi.fn(),
+      getHttpAdapter: () => ({}),
+    } as unknown as INestApplication;
+
+    await expect(
+      setupOpenApi(app, swaggerConfig({ ui: 'scalar' }), async () => {
+        throw new Error('Cannot find module');
+      }),
+    ).rejects.toThrow(
+      'Scalar UI is selected but "@scalar/nestjs-api-reference" is not available',
+    );
+  });
+
+  it('skips UI setup when ui is false', async () => {
+    const setup = vi
+      .spyOn(SwaggerModule, 'setup')
+      .mockImplementation(() => undefined);
+    const apiReference = vi.fn(() => vi.fn());
+    const app = {
+      use: vi.fn(),
+      getHttpAdapter: () => ({}),
+    } as unknown as INestApplication;
+
+    await setupOpenApi(
+      app,
+      swaggerConfig({ ui: false }),
+      fakeScalarLoader(apiReference),
     );
 
     expect(setup).toHaveBeenCalledWith(
@@ -233,64 +335,6 @@ describe('setupOpenApi', () => {
       expect.any(Function),
       expect.objectContaining({ ui: false }),
     );
-    expect(use).toHaveBeenCalledWith('/docs', expect.any(Function));
-    expect(apiReference).toHaveBeenCalledWith({
-      url: '/openapi.json',
-      theme: 'purple',
-      cdn: 'https://cdn.example',
-      withFastify: false,
-    });
-  });
-
-  it('uses adapter detection when Scalar has no explicit options', async () => {
-    vi.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
-    const use = vi.fn();
-    const apiReference = vi.fn(() => vi.fn());
-    const fastifyApp = {
-      use,
-      getHttpAdapter: () => ({ getType: () => 'fastify' }),
-    } as unknown as INestApplication;
-
-    await setupOpenApi(
-      fastifyApp,
-      { enabled: true, title: 'API', version: '1', ui: 'scalar' },
-      async () => ({ apiReference }),
-    );
-    expect(apiReference).toHaveBeenCalledWith({
-      url: '/openapi.json',
-      withFastify: true,
-    });
-
-    const plainApp = {
-      use,
-      getHttpAdapter: () => ({}),
-    } as unknown as INestApplication;
-    await setupOpenApi(
-      plainApp,
-      { enabled: true, title: 'API', version: '1', ui: 'scalar' },
-      async () => ({ apiReference }),
-    );
-    expect(apiReference).toHaveBeenLastCalledWith({
-      url: '/openapi.json',
-      withFastify: false,
-    });
-  });
-
-  it('reports a clear error when the Scalar peer is missing', async () => {
-    vi.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
-    const app = {
-      use: vi.fn(),
-      getHttpAdapter: () => ({}),
-    } as unknown as INestApplication;
-
-    await expect(
-      setupOpenApi(
-        app,
-        { enabled: true, title: 'API', version: '1', ui: 'scalar' },
-        async () => {
-          throw new Error('Cannot find module');
-        },
-      ),
-    ).rejects.toThrow(/Scalar UI is enabled/);
+    expect(apiReference).not.toHaveBeenCalled();
   });
 });

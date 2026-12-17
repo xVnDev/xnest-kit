@@ -21,6 +21,10 @@ export interface XNestSecurityHeadersOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
   /** Override helmet's HSTS setting; production enables it by default. */
   readonly hsts?: HelmetOptions['hsts'];
+  /**
+   * Override helmet's CSP. The default allows Scalar's jsDelivr bundle and the
+   * inline bootstrap script needed by `ui: 'scalar'`.
+   */
   readonly contentSecurityPolicy?: HelmetOptions['contentSecurityPolicy'];
   readonly referrerPolicy?: HelmetOptions['referrerPolicy'];
   readonly xFrameOptions?: HelmetOptions['xFrameOptions'];
@@ -44,10 +48,16 @@ export function resolveSecurityHeadersOptions(
     enabled: options.enabled !== false && options.disabled !== true,
     helmet: {
       ...overrides,
-      contentSecurityPolicy:
-        options.contentSecurityPolicy ??
-        overrides.contentSecurityPolicy ??
-        true,
+      contentSecurityPolicy: options.contentSecurityPolicy ??
+        overrides.contentSecurityPolicy ?? {
+          directives: {
+            'script-src': [
+              "'self'",
+              'https://cdn.jsdelivr.net',
+              "'unsafe-inline'",
+            ],
+          },
+        },
       hsts: options.hsts ?? overrides.hsts ?? isProduction,
       referrerPolicy: options.referrerPolicy ??
         overrides.referrerPolicy ?? { policy: 'no-referrer' },

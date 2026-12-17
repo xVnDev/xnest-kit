@@ -58,6 +58,18 @@ export {
 } from './config/index.js';
 export { loggerConfig } from './logger/index.js';
 export type { LoggerConfig } from './logger/index.js';
+export { swaggerConfig } from './swagger/index.js';
+export type {
+  OpenApiApiKeyAuthOptions,
+  OpenApiAuthOptions,
+  OpenApiBearerAuthOptions,
+  OpenApiCookieAuthOptions,
+  OpenApiUi,
+  ResolvedSwaggerOptions,
+  ScalarUiOptions,
+  SwaggerConfig,
+  SwaggerOptions,
+} from './swagger/index.js';
 
 export * as auth from './auth/index.js';
 export * as cache from './cache/index.js';

@@ -1,15 +1,12 @@
-export { setupOpenApi } from './setup-openapi.js';
-export type { ScalarModuleLoader } from './setup-openapi.js';
-export {
-  normalizeOpenApiPath,
-  resolveOpenApiOptions,
-} from './swagger.options.js';
+export { swaggerConfig } from './swagger.config.js';
 export type {
   OpenApiApiKeyAuthOptions,
   OpenApiAuthOptions,
   OpenApiBearerAuthOptions,
+  OpenApiCookieAuthOptions,
   OpenApiUi,
-  ResolvedOpenApiOptions,
+  ResolvedSwaggerOptions,
   ScalarUiOptions,
-  XNestOpenApiOptions,
-} from './swagger.options.js';
+  SwaggerConfig,
+  SwaggerOptions,
+} from './swagger.config.js';

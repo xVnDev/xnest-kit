@@ -301,7 +301,7 @@ describe('bootstrapXNestApp', () => {
     expect(spies.listen).toHaveBeenCalledWith(4321);
   });
 
-  it('mounts OpenAPI JSON when swagger is enabled', async () => {
+  it('mounts OpenAPI JSON when a swagger config is provided', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [HealthModule],
     }).compile();
@@ -312,7 +312,6 @@ describe('bootstrapXNestApp', () => {
       listen: false,
       securityHeaders: false,
       swagger: {
-        enabled: true,
         title: 'Bootstrap test API',
         version: '1.0.0',
         ui: false,
@@ -320,7 +319,7 @@ describe('bootstrapXNestApp', () => {
     });
 
     const response = await request(app.getHttpServer())
-      .get('/openapi.json')
+      .get('/docs-json')
       .expect(200);
     expect(response.body.info.title).toBe('Bootstrap test API');
     await app.close();

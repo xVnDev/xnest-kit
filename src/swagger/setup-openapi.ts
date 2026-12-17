@@ -1,118 +1,149 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-import type {
-  ResolvedOpenApiOptions,
-  XNestOpenApiOptions,
-} from './swagger.options.js';
-import {
-  normalizeOpenApiPath,
-  resolveOpenApiOptions,
-} from './swagger.options.js';
+import type { SwaggerOptions } from './swagger.config.js';
+import { resolveSwaggerConfig } from './swagger.config.js';
 
 type ScalarApiReference = (
   configuration: Record<string, unknown>,
 ) => (...args: unknown[]) => void;
 
+/**
+ * Loader for the optional Scalar middleware, injectable so setups can be
+ * tested without installing the package.
+ *
+ * @see https://www.npmjs.com/package/@scalar/nestjs-api-reference
+ */
 export type ScalarModuleLoader = () => Promise<{
   apiReference: ScalarApiReference;
 }>;
 
-const defaultScalarLoader: ScalarModuleLoader = async () =>
-  (await import('@scalar/nestjs-api-reference')) as unknown as {
-    apiReference: ScalarApiReference;
-  };
+/** Shared metadata for boolean-or-object auth schemes. */
+type SchemeDetails = {
+  readonly name?: string;
+  readonly schemeName?: string;
+  readonly description?: string;
+};
 
-function buildDocumentConfig(options: ResolvedOpenApiOptions) {
-  const builder = new DocumentBuilder()
-    .setTitle(options.title)
-    .setDescription(options.description)
-    .setVersion(options.version);
-
-  for (const tag of options.tags) {
-    builder.addTag(tag);
-  }
-
-  const bearer = options.auth?.bearer;
-  if (bearer) {
-    const details = typeof bearer === 'object' ? bearer : {};
-    builder.addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        ...(details.description ? { description: details.description } : {}),
-      },
-      details.name ?? 'bearer',
-    );
-  }
-
-  const apiKey = options.auth?.apiKey;
-  if (apiKey) {
-    builder.addApiKey(
-      {
-        type: 'apiKey',
-        name: apiKey.name,
-        in: apiKey.in ?? 'header',
-        ...(apiKey.description ? { description: apiKey.description } : {}),
-      },
-      apiKey.schemeName ?? 'apiKey',
-    );
-  }
-
-  return builder.build();
+function schemeDetails(
+  value: boolean | SchemeDetails | undefined,
+): SchemeDetails {
+  return typeof value === 'object' ? value : {};
 }
 
-async function mountScalarUi(
-  app: INestApplication,
-  options: ResolvedOpenApiOptions,
-  loadScalar: ScalarModuleLoader,
-): Promise<void> {
-  let scalar: Awaited<ReturnType<ScalarModuleLoader>>;
-  try {
-    scalar = await loadScalar();
-  } catch (cause) {
-    throw new Error(
-      'Scalar UI is enabled but "@scalar/nestjs-api-reference" is not available. Install it or set ui to "swagger"/false.',
-      { cause },
-    );
-  }
-
-  const adapter = app.getHttpAdapter() as { getType?: () => string };
-  const scalarOptions = options.scalar ?? {};
-  app.use(
-    normalizeOpenApiPath(options.docsPath, 'docs'),
-    scalar.apiReference({
-      url: options.path,
-      ...(scalarOptions.theme ? { theme: scalarOptions.theme } : {}),
-      ...(scalarOptions.cdn ? { cdn: scalarOptions.cdn } : {}),
-      withFastify:
-        scalarOptions.withFastify ?? adapter.getType?.() === 'fastify',
-    }),
-  );
+function descriptionField(description?: string) {
+  return description ? { description } : {};
 }
 
-/** Opt-in OpenAPI setup backed by Nest's built-in Swagger APIs. */
+/**
+ * OpenAPI setup backed by Nest's built-in `SwaggerModule`.
+ *
+ * The document is served as a factory so generation is deferred until first
+ * request, and the UI is chosen by `options.ui`: Nest's Swagger UI, the
+ * optional Scalar UI, or no UI at all. The JSON document keeps Nest's default
+ * `/${path}-json` URL. Auth schemes are registered through `DocumentBuilder` so
+ * `@ApiSecurity()` / `@ApiCookieAuth()` decorators can reference them by name.
+ *
+ * @param app Nest application to mount the routes on.
+ * @param options OpenAPI overrides, typically from `swaggerConfig(...)`.
+ * @param loadScalar Optional Scalar peer loader, injectable for tests.
+ * @see https://docs.nestjs.com/openapi/introduction.md#bootstrap
+ * @see https://docs.nestjs.com/openapi/introduction.md#setup-options
+ * @see https://docs.nestjs.com/openapi/security.md
+ * @see https://www.npmjs.com/package/@scalar/nestjs-api-reference
+ * @see https://scalar.com/products/api-references/integrations/html-js#content-security-policy-csp
+ */
 export async function setupOpenApi(
   app: INestApplication,
-  options: XNestOpenApiOptions,
-  loadScalar: ScalarModuleLoader = defaultScalarLoader,
+  options: SwaggerOptions,
+  loadScalar: ScalarModuleLoader = async () =>
+    (await import('@scalar/nestjs-api-reference')) as unknown as {
+      apiReference: ScalarApiReference;
+    },
 ): Promise<void> {
-  if (!options.enabled) {
-    return;
-  }
+  const resolved = resolveSwaggerConfig(options);
 
-  const resolved = resolveOpenApiOptions(options);
-  const documentFactory = () =>
-    SwaggerModule.createDocument(app, buildDocumentConfig(resolved));
-  const useSwaggerUi = resolved.ui === 'swagger';
+  SwaggerModule.setup(
+    resolved.path,
+    app,
+    () => {
+      const builder = new DocumentBuilder()
+        .setTitle(resolved.title)
+        .setDescription(resolved.description)
+        .setVersion(resolved.version);
 
-  SwaggerModule.setup(resolved.docsPath, app, documentFactory, {
-    jsonDocumentUrl: resolved.path,
-    ui: useSwaggerUi,
-  });
+      for (const tag of resolved.tags) {
+        builder.addTag(tag);
+      }
+
+      const bearer = resolved.auth?.bearer;
+      if (bearer) {
+        const details = schemeDetails(bearer);
+        builder.addBearerAuth(
+          {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT',
+            ...descriptionField(details.description),
+          },
+          details.name ?? 'bearer',
+        );
+      }
+
+      const apiKey = resolved.auth?.apiKey;
+      if (apiKey) {
+        builder.addApiKey(
+          {
+            type: 'apiKey',
+            name: apiKey.name,
+            in: apiKey.in ?? 'header',
+            ...descriptionField(apiKey.description),
+          },
+          apiKey.schemeName ?? 'apiKey',
+        );
+      }
+
+      const cookie = resolved.auth?.cookie;
+      if (cookie) {
+        const details = schemeDetails(cookie);
+        builder.addCookieAuth(
+          details.name ?? '__Host-sid',
+          {
+            type: 'apiKey',
+            ...descriptionField(details.description),
+          },
+          details.schemeName ?? 'cookie',
+        );
+      }
+
+      return SwaggerModule.createDocument(app, builder.build());
+    },
+    { ui: resolved.ui === 'swagger' },
+  );
 
   if (resolved.ui === 'scalar') {
-    await mountScalarUi(app, resolved, loadScalar);
+    // Scalar loads its browser bundle from jsDelivr by default; `scalar.cdn`
+    // pins that URL and `scalar.nonce` authorizes its inline bootstrap under a
+    // strict CSP.
+    const scalarOptions = resolved.scalar ?? {};
+    const scalar = await loadScalar().catch((cause) => {
+      throw new Error(
+        'Scalar UI is selected but "@scalar/nestjs-api-reference" is not available. Install it or set ui to "swagger"/false.',
+        { cause },
+      );
+    });
+    const adapter = app.getHttpAdapter() as { getType?: () => string };
+
+    app.use(
+      `/${resolved.path}`,
+      scalar.apiReference({
+        url: `/${resolved.path}-json`,
+        ...(scalarOptions.theme ? { theme: scalarOptions.theme } : {}),
+        ...(scalarOptions.cdn ? { cdn: scalarOptions.cdn } : {}),
+        ...(scalarOptions.nonce ? { nonce: scalarOptions.nonce } : {}),
+        withFastify:
+          scalarOptions.withFastify ?? adapter.getType?.() === 'fastify',
+      }),
+    );
   }
 }
