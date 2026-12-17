@@ -9,7 +9,6 @@ import * as cache from './cache/index.js';
 import * as common from './common/index.js';
 import * as config from './config/index.js';
 import * as core from './core/index.js';
-import * as csrf from './csrf/index.js';
 import * as integrations from './integrations/index.js';
 import * as i18n from './i18n/index.js';
 import * as logger from './logger/index.js';
@@ -19,7 +18,6 @@ import * as queue from './queue/index.js';
 import * as rateLimit from './rate-limit/index.js';
 import * as root from './index.js';
 import * as security from './security/index.js';
-import * as securityHeaders from './security-headers/index.js';
 import * as storage from './storage/index.js';
 import * as swagger from './swagger/index.js';
 import * as templates from './templates/index.js';
@@ -33,7 +31,6 @@ const sourceSubpaths = {
   common,
   config,
   core,
-  csrf,
   integrations,
   i18n,
   logger,
@@ -42,7 +39,6 @@ const sourceSubpaths = {
   queue,
   rateLimit,
   security,
-  securityHeaders,
   storage,
   swagger,
   templates,
@@ -54,8 +50,6 @@ const packageSubpaths = [
   'core',
   'logger',
   'swagger',
-  'csrf',
-  'security-headers',
   'rate-limit',
   'cache',
   'typeorm',
@@ -86,9 +80,14 @@ describe('package exports', () => {
         'XNEST_MODULE_OPTIONS',
         'defineXNestAsyncModuleOptions',
         'defineXNestModuleOptions',
+        'bootstrapXNestApp',
         'config',
         'core',
         'logger',
+        'loggerConfig',
+        'securityConfig',
+        'swagger',
+        'swaggerConfig',
       ]),
     );
     expect(typeof core.XNEST_MODULE_OPTIONS).toBe('symbol');
@@ -96,11 +95,25 @@ describe('package exports', () => {
     expect(core.defineXNestAsyncModuleOptions(options)).toBe(options);
   });
 
-  it('exposes a callable placeholder for every source subpath', () => {
+  it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      callPlaceholders(module);
+      if (!['config', 'core', 'rateLimit'].includes(name)) {
+        callPlaceholders(module);
+      }
     }
+    expect(typeof config.XNestConfigModule.forRoot).toBe('function');
+    expect(typeof config.XNestConfigModule.forRootAsync).toBe('function');
+    expect(typeof config.XNestConfigService).toBe('function');
+    expect(typeof swagger.swaggerConfig).toBe('function');
+    expect(typeof logger.loggerConfig).toBe('function');
+    expect(typeof security.securityConfig).toBe('function');
+    expect(typeof core.bootstrapXNestApp).toBe('function');
+    expect(typeof core.resolveBootstrapOptions).toBe('function');
+    expect(typeof core.orderBootstrapSteps).toBe('function');
+    expect(typeof rateLimit.XNestRateLimitModule.forRoot).toBe('function');
+    expect(typeof rateLimit.XNestRateLimitModule.forRootAsync).toBe('function');
+    expect(typeof rateLimit.resolveRateLimitOptions).toBe('function');
   });
 
   it('resolves every built subpath through the export map', async () => {
