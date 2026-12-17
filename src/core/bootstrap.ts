@@ -1,6 +1,5 @@
 import type {
   CorsOptions,
-  CsrfProtectionOptions,
   DynamicModule,
   INestApplication,
   ShutdownHooksOptions,
@@ -8,6 +7,7 @@ import type {
 import type { AbstractHttpAdapter, IEntryNestModule } from '@nestjs/core';
 import { NestFactory } from '@nestjs/core';
 
+import { setupCsrf } from '../csrf/index.js';
 import { setupSecurityHeaders } from '../security-headers/index.js';
 import type {
   ResolvedBootstrapOptions,
@@ -53,12 +53,7 @@ function builtinSteps<
         if (!csrf?.enabled) {
           return;
         }
-        app.enableCsrfProtection({
-          ...(csrf.trustedOrigins
-            ? { trustedOrigins: [...csrf.trustedOrigins] }
-            : {}),
-          ...(csrf.exclude ? { exclude: csrf.exclude } : {}),
-        } as CsrfProtectionOptions);
+        setupCsrf(app, csrf);
       },
     },
     {

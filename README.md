@@ -71,44 +71,68 @@ recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
   Nest packages to the same verified 12.x line. No unverified ranges are
   documented as supported.
 
-## Security headers
+## Bootstrap helper
 
-Once wired into bootstrap, security headers are opt-out. The NestJS 12 example
-applies them during startup:
+`bootstrapXNestApp` creates the app and applies app-level helpers in a fixed
+order: security headers, CORS, CSRF, pipes, filters, interceptors, custom steps,
+OpenAPI, then shutdown hooks. The NestJS 12 example boots through it:
 
 ```ts
-import { setupSecurityHeaders } from 'xnest-kit/security-headers';
+import { bootstrapXNestApp } from 'xnest-kit';
+import { AppModule } from './app.module.js';
 
-const app = await NestFactory.create(AppModule);
-setupSecurityHeaders(app);
-await app.listen(3000);
+await bootstrapXNestApp({
+  module: AppModule,
+  port: 3000,
+  securityHeaders: {},
+  csrf: { enabled: true },
+  swagger: {
+    enabled: true,
+    title: 'API',
+    version: '1.0.0',
+    ui: 'scalar',
+  },
+  shutdownHooks: true,
+});
 ```
 
-This applies Helmet's secure defaults, sets `Referrer-Policy: no-referrer` and
-`X-Frame-Options: DENY`, and enables HSTS only when `NODE_ENV=production`. Use
-`setupSecurityHeaders(app, { disabled: true })` to skip registration, or pass
-explicit header options to override the defaults.
+DI-based helpers (`XNestConfigModule`, `XNestLoggerModule`,
+`XNestRateLimitModule`) stay in `AppModule`, where they can be omitted or
+disabled explicitly. Every app-level helper is opt-out with `false`, for
+example `securityHeaders: false`, `csrf: false`, or `swagger: false`. The example
+also honors `DISABLE_CONFIG`, `DISABLE_LOGGER`, `DISABLE_RATE_LIMIT`,
+`DISABLE_SECURITY_HEADERS`, `DISABLE_CSRF`, and `DISABLE_SWAGGER` env flags.
+
+## Security headers
+
+Security headers are enabled by default in `bootstrapXNestApp`. They apply
+Helmet's secure defaults, set `Referrer-Policy: no-referrer` and
+`X-Frame-Options: DENY`, and enable HSTS only when `NODE_ENV=production`. Pass
+`securityHeaders: false` to skip registration, or explicit header options to
+override the defaults. `setupSecurityHeaders(app, options?)` remains available
+for manual setup.
 
 ## CSRF protection
 
 CSRF protection is opt-in through NestJS 12's built-in
-`app.enableCsrfProtection()` API:
+`app.enableCsrfProtection()` API, wrapped by `setupCsrf()`:
 
 ```ts
-import { setupCsrf } from 'xnest-kit/csrf';
-
-setupCsrf(app, {
-  trustedOrigins: ['https://admin.example.com'],
-  exclude: ['/webhooks/github'],
+await bootstrapXNestApp({
+  module: AppModule,
+  csrf: {
+    trustedOrigins: ['https://admin.example.com'],
+    exclude: ['/webhooks/github'],
+  },
 });
 ```
 
 `setupCsrf()` is a thin wrapper: it only maps supported options to Nest's
 built-in protection and can be disabled with `{ enabled: false }` or
-`{ disabled: true }`. Call it before `app.init()`/`app.listen()`. Nest's
-protection is browser-metadata based (`Sec-Fetch-Site` / `Origin` fallback),
-so requests from non-browser clients or proxies that rewrite `Host` may need
-explicit `trustedOrigins` or route exclusions.
+`{ disabled: true }`. Nest's protection is browser-metadata based
+(`Sec-Fetch-Site` / `Origin` fallback), so requests from non-browser clients or
+proxies that rewrite `Host` may need explicit `trustedOrigins` or route
+exclusions.
 
 ## Versioning and releases
 
