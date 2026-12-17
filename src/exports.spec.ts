@@ -101,7 +101,15 @@ describe('package exports', () => {
   it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      if (!['config', 'swagger', 'logger', 'securityHeaders'].includes(name)) {
+      if (
+        ![
+          'config',
+          'swagger',
+          'logger',
+          'securityHeaders',
+          'rateLimit',
+        ].includes(name)
+      ) {
         callPlaceholders(module);
       }
     }
@@ -118,6 +126,9 @@ describe('package exports', () => {
     expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(
       'function',
     );
+    expect(typeof rateLimit.XNestRateLimitModule.forRoot).toBe('function');
+    expect(typeof rateLimit.XNestRateLimitModule.forRootAsync).toBe('function');
+    expect(typeof rateLimit.resolveRateLimitOptions).toBe('function');
   });
 
   it('resolves every built subpath through the export map', async () => {
