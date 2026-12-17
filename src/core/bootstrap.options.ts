@@ -1,6 +1,4 @@
 import type {
-  CorsOptions,
-  CorsOptionsDelegate,
   ExceptionFilter,
   INestApplication,
   NestApplicationOptions,
@@ -10,8 +8,9 @@ import type {
 } from '@nestjs/common';
 import type { AbstractHttpAdapter, IEntryNestModule } from '@nestjs/core';
 
-import type { XNestSecurityHeadersOptions } from '../security-headers/index.js';
-import type { XNestOpenApiOptions } from '../swagger/index.js';
+import type { SecurityOptions } from '../security/index.js';
+import { resolveSecurityConfig } from '../security/security.config.js';
+import type { SwaggerOptions } from '../swagger/index.js';
 import {
   isXNestSetupPhase,
   type XNestSetupPhase,
@@ -21,28 +20,6 @@ import {
 } from './tokens.js';
 
 export const DEFAULT_BOOTSTRAP_PORT = 3000;
-
-export type BootstrapCsrfRoute =
-  string | { path: string; method: number; version?: string | string[] };
-
-export interface XNestBootstrapCsrfOptions {
-  /** Enable Nest's built-in CSRF protection. */
-  readonly enabled?: boolean;
-  /** Explicit disable switch. */
-  readonly disabled?: boolean;
-  /** Origins trusted for cross-origin, state-changing requests. */
-  readonly trustedOrigins?: readonly string[];
-  /** Routes or predicate excluded from CSRF protection. */
-  readonly exclude?:
-    readonly BootstrapCsrfRoute[] | ((request: unknown) => boolean);
-}
-
-export interface ResolvedBootstrapCsrfOptions {
-  readonly enabled: boolean;
-  readonly trustedOrigins?: readonly string[];
-  readonly exclude?:
-    readonly BootstrapCsrfRoute[] | ((request: unknown) => boolean);
-}
 
 export interface XNestBootstrapContext<
   TApp extends INestApplication = INestApplication,
@@ -90,12 +67,8 @@ export interface XNestBootstrapOptions<
   readonly port?: string | number;
   /** Call `listen` after setup; defaults to true. */
   readonly listen?: boolean;
-  /** Security headers; enabled by default, disable with `false`. */
-  readonly securityHeaders?: XNestSecurityHeadersOptions | false;
-  /** Explicit CORS config; wildcard CORS via `true` is rejected. */
-  readonly cors?: CorsOptions | CorsOptionsDelegate<unknown> | false;
-  /** Nest built-in CSRF protection; opt-in. */
-  readonly csrf?: XNestBootstrapCsrfOptions | false;
+  /** Security headers, CORS and CSRF; headers and CORS are on by default. */
+  readonly security?: Partial<SecurityOptions> | false;
   /** Global pipes applied in the configured order. */
   readonly pipes?: readonly PipeTransform[];
   /** Global exception filters applied in the configured order. */
@@ -103,7 +76,7 @@ export interface XNestBootstrapOptions<
   /** Global interceptors applied in the configured order. */
   readonly interceptors?: readonly NestInterceptor[];
   /** OpenAPI/Swagger setup; opt-in. */
-  readonly swagger?: XNestOpenApiOptions | false;
+  readonly swagger?: SwaggerOptions | false;
   /** Shutdown hooks; opt-in. */
   readonly shutdownHooks?: boolean | readonly string[] | ShutdownHooksOptions;
   /** Custom setup steps merged into the canonical phase order. */
@@ -119,81 +92,13 @@ export interface ResolvedBootstrapOptions<
   readonly appOptions?: NestApplicationOptions;
   readonly port: string | number;
   readonly listen: boolean;
-  readonly securityHeaders: false | XNestSecurityHeadersOptions;
-  readonly cors?: CorsOptions | CorsOptionsDelegate<unknown>;
-  readonly csrf?: ResolvedBootstrapCsrfOptions;
+  readonly security: false | SecurityOptions;
   readonly pipes: readonly PipeTransform[];
   readonly filters: readonly ExceptionFilter[];
   readonly interceptors: readonly NestInterceptor[];
-  readonly swagger?: XNestOpenApiOptions;
+  readonly swagger?: SwaggerOptions;
   readonly shutdownHooks: boolean | readonly string[] | ShutdownHooksOptions;
   readonly steps: readonly OrderedBootstrapStep<TApp>[];
-}
-
-function isCsrfRoute(value: unknown): value is BootstrapCsrfRoute {
-  if (typeof value === 'string') {
-    return true;
-  }
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const route = value as Record<string, unknown>;
-  return typeof route.path === 'string' && typeof route.method === 'number';
-}
-
-function resolveCsrf(
-  value: XNestBootstrapCsrfOptions | false | undefined,
-): ResolvedBootstrapCsrfOptions | undefined {
-  if (value === undefined || value === false) {
-    return undefined;
-  }
-
-  const supported = new Set([
-    'enabled',
-    'disabled',
-    'trustedOrigins',
-    'exclude',
-  ]);
-  const unsupported = Object.keys(value).filter((key) => !supported.has(key));
-  if (unsupported.length > 0) {
-    throw new TypeError(
-      `Unsupported bootstrap CSRF options: ${unsupported.join(', ')}`,
-    );
-  }
-  if (
-    value.trustedOrigins !== undefined &&
-    (!Array.isArray(value.trustedOrigins) ||
-      value.trustedOrigins.some((origin) => typeof origin !== 'string'))
-  ) {
-    throw new TypeError('Bootstrap CSRF trustedOrigins must be strings.');
-  }
-  if (value.exclude !== undefined) {
-    if (typeof value.exclude === 'function') {
-      // Predicate exclusions are supported as-is.
-    } else if (
-      !Array.isArray(value.exclude) ||
-      value.exclude.some((route) => !isCsrfRoute(route))
-    ) {
-      throw new TypeError(
-        'Bootstrap CSRF exclude must be routes or a predicate.',
-      );
-    }
-  }
-
-  return {
-    enabled: value.enabled !== false && value.disabled !== true,
-    ...(value.trustedOrigins
-      ? { trustedOrigins: [...value.trustedOrigins] }
-      : {}),
-    ...(value.exclude
-      ? {
-          exclude:
-            typeof value.exclude === 'function'
-              ? value.exclude
-              : [...value.exclude],
-        }
-      : {}),
-  };
 }
 
 /** Sort setup steps by canonical phase, then name, then registration order. */
@@ -232,9 +137,6 @@ export function orderBootstrapSteps<
 export function resolveBootstrapOptions<
   TApp extends INestApplication = INestApplication,
 >(options: XNestBootstrapOptions<TApp> = {}): ResolvedBootstrapOptions<TApp> {
-  if ((options.cors as unknown) === true) {
-    throw new TypeError('Bootstrap CORS must not enable wildcard origins.');
-  }
   if (options.shutdownHooks === null) {
     throw new TypeError('Bootstrap shutdownHooks cannot be null.');
   }
@@ -245,8 +147,6 @@ export function resolveBootstrapOptions<
       );
     }
   }
-  const csrf = resolveCsrf(options.csrf);
-
   return {
     ...(options.module ? { module: options.module } : {}),
     imports: [...(options.imports ?? [])],
@@ -254,12 +154,10 @@ export function resolveBootstrapOptions<
     ...(options.appOptions ? { appOptions: options.appOptions } : {}),
     port: options.port ?? DEFAULT_BOOTSTRAP_PORT,
     listen: options.listen ?? true,
-    securityHeaders:
-      options.securityHeaders === false
+    security:
+      options.security === false
         ? false
-        : (options.securityHeaders ?? {}),
-    ...(options.cors ? { cors: options.cors } : {}),
-    ...(csrf ? { csrf } : {}),
+        : resolveSecurityConfig(options.security ?? {}),
     pipes: [...(options.pipes ?? [])],
     filters: [...(options.filters ?? [])],
     interceptors: [...(options.interceptors ?? [])],

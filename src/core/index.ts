@@ -31,12 +31,9 @@ export {
   resolveBootstrapOptions,
 } from './bootstrap.options.js';
 export type {
-  BootstrapCsrfRoute,
   OrderedBootstrapStep,
-  ResolvedBootstrapCsrfOptions,
   ResolvedBootstrapOptions,
   XNestBootstrapContext,
-  XNestBootstrapCsrfOptions,
   XNestBootstrapOptions,
   XNestBootstrapStep,
 } from './bootstrap.options.js';

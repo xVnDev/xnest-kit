@@ -78,58 +78,96 @@ order: security headers, CORS, CSRF, pipes, filters, interceptors, custom steps,
 OpenAPI, then shutdown hooks. The NestJS 12 example boots through it:
 
 ```ts
-import { bootstrapXNestApp } from 'xnest-kit';
+import { bootstrapXNestApp, securityConfig, swaggerConfig } from 'xnest-kit';
 import { AppModule } from './app.module.js';
 
 await bootstrapXNestApp({
   module: AppModule,
   port: 3000,
-  securityHeaders: {},
-  csrf: { enabled: true },
-  swagger: {
-    enabled: true,
+  security: securityConfig({
+    cors: { origin: 'https://app.example.com' },
+    csrf: {},
+  }),
+  swagger: swaggerConfig({
     title: 'API',
     version: '1.0.0',
     ui: 'scalar',
-  },
+  }),
   shutdownHooks: true,
 });
 ```
 
-DI-based helpers (`XNestConfigModule`, `XNestLoggerModule`,
-`XNestRateLimitModule`) stay in `AppModule`, where they can be omitted or
-disabled explicitly. Every app-level helper is opt-out with `false`, for
-example `securityHeaders: false`, `csrf: false`, or `swagger: false`. The example
-also honors `DISABLE_CONFIG`, `DISABLE_LOGGER`, `DISABLE_RATE_LIMIT`,
-`DISABLE_SECURITY_HEADERS`, `DISABLE_CSRF`, and `DISABLE_SWAGGER` env flags.
+DI-based helpers (`XNestConfigModule`, `XNestRateLimitModule`) stay in
+`AppModule`, where they can be omitted or disabled explicitly. Every app-level
+helper is opt-out with `false`, for example `security: false` or
+`swagger: false`. The example also honors `DISABLE_CONFIG`, `DISABLE_LOGGER`,
+`DISABLE_RATE_LIMIT`, `DISABLE_SECURITY_HEADERS`, `DISABLE_CSRF`, and
+`DISABLE_SWAGGER` env flags.
 
-## Security headers
+For logging, `loggerConfig` is ready-to-use `ConsoleLoggerOptions`: pass it
+directly to `new ConsoleLogger(loggerConfig)` or call it to override values
+(`loggerConfig({ json: false }, process.env)`). It enables `json` in production
+only and masks common secret fields by default.
 
-Security headers are enabled by default in `bootstrapXNestApp`. They apply
-Helmet's secure defaults, set `Referrer-Policy: no-referrer` and
-`X-Frame-Options: DENY`, and enable HSTS only when `NODE_ENV=production`. Pass
-`securityHeaders: false` to skip registration, or explicit header options to
-override the defaults. `setupSecurityHeaders(app, options?)` remains available
-for manual setup.
+For docs, `swaggerConfig` is a ready-to-use config object and a resolver. Pass
+it directly or call it with overrides, for example
+`swaggerConfig({ ui: 'scalar', scalar: { theme: 'moon' } })`. Passing the config
+to the bootstrap enables docs. `path` sets the UI mount path (`docs` by
+default) and the JSON document is served at `/${path}-json` (`/docs-json` by
+default), matching Nest's own default. `ui: 'scalar'` mounts Scalar's API
+Reference on that path instead of Nest's built-in Swagger UI. Scalar requires the optional `@scalar/nestjs-api-reference`
+peer; `ui: false` mounts the JSON document only. Scalar loads its browser
+bundle from jsDelivr by default. Use `scalar: { cdn: '<url>' }` to pin or replace
+that URL; add a custom CDN origin to your CSP as well. `scalar: { nonce: '<nonce>' }`
+can be used with a nonce-based CSP.
 
-## CSRF protection
-
-CSRF protection is opt-in through NestJS 12's built-in
-`app.enableCsrfProtection()` API, wrapped by `setupCsrf()`:
+`auth` documents `bearer`, `apiKey` and `cookie` schemes. API keys can
+live in a `header`, query string or `cookie`; the `cookie` scheme defaults to
+`__Host-sid`, the secure session cookie issued by `@nestjs/authentication`.
+Override it with `{ name: 'sid' }` when `cookie.secure` is disabled:
 
 ```ts
-await bootstrapXNestApp({
-  module: AppModule,
-  csrf: {
-    trustedOrigins: ['https://admin.example.com'],
-    exclude: ['/webhooks/github'],
+swaggerConfig({
+  auth: {
+    bearer: true,
+    cookie: true,
+    apiKey: { name: 'x-api-key', in: 'header' },
   },
 });
 ```
 
-`setupCsrf()` is a thin wrapper: it only maps supported options to Nest's
-built-in protection and can be disabled with `{ enabled: false }` or
-`{ disabled: true }`. Nest's protection is browser-metadata based
+## Security
+
+`securityConfig` is a ready-to-use config object and a resolver for Nest's
+built-in `app.useSecurityHeaders()`, `app.enableCors()` and
+`app.enableCsrfProtection()` hooks. No Helmet dependency is needed. Security
+headers and CORS are on by default; CORS uses Nest's defaults (`{}`). CSRF is
+opt-in with `csrf: {}`.
+
+```ts
+await bootstrapXNestApp({
+  module: AppModule,
+  security: securityConfig({
+    cors: { origin: 'https://app.example.com' },
+    csrf: {
+      trustedOrigins: ['https://admin.example.com'],
+      exclude: ['/webhooks/github'],
+    },
+  }),
+});
+```
+
+`security: false` skips all three hooks. `headers` always resolves to a
+`SecurityHeadersOptions` value and `cors` to CORS options (default `{}`);
+override individual Nest options there, for example
+`securityConfig({ headers: { contentSecurityPolicy: false } })` or
+`securityConfig({ cors: { origin: 'https://app.example.com' } })`. Default
+headers keep `Referrer-Policy: no-referrer` and
+`X-Frame-Options: DENY`, enable HSTS only when `NODE_ENV=production`, and extend
+`script-src` with `https://cdn.jsdelivr.net` and `'unsafe-inline'` so Scalar's
+CDN UI works out of the box. Any Nest security-header, CORS or CSRF option can
+be passed through `headers`, `cors` and `csrf`. A boolean CORS value is rejected;
+pass an options object or delegate instead. Nest's CSRF check is browser-metadata based
 (`Sec-Fetch-Site` / `Origin` fallback), so requests from non-browser clients or
 proxies that rewrite `Host` may need explicit `trustedOrigins` or route
 exclusions.

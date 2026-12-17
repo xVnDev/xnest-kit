@@ -1,9 +1,15 @@
 import 'reflect-metadata';
+import { ConsoleLogger } from '@nestjs/common';
 import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
-import { bootstrapXNestApp } from 'xnest-kit';
+import {
+  bootstrapXNestApp,
+  loggerConfig,
+  securityConfig,
+  swaggerConfig,
+} from 'xnest-kit';
 import { AppModule } from './app.module.js';
 
 const isDisabled = (feature: string): boolean =>
@@ -11,19 +17,21 @@ const isDisabled = (feature: string): boolean =>
 
 const setupOptions = {
   port: process.env.PORT ?? 3000,
-  securityHeaders: isDisabled('SECURITY_HEADERS') ? false : {},
-  csrf: isDisabled('CSRF') ? false : { enabled: true },
+  security: isDisabled('SECURITY')
+    ? false
+    : securityConfig(isDisabled('CSRF') ? {} : { csrf: {} }),
   swagger: isDisabled('SWAGGER')
     ? false
-    : ({
-        enabled: true,
+    : swaggerConfig({
         title: 'xnest-kit NestJS 12 example',
         version: '1.0.0',
         description: 'Smoke example for xnest-kit',
-        path: 'openapi.json',
-        docsPath: 'reference',
+        path: 'reference',
         ui: 'scalar',
-      } as const),
+      }),
+  appOptions: {
+    logger: isDisabled('LOGGER') ? false : new ConsoleLogger(loggerConfig),
+  },
   shutdownHooks: true,
 } as const;
 

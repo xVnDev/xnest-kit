@@ -16,6 +16,7 @@
   },
   "type": "module",
   "workspaces": [
+    ".",
     "examples/nest12-app"
   ],
   "engines": {
@@ -88,30 +89,6 @@
         "default": "./dist/swagger.cjs"
       },
       "default": "./dist/swagger.js"
-    },
-    "./csrf": {
-      "types": "./dist/csrf.d.ts",
-      "import": {
-        "types": "./dist/csrf.d.ts",
-        "default": "./dist/csrf.js"
-      },
-      "require": {
-        "types": "./dist/csrf.d.cts",
-        "default": "./dist/csrf.cjs"
-      },
-      "default": "./dist/csrf.js"
-    },
-    "./security-headers": {
-      "types": "./dist/security-headers.d.ts",
-      "import": {
-        "types": "./dist/security-headers.d.ts",
-        "default": "./dist/security-headers.js"
-      },
-      "require": {
-        "types": "./dist/security-headers.d.cts",
-        "default": "./dist/security-headers.cjs"
-      },
-      "default": "./dist/security-headers.js"
     },
     "./rate-limit": {
       "types": "./dist/rate-limit.d.ts",
@@ -291,9 +268,6 @@
   "dependencies": {
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
-    "helmet": "^9.0.0",
-    "pino": "^10.4.0",
-    "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^4.6.7"
@@ -315,7 +289,6 @@
     "autocannon": "^9.0.0",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "pino-pretty": "^13.2.0",
     "prettier": "^3.4.2",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
@@ -331,8 +304,7 @@
     "@nestjs/swagger": "^12.1.3",
     "@nestjs/throttler": "^6.8.0",
     "@scalar/nestjs-api-reference": "^1.2.50",
-    "ioredis": "^6.2.0",
-    "pino-pretty": "^13.2.0"
+    "ioredis": "^6.2.0"
   },
   "peerDependenciesMeta": {
     "@nestjs/config": {
@@ -342,9 +314,6 @@
       "optional": true
     },
     "@scalar/nestjs-api-reference": {
-      "optional": true
-    },
-    "pino-pretty": {
       "optional": true
     },
     "@nestjs/throttler": {

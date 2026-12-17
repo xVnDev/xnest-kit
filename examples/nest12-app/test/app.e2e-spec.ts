@@ -7,7 +7,7 @@ import {
 } from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setupSecurityHeaders } from 'xnest-kit/security-headers';
+import { securityConfig } from 'xnest-kit/security';
 import { AppModule } from '../dist/app.module.js';
 
 const expectedHealth = { status: 'ok', toolkit: true };
@@ -24,7 +24,7 @@ describe('nest12 example (Express default)', () => {
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });
-    setupSecurityHeaders(app);
+    app.useSecurityHeaders(securityConfig().headers);
     await app.init();
   });
 
@@ -50,7 +50,7 @@ describe('nest12 example (Fastify profile)', () => {
       new FastifyAdapter(),
       { logger: false },
     );
-    setupSecurityHeaders(app);
+    app.useSecurityHeaders(securityConfig().headers);
     await app.init();
     await app.getHttpAdapter().getInstance().ready();
   });
