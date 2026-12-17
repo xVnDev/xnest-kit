@@ -1,3 +1,4 @@
+import type { DynamicModule, InjectionToken } from '@nestjs/common';
 import type { z } from 'zod';
 
 /** Raw environment record. Values are strings or undefined (missing). */
@@ -31,21 +32,17 @@ export interface ValidateEnvOptions<T extends z.ZodType>
   readonly source?: EnvRecord;
 }
 
-export interface XNestConfigModuleOptions<T extends z.ZodType = z.ZodType> {
-  readonly schema: T;
-  readonly source?: EnvRecord;
-  readonly label?: string;
-  /**
-   * When true, include received values in validation errors.
-   * Defaults to false to avoid leaking secrets.
-   */
-  readonly includeValues?: boolean;
+export interface XNestConfigModuleOptions<T extends z.ZodType = z.ZodType>
+  extends ValidateEnvOptions<T> {
+  /** Register the module globally, like `ConfigModule.forRoot({ isGlobal })`. */
+  readonly isGlobal?: boolean;
 }
 
 export interface XNestConfigModuleAsyncOptions<T extends z.ZodType = z.ZodType> {
   readonly useFactory: (
     ...args: unknown[]
   ) => XNestConfigModuleOptions<T> | Promise<XNestConfigModuleOptions<T>>;
-  readonly inject?: unknown[];
-  readonly imports?: unknown[];
+  readonly inject?: InjectionToken[];
+  readonly imports?: DynamicModule['imports'];
+  readonly isGlobal?: boolean;
 }

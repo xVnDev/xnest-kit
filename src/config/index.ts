@@ -9,6 +9,11 @@ export type {
   XNestConfigModuleOptions,
 } from './config.types.js';
 export {
+  XNEST_CONFIG,
+  XNestConfigModule,
+  XNestConfigService,
+} from './config.module.js';
+export {
   createEnvSchema,
   EnvValidationError,
   formatEnvValidationError,

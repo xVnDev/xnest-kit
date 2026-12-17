@@ -96,11 +96,16 @@ describe('package exports', () => {
     expect(core.defineXNestAsyncModuleOptions(options)).toBe(options);
   });
 
-  it('exposes a callable placeholder for every source subpath', () => {
+  it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      callPlaceholders(module);
+      if (name !== 'config') {
+        callPlaceholders(module);
+      }
     }
+    expect(typeof config.XNestConfigModule.forRoot).toBe('function');
+    expect(typeof config.XNestConfigModule.forRootAsync).toBe('function');
+    expect(typeof config.XNestConfigService).toBe('function');
   });
 
   it('resolves every built subpath through the export map', async () => {

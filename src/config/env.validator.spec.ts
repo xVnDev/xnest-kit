@@ -83,6 +83,17 @@ describe('validateEnv', () => {
     ]);
   });
 
+  it('handles undefined and empty secret values without leaking them', () => {
+    const error = formatEnvValidationError(
+      schema.safeParse({ NODE_ENV: 'test' }).error!,
+      {
+        source: { API_SECRET: undefined, DATABASE_URL: '' },
+      },
+    );
+
+    expect(error.message).not.toContain('[redacted]');
+  });
+
   it('uses a custom label in errors', () => {
     expect(() => validateEnv(schema, {}, { label: 'app env' })).toThrow(
       /Invalid app env configuration:/,
