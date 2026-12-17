@@ -102,6 +102,40 @@ describe('XNestLoggerModule', () => {
     await moduleRef.close();
   });
 
+  it('generates and propagates a request id when none is supplied', () => {
+    const options = resolveLoggerOptions(
+      { level: 'debug' },
+      { NODE_ENV: 'test' },
+    );
+    const write = vi.fn();
+    const destination = { write } as unknown as DestinationStream;
+    const middleware = new XNestLoggerMiddleware(
+      options,
+      createPinoLogger(options, destination),
+    );
+    const request = {
+      method: 'GET',
+      url: '/health',
+      headers: {},
+    } as unknown as IncomingMessage;
+    const setHeader = vi.fn();
+    const response = Object.assign(new EventEmitter(), {
+      statusCode: 200,
+      setHeader,
+    }) as unknown as ServerResponse;
+    const next = vi.fn();
+
+    middleware.use(request, response, next);
+    const requestId = setHeader.mock.calls[0]?.[1];
+    response.emit('finish');
+
+    expect(requestId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+    );
+    expect(next).toHaveBeenCalledOnce();
+    expect(outputOf(write)).toContain(String(requestId));
+  });
+
   it('applies the request middleware to every route', () => {
     const forRoutes = vi.fn();
     const apply = vi.fn(() => ({ forRoutes }));
