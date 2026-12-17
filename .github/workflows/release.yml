@@ -45,4 +45,4 @@ jobs:
       - name: Publish with OIDC
         uses: changesets/action/publish@e50f8bd80b69c52262e90644bd18cb39b6e23a8e # v2.2.0
         with:
-          script: npx changeset publish --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
+          publish-script: npx changeset publish --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
