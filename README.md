@@ -57,6 +57,20 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
+## Compatibility (NestJS 12)
+
+`xnest-kit` targets the NestJS 12 line. Verified versions and peer ranges are
+recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
+
+- Verified NestJS packages (2026-12-16): `@nestjs/common@12.7.2`,
+  `@nestjs/core@12.7.2`, `@nestjs/platform-express@12.7.2`,
+  `@nestjs/platform-fastify@12.7.2`, `@nestjs/platform-node@12.7.2`,
+  `@nestjs/testing@12.7.2`, `@nestjs/cli@12.0.15`.
+- Package engine: `node ^20.19.0 || >=22.12.0`.
+- Peer/range decision: keep runtime deps on Nest 12 (`^12.x`); align app/dev
+  Nest packages to the same verified 12.x line. No unverified ranges are
+  documented as supported.
+
 ## Versioning and releases
 
 `xnest-kit` aligns its **major version with the NestJS major line** (`12.x.y` targets NestJS 12). Minor versions add backward-compatible features; patch versions ship backward-compatible fixes. See [`docs/release-versioning.md`](docs/release-versioning.md) for the full policy.
