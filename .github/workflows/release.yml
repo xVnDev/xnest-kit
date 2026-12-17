@@ -42,7 +42,9 @@ jobs:
       - name: Verify
         run: npm run lint && npm run typecheck && npm test && npm run build
 
+      # Publish the exact version from the released ref. Changesets pre mode
+      # rejects explicit --tag, so the tag is selected here instead. Prereleases
+      # go to `next`, standard releases to `latest`; npm trusted publishing uses
+      # the id-token granted above, so no NPM_TOKEN is needed.
       - name: Publish with OIDC
-        uses: changesets/action/publish@e50f8bd80b69c52262e90644bd18cb39b6e23a8e # v2.2.0
-        with:
-          publish-script: npx changeset publish --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
+        run: npm publish --provenance --access public --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
