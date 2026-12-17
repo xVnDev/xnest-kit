@@ -12,6 +12,8 @@ export type {
   ResolvedRateLimitOptions,
   XNestRateLimitModuleAsyncOptions,
   XNestRateLimitOptions,
+  XNestRateLimitRedisStoreOptions,
+  XNestRateLimitStoreOptions,
 } from './rate-limit.options.js';
 
 export const forRoot = XNestRateLimitModule.forRoot.bind(XNestRateLimitModule);
