@@ -18,9 +18,6 @@
   "engines": {
     "node": "^20.19.0||>=22.12.0"
   },
-  "workspaces": [
-    "examples/*"
-  ],
   "files": [
     "dist"
   ],
@@ -273,7 +270,8 @@
   },
   "scripts": {
     "build": "tsdown --config tsdown.config.ts",
-    "example:nest12:build": "npm run build -w examples/nest12-app",
+    "example:nest12:install": "npm --prefix examples/nest12-app install",
+    "example:nest12:build": "npm --prefix examples/nest12-app run build",
     "lint": "oxlint . --type-aware --deny-warnings --config .oxlintrc.json --tsconfig tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && vitest run --config vitest.config.ts",
@@ -284,8 +282,6 @@
     "bench:compare": "node scripts/bench/compare.ts",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "npm run build && changeset publish --tag latest",
-    "release:next": "npm run build && changeset publish --tag next",
     "pre:enter": "changeset pre enter next",
     "pre:exit": "changeset pre exit"
   },

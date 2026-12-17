@@ -1,50 +1,147 @@
 name: Release
 
-# Publishing is driven by GitHub Releases: the workflow checks out the exact
-# released ref and publishes it to npm. Both standard releases (`latest`) and
-# prereleases (`next`) are published, but only releases targeting dev/master.
+# Changesets owns version numbers and changelogs. A push to master either
+# opens/updates the "Version Packages" PR (when changesets exist) or publishes
+# the unreleased version from package.json (when that PR was merged).
+#
+# npm Trusted Publishing (OIDC) is used for publish; id-token: write is scoped
+# to the publish job only. No long-lived npm token is needed. The npm trusted
+# publisher must be configured for repository xVnDev/xnest-kit, workflow
+# release.yml, with `npm publish` allowed. Provenance is generated
+# automatically by npm when publishing via OIDC from a public repository.
 on:
-  release:
-    types: [published]
+  push:
+    branches: [master]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
-  group: release-${{ github.workflow }}-${{ github.event.release.id }}
+  group: release-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Publish to npm
-    if: ${{ github.event.release.target_commitish == 'dev' || github.event.release.target_commitish == 'master' }}
+  select-mode:
+    name: Select Changesets mode
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Select Changesets mode
+        id: select-mode
+        uses: changesets/action/select-mode@e50f8bd80b69c52262e90644bd18cb39b6e23a8e # v2.2.0
+
+  version:
+    name: Version Packages PR
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit version changes
+      pull-requests: write # create/update the Version Packages PR
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Version packages
+        uses: changesets/action/version@e50f8bd80b69c52262e90644bd18cb39b6e23a8e # v2.2.0
+        with:
+          commit-message: Version Packages
+          pr-title: Version Packages
+
+  pack:
+    name: Build and pack
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
     steps:
-      - name: Checkout released ref
+      - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Set up Node.js for npm trusted publishing
+      - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.x
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund --ignore-scripts
 
       - name: Verify
-        run: npm run lint && npm run typecheck && npm test && npm run build
+        run: npm run lint && npm run typecheck && npm test
 
-      # Publish the exact version from the released ref. Changesets pre mode
-      # rejects explicit --tag, so the tag is selected here instead. Prereleases
-      # go to `next`, standard releases to `latest`; npm trusted publishing uses
-      # the id-token granted above, so no NPM_TOKEN is needed.
-      - name: Publish with OIDC
-        run: npm publish --provenance --access public --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
+      - name: Build
+        run: npm run build
+
+      - name: Pack
+        id: pack
+        uses: changesets/action/pack@e50f8bd80b69c52262e90644bd18cb39b6e23a8e # v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    name: Publish to npm (OIDC)
+    needs: [select-mode, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create git tag / GitHub release for the published version
+      id-token: write # npm Trusted Publishing
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      # Dist-tag comes from the Changesets publish plan: .changeset/pre.json
+      # (mode: pre, tag: next) sends prereleases to `next`; after `pre:exit`
+      # stable versions go to `latest`.
+      - name: Publish packages
+        uses: changesets/action/publish@e50f8bd80b69c52262e90644bd18cb39b6e23a8e # v2.2.0
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
