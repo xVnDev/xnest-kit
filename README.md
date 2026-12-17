@@ -71,6 +71,10 @@ recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
   Nest packages to the same verified 12.x line. No unverified ranges are
   documented as supported.
 
+## Versioning and releases
+
+`xnest-kit` aligns its **major version with the NestJS major line** (`12.x.y` targets NestJS 12). Minor versions add backward-compatible features; patch versions ship backward-compatible fixes. See [`docs/release-versioning.md`](docs/release-versioning.md) for the full policy.
+
 ## CI and releases
 
 CI runs lint, typecheck, tests, and build on pushes and pull requests to `dev`/`master` across the supported Node LTS versions.
