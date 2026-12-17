@@ -103,9 +103,15 @@ describe('package exports', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
       if (
-        !['config', 'swagger', 'logger', 'securityHeaders', 'core'].includes(
-          name,
-        )
+        ![
+          'config',
+          'swagger',
+          'logger',
+          'securityHeaders',
+          'core',
+          'csrf',
+          'rateLimit',
+        ].includes(name)
       ) {
         callPlaceholders(module);
       }
@@ -126,6 +132,11 @@ describe('package exports', () => {
     expect(typeof core.bootstrapXNestApp).toBe('function');
     expect(typeof core.resolveBootstrapOptions).toBe('function');
     expect(typeof core.orderBootstrapSteps).toBe('function');
+    expect(typeof csrf.setupCsrf).toBe('function');
+    expect(typeof csrf.resolveCsrfOptions).toBe('function');
+    expect(typeof rateLimit.XNestRateLimitModule.forRoot).toBe('function');
+    expect(typeof rateLimit.XNestRateLimitModule.forRootAsync).toBe('function');
+    expect(typeof rateLimit.resolveRateLimitOptions).toBe('function');
   });
 
   it('resolves every built subpath through the export map', async () => {
