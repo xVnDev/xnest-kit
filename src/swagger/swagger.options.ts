@@ -18,6 +18,16 @@ export interface OpenApiAuthOptions {
   readonly apiKey?: OpenApiApiKeyAuthOptions;
 }
 
+export interface ScalarUiOptions {
+  readonly theme?:
+    'alternate' | 'default' | 'moon' | 'purple' | 'solarized' | 'none';
+  readonly cdn?: string;
+  /** Override adapter detection; required for Fastify in some setups. */
+  readonly withFastify?: boolean;
+}
+
+export type OpenApiUi = 'swagger' | 'scalar' | false;
+
 export interface XNestOpenApiOptions {
   /** Docs are opt-in; disabled calls are no-ops. */
   readonly enabled?: boolean;
@@ -29,6 +39,10 @@ export interface XNestOpenApiOptions {
   readonly path?: string;
   /** UI mount path. Defaults to `docs`. */
   readonly docsPath?: string;
+  /** UI provider; `false` serves definitions only. Defaults to `swagger`. */
+  readonly ui?: OpenApiUi;
+  /** Optional Scalar UI configuration, used only when `ui` is `scalar`. */
+  readonly scalar?: ScalarUiOptions;
   readonly auth?: OpenApiAuthOptions;
 }
 
@@ -40,6 +54,8 @@ export interface ResolvedOpenApiOptions {
   readonly tags: readonly string[];
   readonly path: string;
   readonly docsPath: string;
+  readonly ui: OpenApiUi;
+  readonly scalar?: ScalarUiOptions;
   readonly auth?: OpenApiAuthOptions;
 }
 
@@ -59,6 +75,8 @@ export function resolveOpenApiOptions(
     tags: options.tags ?? [],
     path: normalizeOpenApiPath(options.path ?? '', '/openapi.json'),
     docsPath: (options.docsPath?.trim() || 'docs').replace(/^\/+|\/+$/g, ''),
+    ui: options.ui ?? 'swagger',
+    ...(options.scalar ? { scalar: options.scalar } : {}),
     ...(options.auth ? { auth: options.auth } : {}),
   };
 }

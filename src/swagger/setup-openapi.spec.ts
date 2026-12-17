@@ -38,6 +38,7 @@ describe('OpenAPI options', () => {
       tags: [],
       path: '/openapi.json',
       docsPath: 'docs',
+      ui: 'swagger',
     });
     expect(normalizeOpenApiPath('api.json', '/openapi.json')).toBe('/api.json');
     expect(normalizeOpenApiPath('  ', '/fallback.json')).toBe('/fallback.json');
@@ -51,10 +52,10 @@ describe('OpenAPI options', () => {
     ).toMatchObject({ path: '/spec.json', docsPath: 'reference' });
   });
 
-  it('is a no-op until enabled', () => {
+  it('is a no-op until enabled', async () => {
     const setup = vi.spyOn(SwaggerModule, 'setup');
 
-    setupOpenApi({} as INestApplication, {
+    await setupOpenApi({} as INestApplication, {
       enabled: false,
       title: 'API',
       version: '1.0.0',
@@ -72,7 +73,7 @@ describe('setupOpenApi', () => {
   it('builds a swagger document with auth schemes and serves it', async () => {
     const app = await createApp();
 
-    setupOpenApi(app, {
+    await setupOpenApi(app, {
       enabled: true,
       title: 'Configured API',
       version: '2.1.0',
@@ -108,7 +109,7 @@ describe('setupOpenApi', () => {
   it('maps custom auth scheme names and descriptions', async () => {
     const app = await createApp();
 
-    setupOpenApi(app, {
+    await setupOpenApi(app, {
       enabled: true,
       title: 'Named API',
       version: '1.0.0',
@@ -143,7 +144,7 @@ describe('setupOpenApi', () => {
   it('works with the minimal option set', async () => {
     const app = await createApp();
 
-    setupOpenApi(app, {
+    await setupOpenApi(app, {
       enabled: true,
       title: 'Minimal API',
       version: '1.0.0',
@@ -157,5 +158,139 @@ describe('setupOpenApi', () => {
     expect(document.body.info.title).toBe('Minimal API');
     expect(document.body.components.securitySchemes).toBeUndefined();
     await app.close();
+  });
+
+  it('serves definitions only when the UI is disabled', async () => {
+    const app = await createApp();
+
+    await setupOpenApi(app, {
+      enabled: true,
+      title: 'Definitions API',
+      version: '1.0.0',
+      ui: false,
+    });
+    await app.init();
+
+    await request(app.getHttpServer()).get('/openapi.json').expect(200);
+    await request(app.getHttpServer()).get('/docs').expect(404);
+    await app.close();
+  });
+
+  it('mounts the optional Scalar UI using the installed peer', async () => {
+    const app = await createApp();
+
+    await setupOpenApi(app, {
+      enabled: true,
+      title: 'Scalar API',
+      version: '1.0.0',
+      ui: 'scalar',
+      path: 'openapi.json',
+      docsPath: 'reference',
+    });
+    await app.init();
+
+    const response = await request(app.getHttpServer())
+      .get('/reference')
+      .expect(200);
+
+    expect(response.headers['content-type']).toMatch(/html/);
+    await request(app.getHttpServer()).get('/openapi.json').expect(200);
+    await app.close();
+  });
+
+  it('passes Scalar options and detects the Fastify adapter', async () => {
+    const use = vi.fn();
+    const setup = vi
+      .spyOn(SwaggerModule, 'setup')
+      .mockImplementation(() => undefined);
+    const apiReference = vi.fn(() => vi.fn());
+    const app = {
+      use,
+      getHttpAdapter: () => ({ getType: () => 'fastify' }),
+    } as unknown as INestApplication;
+
+    await setupOpenApi(
+      app,
+      {
+        enabled: true,
+        title: 'Scalar API',
+        version: '1.0.0',
+        ui: 'scalar',
+        path: 'openapi.json',
+        docsPath: 'docs',
+        scalar: {
+          theme: 'purple',
+          cdn: 'https://cdn.example',
+          withFastify: false,
+        },
+      },
+      async () => ({ apiReference }),
+    );
+
+    expect(setup).toHaveBeenCalledWith(
+      'docs',
+      app,
+      expect.any(Function),
+      expect.objectContaining({ ui: false }),
+    );
+    expect(use).toHaveBeenCalledWith('/docs', expect.any(Function));
+    expect(apiReference).toHaveBeenCalledWith({
+      url: '/openapi.json',
+      theme: 'purple',
+      cdn: 'https://cdn.example',
+      withFastify: false,
+    });
+  });
+
+  it('uses adapter detection when Scalar has no explicit options', async () => {
+    vi.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
+    const use = vi.fn();
+    const apiReference = vi.fn(() => vi.fn());
+    const fastifyApp = {
+      use,
+      getHttpAdapter: () => ({ getType: () => 'fastify' }),
+    } as unknown as INestApplication;
+
+    await setupOpenApi(
+      fastifyApp,
+      { enabled: true, title: 'API', version: '1', ui: 'scalar' },
+      async () => ({ apiReference }),
+    );
+    expect(apiReference).toHaveBeenCalledWith({
+      url: '/openapi.json',
+      withFastify: true,
+    });
+
+    const plainApp = {
+      use,
+      getHttpAdapter: () => ({}),
+    } as unknown as INestApplication;
+    await setupOpenApi(
+      plainApp,
+      { enabled: true, title: 'API', version: '1', ui: 'scalar' },
+      async () => ({ apiReference }),
+    );
+    expect(apiReference).toHaveBeenLastCalledWith({
+      url: '/openapi.json',
+      withFastify: false,
+    });
+  });
+
+  it('reports a clear error when the Scalar peer is missing', async () => {
+    vi.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
+    const app = {
+      use: vi.fn(),
+      getHttpAdapter: () => ({}),
+    } as unknown as INestApplication;
+
+    await expect(
+      setupOpenApi(
+        app,
+        { enabled: true, title: 'API', version: '1', ui: 'scalar' },
+        async () => {
+          throw new Error('Cannot find module');
+        },
+      ),
+    ).rejects.toThrow(/Scalar UI is enabled/);
   });
 });

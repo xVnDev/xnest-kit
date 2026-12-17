@@ -302,6 +302,7 @@
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/swagger": "^12.1.3",
     "@nestjs/testing": "^12.0.1",
+    "@scalar/nestjs-api-reference": "^1.2.50",
     "@types/autocannon": "^7.12.7",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
@@ -321,13 +322,17 @@
   },
   "peerDependencies": {
     "@nestjs/config": "^12.0.1",
-    "@nestjs/swagger": "^12.1.3"
+    "@nestjs/swagger": "^12.1.3",
+    "@scalar/nestjs-api-reference": "^1.2.50"
   },
   "peerDependenciesMeta": {
     "@nestjs/config": {
       "optional": true
     },
     "@nestjs/swagger": {
+      "optional": true
+    },
+    "@scalar/nestjs-api-reference": {
       "optional": true
     }
   }

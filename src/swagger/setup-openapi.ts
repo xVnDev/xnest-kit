@@ -5,7 +5,23 @@ import type {
   ResolvedOpenApiOptions,
   XNestOpenApiOptions,
 } from './swagger.options.js';
-import { resolveOpenApiOptions } from './swagger.options.js';
+import {
+  normalizeOpenApiPath,
+  resolveOpenApiOptions,
+} from './swagger.options.js';
+
+type ScalarApiReference = (
+  configuration: Record<string, unknown>,
+) => (...args: unknown[]) => void;
+
+export type ScalarModuleLoader = () => Promise<{
+  apiReference: ScalarApiReference;
+}>;
+
+const defaultScalarLoader: ScalarModuleLoader = async () =>
+  (await import('@scalar/nestjs-api-reference')) as unknown as {
+    apiReference: ScalarApiReference;
+  };
 
 function buildDocumentConfig(options: ResolvedOpenApiOptions) {
   const builder = new DocumentBuilder()
@@ -47,11 +63,41 @@ function buildDocumentConfig(options: ResolvedOpenApiOptions) {
   return builder.build();
 }
 
+async function mountScalarUi(
+  app: INestApplication,
+  options: ResolvedOpenApiOptions,
+  loadScalar: ScalarModuleLoader,
+): Promise<void> {
+  let scalar: Awaited<ReturnType<ScalarModuleLoader>>;
+  try {
+    scalar = await loadScalar();
+  } catch (cause) {
+    throw new Error(
+      'Scalar UI is enabled but "@scalar/nestjs-api-reference" is not available. Install it or set ui to "swagger"/false.',
+      { cause },
+    );
+  }
+
+  const adapter = app.getHttpAdapter() as { getType?: () => string };
+  const scalarOptions = options.scalar ?? {};
+  app.use(
+    normalizeOpenApiPath(options.docsPath, 'docs'),
+    scalar.apiReference({
+      url: options.path,
+      ...(scalarOptions.theme ? { theme: scalarOptions.theme } : {}),
+      ...(scalarOptions.cdn ? { cdn: scalarOptions.cdn } : {}),
+      withFastify:
+        scalarOptions.withFastify ?? adapter.getType?.() === 'fastify',
+    }),
+  );
+}
+
 /** Opt-in OpenAPI setup backed by Nest's built-in Swagger APIs. */
-export function setupOpenApi(
+export async function setupOpenApi(
   app: INestApplication,
   options: XNestOpenApiOptions,
-): void {
+  loadScalar: ScalarModuleLoader = defaultScalarLoader,
+): Promise<void> {
   if (!options.enabled) {
     return;
   }
@@ -59,8 +105,14 @@ export function setupOpenApi(
   const resolved = resolveOpenApiOptions(options);
   const documentFactory = () =>
     SwaggerModule.createDocument(app, buildDocumentConfig(resolved));
+  const useSwaggerUi = resolved.ui === 'swagger';
 
   SwaggerModule.setup(resolved.docsPath, app, documentFactory, {
     jsonDocumentUrl: resolved.path,
+    ui: useSwaggerUi,
   });
+
+  if (resolved.ui === 'scalar') {
+    await mountScalarUi(app, resolved, loadScalar);
+  }
 }
