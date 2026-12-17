@@ -1,7 +1,7 @@
 export const DEFAULT_REDACT_CENSOR = '[Redacted]';
 
 export interface PinoRedactOptions {
-  readonly paths: readonly string[];
+  readonly paths: string[];
   readonly censor: string;
 }
 

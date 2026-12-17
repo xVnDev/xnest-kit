@@ -40,17 +40,24 @@ function cachedRequestId(request: IncomingMessage): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
-export function resolveRequestId(
+export function peekRequestId(
   request: IncomingMessage,
   header: string = DEFAULT_REQUEST_ID_HEADER,
-): string {
+): string | undefined {
   const existing = cachedRequestId(request);
   if (existing) {
     return existing;
   }
 
   const fromHeader = readHeaderValue(request, header);
-  const requestId = fromHeader.length > 0 ? fromHeader : createRequestId();
+  return fromHeader.length > 0 ? fromHeader : undefined;
+}
+
+export function resolveRequestId(
+  request: IncomingMessage,
+  header: string = DEFAULT_REQUEST_ID_HEADER,
+): string {
+  const requestId = peekRequestId(request, header) ?? createRequestId();
 
   Object.defineProperty(request, REQUEST_ID_SYMBOL, {
     value: requestId,
