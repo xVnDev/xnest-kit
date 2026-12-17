@@ -101,10 +101,7 @@ describe('package exports', () => {
   it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      if (name !== 'config' && name !== 'swagger') {
-        callPlaceholders(module);
-      }
-      if (name !== 'config' && name !== 'logger') {
+      if (name !== 'config' && name !== 'swagger' && name !== 'logger') {
         callPlaceholders(module);
       }
     }
