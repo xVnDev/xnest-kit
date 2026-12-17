@@ -1,9 +1,10 @@
 import 'reflect-metadata';
+import { ConsoleLogger } from '@nestjs/common';
 import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
-import { bootstrapXNestApp } from 'xnest-kit';
+import { bootstrapXNestApp, loggerConfig } from 'xnest-kit';
 import { AppModule } from './app.module.js';
 
 const isDisabled = (feature: string): boolean =>
@@ -24,6 +25,9 @@ const setupOptions = {
         docsPath: 'reference',
         ui: 'scalar',
       } as const),
+  appOptions: {
+    logger: isDisabled('LOGGER') ? false : new ConsoleLogger(loggerConfig),
+  },
   shutdownHooks: true,
 } as const;
 

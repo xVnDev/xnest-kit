@@ -56,23 +56,8 @@ export {
   mailEnvPreset,
   redisEnvPreset,
 } from './config/index.js';
-export {
-  buildPinoOptions,
-  createHttpLoggingMiddleware,
-  createPinoLogger,
-  XNEST_LOGGER,
-  XNEST_LOGGER_OPTIONS,
-  XNEST_LOGGER_RESOLVED_OPTIONS,
-  XNestLoggerMiddleware,
-  XNestLoggerModule,
-  XNestLoggerService,
-} from './logger/index.js';
-export type {
-  ResolvedLoggerOptions,
-  XNestLoggerModuleAsyncOptions,
-  XNestLoggerModuleOptions,
-  XNestLoggerOptions,
-} from './logger/index.js';
+export { loggerConfig } from './logger/index.js';
+export type { LoggerConfig } from './logger/index.js';
 
 export * as auth from './auth/index.js';
 export * as cache from './cache/index.js';

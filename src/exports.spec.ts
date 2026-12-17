@@ -90,8 +90,7 @@ describe('package exports', () => {
         'config',
         'core',
         'logger',
-        'XNestLoggerModule',
-        'XNestLoggerService',
+        'loggerConfig',
       ]),
     );
     expect(typeof core.XNEST_MODULE_OPTIONS).toBe('symbol');
@@ -106,7 +105,6 @@ describe('package exports', () => {
         ![
           'config',
           'swagger',
-          'logger',
           'securityHeaders',
           'core',
           'csrf',
@@ -121,10 +119,7 @@ describe('package exports', () => {
     expect(typeof config.XNestConfigService).toBe('function');
     expect(typeof swagger.setupOpenApi).toBe('function');
     expect(typeof swagger.resolveOpenApiOptions).toBe('function');
-    expect(typeof logger.XNestLoggerModule.forRoot).toBe('function');
-    expect(typeof logger.XNestLoggerModule.forRootAsync).toBe('function');
-    expect(typeof logger.XNestLoggerService).toBe('function');
-    expect(typeof logger.createHttpLoggingMiddleware).toBe('function');
+    expect(typeof logger.loggerConfig).toBe('function');
     expect(typeof securityHeaders.setupSecurityHeaders).toBe('function');
     expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(
       'function',

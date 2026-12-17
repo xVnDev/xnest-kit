@@ -96,12 +96,17 @@ await bootstrapXNestApp({
 });
 ```
 
-DI-based helpers (`XNestConfigModule`, `XNestLoggerModule`,
-`XNestRateLimitModule`) stay in `AppModule`, where they can be omitted or
-disabled explicitly. Every app-level helper is opt-out with `false`, for
-example `securityHeaders: false`, `csrf: false`, or `swagger: false`. The example
-also honors `DISABLE_CONFIG`, `DISABLE_LOGGER`, `DISABLE_RATE_LIMIT`,
-`DISABLE_SECURITY_HEADERS`, `DISABLE_CSRF`, and `DISABLE_SWAGGER` env flags.
+DI-based helpers (`XNestConfigModule`, `XNestRateLimitModule`) stay in
+`AppModule`, where they can be omitted or disabled explicitly. Every app-level
+helper is opt-out with `false`, for example `securityHeaders: false`,
+`csrf: false`, or `swagger: false`. The example also honors `DISABLE_CONFIG`,
+`DISABLE_LOGGER`, `DISABLE_RATE_LIMIT`, `DISABLE_SECURITY_HEADERS`,
+`DISABLE_CSRF`, and `DISABLE_SWAGGER` env flags.
+
+For logging, `loggerConfig` is ready-to-use `ConsoleLoggerOptions`: pass it
+directly to `new ConsoleLogger(loggerConfig)` or call it to override values
+(`loggerConfig({ json: false }, process.env)`). It enables `json` in production
+only and masks common secret fields by default.
 
 ## Security headers
 
