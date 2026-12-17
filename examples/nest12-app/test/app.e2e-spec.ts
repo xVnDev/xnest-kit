@@ -6,16 +6,25 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { setupSecurityHeaders } from 'xnest-kit/security-headers';
 import { AppModule } from '../dist/app.module.js';
 
 const expectedHealth = { status: 'ok', toolkit: true };
+
+function expectSecurityHeaders(headers: Record<string, unknown>): void {
+  expect(headers['content-security-policy']).toContain("default-src 'self'");
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['x-frame-options']).toBe('DENY');
+  expect(headers['referrer-policy']).toBe('no-referrer');
+}
 
 describe('nest12 example (Express default)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
     app = await NestFactory.create(AppModule, { logger: false });
+    setupSecurityHeaders(app);
     await app.init();
   });
 
@@ -23,10 +32,12 @@ describe('nest12 example (Express default)', () => {
     await app.close();
   });
 
-  it('responds to GET /health', async () => {
-    await request(app.getHttpServer())
+  it('responds to GET /health with security headers', async () => {
+    const response = await request(app.getHttpServer())
       .get('/health')
       .expect(200, expectedHealth);
+
+    expectSecurityHeaders(response.headers);
   });
 });
 
@@ -39,16 +50,20 @@ describe('nest12 example (Fastify profile)', () => {
       new FastifyAdapter(),
       { logger: false },
     );
+    setupSecurityHeaders(app);
     await app.init();
+    await app.getHttpAdapter().getInstance().ready();
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it('responds to GET /health on the Fastify adapter', async () => {
-    await request(app.getHttpServer())
+  it('responds to GET /health with security headers on the Fastify adapter', async () => {
+    const response = await request(app.getHttpServer())
       .get('/health')
       .expect(200, expectedHealth);
+
+    expectSecurityHeaders(response.headers);
   });
 });
