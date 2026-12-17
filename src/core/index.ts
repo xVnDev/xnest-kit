@@ -23,3 +23,27 @@ export function defineXNestAsyncModuleOptions<
 >(options: T): T {
   return options;
 }
+
+export { bootstrapXNestApp } from './bootstrap.js';
+export {
+  DEFAULT_BOOTSTRAP_PORT,
+  orderBootstrapSteps,
+  resolveBootstrapOptions,
+} from './bootstrap.options.js';
+export type {
+  BootstrapCsrfRoute,
+  OrderedBootstrapStep,
+  ResolvedBootstrapCsrfOptions,
+  ResolvedBootstrapOptions,
+  XNestBootstrapContext,
+  XNestBootstrapCsrfOptions,
+  XNestBootstrapOptions,
+  XNestBootstrapStep,
+} from './bootstrap.options.js';
+export {
+  isXNestSetupPhase,
+  XNEST_BOOTSTRAP_OPTIONS,
+  XNEST_BOOTSTRAP_STEPS,
+  XNEST_SETUP_ORDER,
+} from './tokens.js';
+export type { XNestSetupPhase } from './tokens.js';

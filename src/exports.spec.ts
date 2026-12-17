@@ -86,6 +86,7 @@ describe('package exports', () => {
         'XNEST_MODULE_OPTIONS',
         'defineXNestAsyncModuleOptions',
         'defineXNestModuleOptions',
+        'bootstrapXNestApp',
         'config',
         'core',
         'logger',
@@ -107,6 +108,7 @@ describe('package exports', () => {
           'swagger',
           'logger',
           'securityHeaders',
+          'core',
           'csrf',
           'rateLimit',
         ].includes(name)
@@ -127,6 +129,9 @@ describe('package exports', () => {
     expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(
       'function',
     );
+    expect(typeof core.bootstrapXNestApp).toBe('function');
+    expect(typeof core.resolveBootstrapOptions).toBe('function');
+    expect(typeof core.orderBootstrapSteps).toBe('function');
     expect(typeof csrf.setupCsrf).toBe('function');
     expect(typeof csrf.resolveCsrfOptions).toBe('function');
     expect(typeof rateLimit.XNestRateLimitModule.forRoot).toBe('function');

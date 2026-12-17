@@ -13,6 +13,24 @@ export {
   defineXNestModuleOptions,
 } from './core/index.js';
 export {
+  bootstrapXNestApp,
+  orderBootstrapSteps,
+  resolveBootstrapOptions,
+  XNEST_BOOTSTRAP_OPTIONS,
+  XNEST_BOOTSTRAP_STEPS,
+  XNEST_SETUP_ORDER,
+} from './core/index.js';
+export type {
+  OrderedBootstrapStep,
+  ResolvedBootstrapCsrfOptions,
+  ResolvedBootstrapOptions,
+  XNestBootstrapContext,
+  XNestBootstrapCsrfOptions,
+  XNestBootstrapOptions,
+  XNestBootstrapStep,
+  XNestSetupPhase,
+} from './core/index.js';
+export {
   XNEST_CONFIG,
   XNestConfigModule,
   XNestConfigService,
