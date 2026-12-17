@@ -6,6 +6,7 @@ import {
 } from '@nestjs/platform-fastify';
 import { setupOpenApi } from 'xnest-kit/swagger';
 import { setupSecurityHeaders } from 'xnest-kit/security-headers';
+import { setupCsrf } from 'xnest-kit/csrf';
 import { AppModule } from './app.module.js';
 
 const app =
@@ -27,5 +28,6 @@ await setupOpenApi(app, {
 });
 
 setupSecurityHeaders(app);
+setupCsrf(app);
 
 await app.listen(process.env.PORT ?? 3000);

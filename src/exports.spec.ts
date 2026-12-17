@@ -107,6 +107,7 @@ describe('package exports', () => {
           'swagger',
           'logger',
           'securityHeaders',
+          'csrf',
           'rateLimit',
         ].includes(name)
       ) {
@@ -126,6 +127,8 @@ describe('package exports', () => {
     expect(typeof securityHeaders.resolveSecurityHeadersOptions).toBe(
       'function',
     );
+    expect(typeof csrf.setupCsrf).toBe('function');
+    expect(typeof csrf.resolveCsrfOptions).toBe('function');
     expect(typeof rateLimit.XNestRateLimitModule.forRoot).toBe('function');
     expect(typeof rateLimit.XNestRateLimitModule.forRootAsync).toBe('function');
     expect(typeof rateLimit.resolveRateLimitOptions).toBe('function');
