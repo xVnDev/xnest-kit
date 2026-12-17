@@ -4,6 +4,7 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import { setupOpenApi } from 'xnest-kit/swagger';
 import { AppModule } from './app.module.js';
 
 const app =
@@ -13,5 +14,15 @@ const app =
         new FastifyAdapter(),
       )
     : await NestFactory.create(AppModule);
+
+await setupOpenApi(app, {
+  enabled: true,
+  title: 'xnest-kit NestJS 12 example',
+  version: '1.0.0',
+  description: 'Smoke example for xnest-kit',
+  path: 'openapi.json',
+  docsPath: 'reference',
+  ui: 'scalar',
+});
 
 await app.listen(process.env.PORT ?? 3000);

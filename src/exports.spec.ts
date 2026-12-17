@@ -101,13 +101,15 @@ describe('package exports', () => {
   it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      if (name !== 'config' && name !== 'logger') {
+      if (name !== 'config' && name !== 'swagger' && name !== 'logger') {
         callPlaceholders(module);
       }
     }
     expect(typeof config.XNestConfigModule.forRoot).toBe('function');
     expect(typeof config.XNestConfigModule.forRootAsync).toBe('function');
     expect(typeof config.XNestConfigService).toBe('function');
+    expect(typeof swagger.setupOpenApi).toBe('function');
+    expect(typeof swagger.resolveOpenApiOptions).toBe('function');
     expect(typeof logger.XNestLoggerModule.forRoot).toBe('function');
     expect(typeof logger.XNestLoggerModule.forRootAsync).toBe('function');
     expect(typeof logger.XNestLoggerService).toBe('function');
