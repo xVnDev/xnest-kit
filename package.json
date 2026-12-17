@@ -337,7 +337,7 @@
       "optional": true
     },
     "@scalar/nestjs-api-reference": {
-        "optional": true
+      "optional": true
     },
     "pino-pretty": {
       "optional": true
