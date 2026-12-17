@@ -46,10 +46,7 @@ describe('XNestConfigModule', () => {
 
     expect(dynamicModule.module).toBe(XNestConfigModule);
     expect(dynamicModule.global).toBe(false);
-    expect(dynamicModule.exports).toEqual([
-      XNEST_CONFIG,
-      XNestConfigService,
-    ]);
+    expect(dynamicModule.exports).toEqual([XNEST_CONFIG, XNestConfigService]);
   });
 
   it('forRoot compiles and exposes a typed getter', async () => {

@@ -26,19 +26,23 @@ export interface EnvValidationErrorOptions {
   readonly source?: EnvRecord;
 }
 
-export interface ValidateEnvOptions<T extends z.ZodType>
-  extends EnvValidationErrorOptions {
+export interface ValidateEnvOptions<
+  T extends z.ZodType,
+> extends EnvValidationErrorOptions {
   readonly schema: T;
   readonly source?: EnvRecord;
 }
 
-export interface XNestConfigModuleOptions<T extends z.ZodType = z.ZodType>
-  extends ValidateEnvOptions<T> {
+export interface XNestConfigModuleOptions<
+  T extends z.ZodType = z.ZodType,
+> extends ValidateEnvOptions<T> {
   /** Register the module globally, like `ConfigModule.forRoot({ isGlobal })`. */
   readonly isGlobal?: boolean;
 }
 
-export interface XNestConfigModuleAsyncOptions<T extends z.ZodType = z.ZodType> {
+export interface XNestConfigModuleAsyncOptions<
+  T extends z.ZodType = z.ZodType,
+> {
   readonly useFactory: (
     ...args: unknown[]
   ) => XNestConfigModuleOptions<T> | Promise<XNestConfigModuleOptions<T>>;

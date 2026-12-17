@@ -58,9 +58,9 @@ export const defaultEnvPresetNames = [
 ] as const satisfies ReadonlyArray<EnvPresetName>;
 
 /** Compose selected preset groups into one Zod env schema. */
-export function createPresetEnvSchema<Names extends ReadonlyArray<EnvPresetName>>(
-  names?: Names,
-) {
+export function createPresetEnvSchema<
+  Names extends ReadonlyArray<EnvPresetName>,
+>(names?: Names) {
   const selected = names ?? defaultEnvPresetNames;
   const shape: z.ZodRawShape = {};
   for (const name of selected) {

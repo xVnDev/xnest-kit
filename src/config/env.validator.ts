@@ -11,7 +11,10 @@ import type {
 export class EnvValidationError extends Error {
   readonly issues: ReadonlyArray<EnvValidationIssue>;
 
-  constructor(issues: ReadonlyArray<EnvValidationIssue>, label = 'environment') {
+  constructor(
+    issues: ReadonlyArray<EnvValidationIssue>,
+    label = 'environment',
+  ) {
     const lines = issues.map((issue) => `- ${issue.path}: ${issue.message}`);
     super([`Invalid ${label} configuration:`, ...lines].join('\n'));
     this.name = 'EnvValidationError';
@@ -60,8 +63,7 @@ const toIssues = (
       };
     }
     const firstKey = issue.path.find((part) => typeof part === 'string');
-    const value =
-      typeof firstKey === 'string' ? source[firstKey] : undefined;
+    const value = typeof firstKey === 'string' ? source[firstKey] : undefined;
     const suffix =
       value === undefined ? '' : ` (received: ${JSON.stringify(value)})`;
     return { path, message: `${issue.message}${suffix}` };
