@@ -1,10 +1,18 @@
 name: CI
 
 # Full pipeline on pushes and pull requests to the integration branches.
+#
+# Dependabot PRs are treated like fork PRs: on `pull_request` their
+# GITHUB_TOKEN is read-only no matter what `permissions` says. A separate
+# `pull_request_target` job below runs only for Dependabot PRs, with write
+# scope, and never checks out or executes PR code.
 on:
   push:
     branches: [dev, master]
   pull_request:
+    branches: [dev, master]
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_target:
     branches: [dev, master]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -22,6 +30,7 @@ env:
 jobs:
   precheck:
     name: Precheck (dependencies & style)
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -40,7 +49,7 @@ jobs:
           vulnerability-check: true
           show-patched-versions: true
           warn-only: false
-          comment-summary-in-pr: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'on-failure' || 'never' }}
+          comment-summary-in-pr: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && 'on-failure' || 'never' }}
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -73,7 +82,7 @@ jobs:
           } 2>&1 | tee style-report.log
 
       - name: Comment coding errors on the PR
-        if: failure() && steps.style.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: failure() && steps.style.outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         uses: actions/github-script@d746ffe35508b1917358783b479e04febd2b8f71 # v9.0.0
         with:
           script: |
@@ -96,6 +105,7 @@ jobs:
 
   verify:
     name: Verify (Node ${{ matrix.node-version }})
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -142,6 +152,7 @@ jobs:
 
   codeql:
     name: CodeQL (${{ matrix.language }})
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -175,7 +186,7 @@ jobs:
   sonarqube:
     name: SonarQube (OIDC)
     needs: verify
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request_target' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -214,3 +225,26 @@ jobs:
           args: >
             -Dsonar.organization=xvndev
             -Dsonar.projectKey=xVnDev_xnest-kit
+
+  # Dependabot PRs cannot get write permissions from `pull_request`, so this
+  # job uses `pull_request_target` with a write-scoped token. It only touches
+  # PR metadata via the API; it never checks out or runs PR code.
+  dependabot:
+    name: Dependabot (write scope)
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Label Dependabot PR
+        uses: actions/github-script@d746ffe35508b1917358783b479e04febd2b8f71 # v9.0.0
+        with:
+          script: |
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['dependencies'],
+            });
