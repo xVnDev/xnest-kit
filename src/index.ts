@@ -18,6 +18,7 @@ export {
   XNestConfigService,
 } from './config/index.js';
 export type {
+  EnvPresetName,
   EnvRecord,
   EnvSchema,
   EnvValidationErrorOptions,
@@ -26,6 +27,16 @@ export type {
   ValidateEnvOptions,
   XNestConfigModuleAsyncOptions,
   XNestConfigModuleOptions,
+} from './config/index.js';
+export {
+  appEnvPreset,
+  authEnvPreset,
+  createPresetEnvSchema,
+  dbEnvPreset,
+  defaultEnvPresetNames,
+  envPresets,
+  mailEnvPreset,
+  redisEnvPreset,
 } from './config/index.js';
 
 export * as auth from './auth/index.js';

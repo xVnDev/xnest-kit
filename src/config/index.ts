@@ -20,3 +20,14 @@ export {
   validateEnv,
   validateEnvOptions,
 } from './env.validator.js';
+export type { EnvPresetName } from './presets.js';
+export {
+  appEnvPreset,
+  authEnvPreset,
+  createPresetEnvSchema,
+  dbEnvPreset,
+  defaultEnvPresetNames,
+  envPresets,
+  mailEnvPreset,
+  redisEnvPreset,
+} from './presets.js';

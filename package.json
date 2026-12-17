@@ -15,6 +15,9 @@
     "email": "hi@vndev.top"
   },
   "type": "module",
+  "workspaces": [
+    "examples/nest12-app"
+  ],
   "engines": {
     "node": "^20.19.0||>=22.12.0"
   },
