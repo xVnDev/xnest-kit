@@ -1,6 +1,7 @@
-import type { XNestModuleOptions } from '../core/index.js';
-
-/** Placeholder mail subpath API. No external integration is wired. */
+/** Placeholder module options. */
+export interface XNestModuleOptions {
+  readonly enabled?: boolean;
+}
 
 export function forRoot(options: XNestModuleOptions): XNestModuleOptions {
   return options;

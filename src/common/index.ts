@@ -1,6 +1,7 @@
-import type { XNestModuleOptions } from '../core/index.js';
-
-/** Placeholder common subpath API. No external integration is wired. */
+/** Placeholder module options. */
+export interface XNestModuleOptions {
+  readonly enabled?: boolean;
+}
 
 export function registerCommon(
   options: XNestModuleOptions,

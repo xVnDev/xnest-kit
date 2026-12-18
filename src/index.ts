@@ -3,81 +3,11 @@
  * Subpaths are also available as direct package imports.
  */
 
-export { XNEST_MODULE_OPTIONS } from './core/index.js';
-export type {
-  XNestAsyncModuleOptions,
-  XNestModuleOptions,
-} from './core/index.js';
-export {
-  defineXNestAsyncModuleOptions,
-  defineXNestModuleOptions,
-} from './core/index.js';
-export {
-  bootstrapXNestApp,
-  orderBootstrapSteps,
-  resolveBootstrapOptions,
-  XNEST_BOOTSTRAP_OPTIONS,
-  XNEST_BOOTSTRAP_STEPS,
-  XNEST_SETUP_ORDER,
-} from './core/index.js';
-export type {
-  OrderedBootstrapStep,
-  ResolvedBootstrapOptions,
-  XNestBootstrapContext,
-  XNestBootstrapOptions,
-  XNestBootstrapStep,
-  XNestSetupPhase,
-} from './core/index.js';
-export {
-  XNEST_CONFIG,
-  XNestConfigModule,
-  XNestConfigService,
-} from './config/index.js';
-export type {
-  EnvPresetName,
-  EnvRecord,
-  EnvSchema,
-  EnvValidationErrorOptions,
-  EnvValidationIssue,
-  InferEnv,
-  ValidateEnvOptions,
-  XNestConfigModuleAsyncOptions,
-  XNestConfigModuleOptions,
-} from './config/index.js';
-export {
-  appEnvPreset,
-  authEnvPreset,
-  createPresetEnvSchema,
-  dbEnvPreset,
-  defaultEnvPresetNames,
-  envPresets,
-  mailEnvPreset,
-  redisEnvPreset,
-} from './config/index.js';
-export { loggerConfig } from './logger/index.js';
-export type { LoggerConfig } from './logger/index.js';
-export { securityConfig } from './security/index.js';
-export type { SecurityConfig, SecurityOptions } from './security/index.js';
-export { swaggerConfig } from './swagger/index.js';
-export type {
-  OpenApiApiKeyAuthOptions,
-  OpenApiAuthOptions,
-  OpenApiBearerAuthOptions,
-  OpenApiCookieAuthOptions,
-  OpenApiUi,
-  ResolvedSwaggerOptions,
-  ScalarUiOptions,
-  SwaggerConfig,
-  SwaggerOptions,
-} from './swagger/index.js';
-
 export * as auth from './auth/index.js';
 export * as cache from './cache/index.js';
 export * as common from './common/index.js';
-export * as config from './config/index.js';
-export * as core from './core/index.js';
-export * as integrations from './integrations/index.js';
 export * as i18n from './i18n/index.js';
+export * as integrations from './integrations/index.js';
 export * as logger from './logger/index.js';
 export * as mail from './mail/index.js';
 export * as observe from './observe/index.js';

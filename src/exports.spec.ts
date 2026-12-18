@@ -2,13 +2,9 @@ import { createRequire } from 'node:module';
 
 import { describe, expect, it } from 'vitest';
 
-import type { XNestModuleOptions } from './core/index.js';
-
 import * as auth from './auth/index.js';
 import * as cache from './cache/index.js';
 import * as common from './common/index.js';
-import * as config from './config/index.js';
-import * as core from './core/index.js';
 import * as integrations from './integrations/index.js';
 import * as i18n from './i18n/index.js';
 import * as logger from './logger/index.js';
@@ -29,8 +25,6 @@ const sourceSubpaths = {
   auth,
   cache,
   common,
-  config,
-  core,
   integrations,
   i18n,
   logger,
@@ -46,8 +40,6 @@ const sourceSubpaths = {
 };
 
 const packageSubpaths = [
-  'config',
-  'core',
   'logger',
   'swagger',
   'rate-limit',
@@ -68,49 +60,42 @@ const packageSubpaths = [
 function callPlaceholders(module: object): void {
   for (const value of Object.values(module)) {
     if (typeof value === 'function') {
-      (value as (options: XNestModuleOptions) => unknown)(options);
+      (value as (options: { enabled?: boolean }) => unknown)(options);
     }
   }
 }
 
 describe('package exports', () => {
-  it('exposes the root API and shared core helpers', () => {
-    expect(Object.keys(root)).toEqual(
-      expect.arrayContaining([
-        'XNEST_MODULE_OPTIONS',
-        'defineXNestAsyncModuleOptions',
-        'defineXNestModuleOptions',
-        'bootstrapXNestApp',
-        'config',
-        'core',
-        'logger',
-        'loggerConfig',
-        'securityConfig',
-        'swagger',
-        'swaggerConfig',
-      ]),
-    );
-    expect(typeof core.XNEST_MODULE_OPTIONS).toBe('symbol');
-    expect(core.defineXNestModuleOptions(options)).toBe(options);
-    expect(core.defineXNestAsyncModuleOptions(options)).toBe(options);
+  it('exposes the root API', () => {
+    expect(Object.keys(root).sort()).toEqual([
+      'auth',
+      'cache',
+      'common',
+      'i18n',
+      'integrations',
+      'logger',
+      'mail',
+      'observe',
+      'queue',
+      'rateLimit',
+      'security',
+      'storage',
+      'swagger',
+      'templates',
+      'typeorm',
+    ]);
   });
 
   it('exposes a callable API for every source subpath', () => {
     for (const [name, module] of Object.entries(sourceSubpaths)) {
       expect(Object.keys(module).length, name).toBeGreaterThan(0);
-      if (!['config', 'core', 'rateLimit'].includes(name)) {
+      if (name !== 'rateLimit') {
         callPlaceholders(module);
       }
     }
-    expect(typeof config.XNestConfigModule.forRoot).toBe('function');
-    expect(typeof config.XNestConfigModule.forRootAsync).toBe('function');
-    expect(typeof config.XNestConfigService).toBe('function');
     expect(typeof swagger.swaggerConfig).toBe('function');
     expect(typeof logger.loggerConfig).toBe('function');
     expect(typeof security.securityConfig).toBe('function');
-    expect(typeof core.bootstrapXNestApp).toBe('function');
-    expect(typeof core.resolveBootstrapOptions).toBe('function');
-    expect(typeof core.orderBootstrapSteps).toBe('function');
     expect(typeof rateLimit.XNestRateLimitModule.forRoot).toBe('function');
     expect(typeof rateLimit.XNestRateLimitModule.forRootAsync).toBe('function');
     expect(typeof rateLimit.resolveRateLimitOptions).toBe('function');
