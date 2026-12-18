@@ -5,6 +5,12 @@ All notable changes to this package will be documented in this file.
 This project uses [Changesets](https://github.com/changesets/changesets) for versioning.
 The major version tracks the supported NestJS major line (see `docs/release-versioning.md`).
 
+## 12.1.1
+
+### Patch Changes
+
+- 6a47828: Simplify the public API surface for the 12.1.x line by removing unused `config`/`core` exports and replacing the rate-limit module wrapper with a single `throttleConfig` helper.
+
 ## 12.1.0
 
 ### Minor Changes
