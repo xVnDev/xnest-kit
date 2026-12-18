@@ -8,9 +8,10 @@ import type {
 /**
  * App-level security settings.
  *
- * `headers` and `cors` always have resolved values and configure Nest's
- * `app.useSecurityHeaders()` and `app.enableCors()`. `csrf` configures
- * `app.enableCsrfProtection()` and is undefined until enabled.
+ * `headers` and `cors` always have resolved values and are passed to Nest's
+ * `app.useSecurityHeaders()` and `app.enableCors()`. `csrf` is passed to
+ * `app.enableCsrfProtection()` only when defined; CSRF stays off by default.
+ * There is no bootstrap helper: call these hooks on the application yourself.
  *
  * @see https://docs.nestjs.com/security/helmet
  * @see https://docs.nestjs.com/security/cors
@@ -76,20 +77,23 @@ export function resolveSecurityConfig(
 /**
  * Ready-to-use security configuration, also callable as a resolver.
  *
- * Passing the config to `bootstrapXNestApp` enables the configured hooks;
- * `security: false` skips them. Security headers and CORS are on by default
+ * Use the static value or call it with overrides, then pass the resolved
+ * fields to Nest's own hooks. Security headers and CORS are on by default
  * (CORS uses Nest's defaults); CSRF is opt-in via `securityConfig({ csrf: {} })`.
+ * Omit the hooks entirely to skip all three settings.
  *
  * @example
  * ```ts
- * import { bootstrapXNestApp, securityConfig } from 'xnest-kit';
+ * import { NestFactory } from '@nestjs/core';
+ * import { securityConfig } from 'xnest-kit/security';
  *
- * await bootstrapXNestApp({
- *   module: AppModule,
- *   security: securityConfig({
- *     csrf: { trustedOrigins: ['https://admin.example.com'] },
- *   }),
+ * const app = await NestFactory.create(AppModule);
+ * const security = securityConfig({
+ *   csrf: { trustedOrigins: ['https://admin.example.com'] },
  * });
+ * app.useSecurityHeaders(security.headers);
+ * app.enableCors(security.cors);
+ * if (security.csrf) app.enableCsrfProtection(security.csrf);
  * ```
  *
  * @see https://docs.nestjs.com/security/helmet

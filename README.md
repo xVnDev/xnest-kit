@@ -71,38 +71,51 @@ recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
   Nest packages to the same verified 12.x line. No unverified ranges are
   documented as supported.
 
-## Bootstrap helper
+## Application setup
 
-`bootstrapXNestApp` creates the app and applies app-level helpers in a fixed
-order: security headers, CORS, CSRF, pipes, filters, interceptors, custom steps,
-OpenAPI, then shutdown hooks. The NestJS 12 example boots through it:
+`xnest-kit` no longer ships a bootstrap wrapper, config module or rate-limit
+module. Create the app with Nest's `NestFactory.create()` and apply the
+callable configs from the subpath exports directly:
 
 ```ts
-import { bootstrapXNestApp, securityConfig, swaggerConfig } from 'xnest-kit';
+import { ConsoleLogger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { loggerConfig } from 'xnest-kit/logger';
+import { securityConfig } from 'xnest-kit/security';
 import { AppModule } from './app.module.js';
 
-await bootstrapXNestApp({
-  module: AppModule,
-  port: 3000,
-  security: securityConfig({
-    cors: { origin: 'https://app.example.com' },
-    csrf: {},
-  }),
-  swagger: swaggerConfig({
-    title: 'API',
-    version: '1.0.0',
-    ui: 'scalar',
-  }),
-  shutdownHooks: true,
+const app = await NestFactory.create(AppModule, {
+  logger: new ConsoleLogger(loggerConfig()),
 });
+
+const security = securityConfig({
+  cors: { origin: 'https://app.example.com' },
+  csrf: {},
+});
+app.useSecurityHeaders(security.headers);
+app.enableCors(security.cors);
+if (security.csrf) app.enableCsrfProtection(security.csrf);
+
+app.enableShutdownHooks();
+await app.listen(3000);
 ```
 
-DI-based helpers (`XNestConfigModule`, `XNestRateLimitModule`) stay in
-`AppModule`, where they can be omitted or disabled explicitly. Every app-level
-helper is opt-out with `false`, for example `security: false` or
-`swagger: false`. The example also honors `DISABLE_CONFIG`, `DISABLE_LOGGER`,
-`DISABLE_RATE_LIMIT`, `DISABLE_SECURITY_HEADERS`, `DISABLE_CSRF`, and
-`DISABLE_SWAGGER` env flags.
+Rate limiting uses Nest's own `ThrottlerModule` with `throttleConfig`:
+
+```ts
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { throttleConfig } from 'xnest-kit/rate-limit';
+
+@Module({
+  imports: [ThrottlerModule.forRoot(throttleConfig())],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+})
+export class AppModule {}
+```
+
+The example also honors the `DISABLE_LOGGER`, `DISABLE_RATE_LIMIT`,
+`DISABLE_SECURITY` and `DISABLE_CSRF` env flags.
 
 For logging, `loggerConfig` is ready-to-use `ConsoleLoggerOptions`: pass it
 directly to `new ConsoleLogger(loggerConfig)` or call it to override values
@@ -111,15 +124,17 @@ only and masks common secret fields by default.
 
 For docs, `swaggerConfig` is a ready-to-use config object and a resolver. Pass
 it directly or call it with overrides, for example
-`swaggerConfig({ ui: 'scalar', scalar: { theme: 'moon' } })`. Passing the config
-to the bootstrap enables docs. `path` sets the UI mount path (`docs` by
-default) and the JSON document is served at `/${path}-json` (`/docs-json` by
-default), matching Nest's own default. `ui: 'scalar'` mounts Scalar's API
-Reference on that path instead of Nest's built-in Swagger UI. Scalar requires the optional `@scalar/nestjs-api-reference`
-peer; `ui: false` mounts the JSON document only. Scalar loads its browser
-bundle from jsDelivr by default. Use `scalar: { cdn: '<url>' }` to pin or replace
-that URL; add a custom CDN origin to your CSP as well. `scalar: { nonce: '<nonce>' }`
-can be used with a nonce-based CSP.
+`swaggerConfig({ ui: 'scalar', scalar: { theme: 'moon' } })`. Apply the resolved
+options in your own OpenAPI setup after the app is created. `path` sets the UI
+mount path (`docs` by default) and the JSON document is served at
+`/${path}-json` (`/docs-json` by default), matching Nest's own default.
+`ui: 'scalar'` mounts Scalar's API Reference on that path instead of Nest's
+built-in Swagger UI. Scalar requires the optional
+`@scalar/nestjs-api-reference` peer; `ui: false` mounts the JSON document only.
+Scalar loads its browser bundle from jsDelivr by default. Use
+`scalar: { cdn: '<url>' }` to pin or replace that URL; add a custom CDN origin
+to your CSP as well. `scalar: { nonce: '<nonce>' }` can be used with a
+nonce-based CSP.
 
 `auth` documents `bearer`, `apiKey` and `cookie` schemes. API keys can
 live in a `header`, query string or `cookie`; the `cookie` scheme defaults to
@@ -145,21 +160,21 @@ headers and CORS are on by default; CORS uses Nest's defaults (`{}`). CSRF is
 opt-in with `csrf: {}`.
 
 ```ts
-await bootstrapXNestApp({
-  module: AppModule,
-  security: securityConfig({
-    cors: { origin: 'https://app.example.com' },
-    csrf: {
-      trustedOrigins: ['https://admin.example.com'],
-      exclude: ['/webhooks/github'],
-    },
-  }),
+const security = securityConfig({
+  cors: { origin: 'https://app.example.com' },
+  csrf: {
+    trustedOrigins: ['https://admin.example.com'],
+    exclude: ['/webhooks/github'],
+  },
 });
+app.useSecurityHeaders(security.headers);
+app.enableCors(security.cors);
+if (security.csrf) app.enableCsrfProtection(security.csrf);
 ```
 
-`security: false` skips all three hooks. `headers` always resolves to a
-`SecurityHeadersOptions` value and `cors` to CORS options (default `{}`);
-override individual Nest options there, for example
+Skip the hook calls to disable the corresponding settings. `headers` always
+resolves to a `SecurityHeadersOptions` value and `cors` to CORS options
+(default `{}`); override individual Nest options there, for example
 `securityConfig({ headers: { contentSecurityPolicy: false } })` or
 `securityConfig({ cors: { origin: 'https://app.example.com' } })`. Default
 headers keep `Referrer-Policy: no-referrer` and
