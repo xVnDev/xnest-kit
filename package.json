@@ -266,11 +266,9 @@
   },
   "peerDependencies": {
     "@nestjs/common": "^12.0.0",
-    "@nest-lab/throttler-storage-redis": "^1.2.0",
     "@nestjs/swagger": "^12.1.3",
     "@nestjs/throttler": "^6.8.0",
-    "@scalar/nestjs-api-reference": "^1.2.50",
-    "ioredis": "^6.2.0"
+    "@scalar/nestjs-api-reference": "^1.2.50"
   },
   "peerDependenciesMeta": {
     "@nestjs/swagger": {
@@ -280,12 +278,6 @@
       "optional": true
     },
     "@nestjs/throttler": {
-      "optional": true
-    },
-    "@nest-lab/throttler-storage-redis": {
-      "optional": true
-    },
-    "ioredis": {
       "optional": true
     }
   },
