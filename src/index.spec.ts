@@ -4,17 +4,22 @@ import * as root from './index.js';
 
 describe('root export', () => {
   it('exposes the planned subpaths without runtime side effects', () => {
-    expect(Object.keys(root)).toEqual(
-      expect.arrayContaining([
-        'XNEST_MODULE_OPTIONS',
-        'defineXNestAsyncModuleOptions',
-        'defineXNestModuleOptions',
-        'config',
-        'core',
-        'logger',
-        'security',
-        'rateLimit',
-      ]),
-    );
+    expect(Object.keys(root).sort()).toEqual([
+      'auth',
+      'cache',
+      'common',
+      'i18n',
+      'integrations',
+      'logger',
+      'mail',
+      'observe',
+      'queue',
+      'rateLimit',
+      'security',
+      'storage',
+      'swagger',
+      'templates',
+      'typeorm',
+    ]);
   });
 });
