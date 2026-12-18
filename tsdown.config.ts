@@ -7,8 +7,6 @@ import { defineConfig } from 'tsdown';
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
-    config: 'src/config/index.ts',
-    core: 'src/core/index.ts',
     logger: 'src/logger/index.ts',
     swagger: 'src/swagger/index.ts',
     'rate-limit': 'src/rate-limit/index.ts',
@@ -26,9 +24,14 @@ export default defineConfig({
     integrations: 'src/integrations/index.ts',
   },
   format: ['esm', 'cjs'],
-  dts: true,
+  dts: {
+    sourcemap: false,
+  },
   clean: true,
-  sourcemap: true,
+  sourcemap: false,
+  minify: true,
+  hash: false,
+  unbundle: true,
   target: 'es2023',
   treeshake: true,
   checks: {
