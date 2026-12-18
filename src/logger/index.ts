@@ -64,6 +64,8 @@ const DEFAULT_REDACT_CENSOR = '[REDACTED]';
  * (static form) or invoked as `loggerConfig(overrides)` to obtain a fresh
  * plain options object. The callable form is useful when options are built
  * after imports, or when a caller wants to override production defaults.
+ * There is no bootstrap helper or logger module: pass the options to Nest's
+ * `ConsoleLogger` or to the `logger` option of `NestFactory.create()`.
  *
  * @see https://docs.nestjs.com/application/logger.md#basic-customization
  */
@@ -172,9 +174,12 @@ function resolveConfig(
  * @example
  * ```ts
  * import { ConsoleLogger } from '@nestjs/common';
+ * import { NestFactory } from '@nestjs/core';
  * import { loggerConfig } from 'xnest-kit/logger';
  *
- * const logger = new ConsoleLogger(loggerConfig);
+ * const app = await NestFactory.create(AppModule, {
+ *   logger: new ConsoleLogger(loggerConfig),
+ * });
  *
  * // Explicit overrides after configuration has loaded:
  * const debugLogger = new ConsoleLogger(loggerConfig({ json: false }));
