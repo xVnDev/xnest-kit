@@ -1,12 +1,6 @@
-/** Placeholder module options. */
-export interface XNestModuleOptions {
-  readonly enabled?: boolean;
-}
-
-export function forRoot(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
-
-export function register(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
+export {
+  observeConfig,
+  resolveConfig,
+  type ObserveConfig,
+  type ObserveEnv,
+} from './observe.options.js';

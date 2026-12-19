@@ -1,8 +1,11 @@
-import { registerAs } from '@nestjs/config';
-import type { ConfigFactoryKeyHost } from '@nestjs/config';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { z } from 'zod';
 
+import {
+  createConfigNamespace,
+  withDefaultNamespace,
+  type ConfigNamespace,
+} from '../common/config.js';
 import { zodBooleanEnv, zodCsvEnv, zodIntegerEnv } from '../common/env.js';
 
 /** Environment shape accepted by the TypeORM config resolver. */
@@ -66,8 +69,7 @@ function resolveDefaults(
   } as unknown as TypeOrmModuleOptions;
 }
 
-type TypeormNamespace = ConfigFactoryKeyHost<TypeOrmModuleOptions> &
-  (() => TypeOrmModuleOptions);
+type TypeormNamespace = ConfigNamespace<TypeOrmModuleOptions>;
 
 /**
  * Creates a namespaced TypeORM config from env defaults and overrides.
@@ -84,37 +86,12 @@ export const resolveConfig = (
   options: Partial<TypeOrmModuleOptions> = {},
   env: TypeormEnv = process.env,
 ): TypeormNamespace =>
-  registerAs('typeorm', (): TypeOrmModuleOptions =>
-    resolveDefaults(options, env),
-  );
+  createConfigNamespace('typeorm', () => resolveDefaults(options, env));
 
 /** Callable config that also exposes the default namespace's `KEY`/`asProvider()`. */
 export type TypeormConfig = typeof resolveConfig & TypeormNamespace;
 
-/**
- * Copies the namespace properties defined by `registerAs`.
- *
- * `registerAs` defines `KEY` and `asProvider()` as non-enumerable, so
- * `Object.assign` alone cannot expose them on the callable resolver.
- */
-function copyNamespaceProperties(
-  target: typeof resolveConfig,
-  source: TypeormNamespace,
-): void {
-  for (const key of [
-    'PARTIAL_CONFIGURATION_KEY',
-    'KEY',
-    'asProvider',
-  ] as const) {
-    const descriptor = Object.getOwnPropertyDescriptor(source, key);
-    if (descriptor) {
-      Object.defineProperty(target, key, descriptor);
-    }
-  }
-}
-
 const defaultNamespace = resolveConfig();
-copyNamespaceProperties(resolveConfig, defaultNamespace);
 
 /**
  * TypeORM configuration for `xnest-kit/typeorm`.
@@ -137,7 +114,7 @@ copyNamespaceProperties(resolveConfig, defaultNamespace);
  * TypeOrmModule.forRootAsync(typeormConfig({ logging: true }).asProvider());
  * ```
  */
-export const typeormConfig: TypeormConfig = Object.assign(
+export const typeormConfig: TypeormConfig = withDefaultNamespace(
   resolveConfig,
   defaultNamespace,
-) as TypeormConfig;
+);
