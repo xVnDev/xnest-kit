@@ -1,60 +1,49 @@
-﻿<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+﻿# xnest-kit
+
+<p align="center">
+  Thin, zod-validated config helpers for NestJS 12. No wrapper modules, no custom
+  DI tokens, no bundled runtime dependencies.
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+<p align="center">
+  <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/v/xnest-kit?style=flat-square" alt="npm version" /></a>
+  <a href="https://bundlephobia.com/package/xnest-kit"><img src="https://badgen.net/packagephobia/publish/xnest-kit" alt="Bundle size" /></a>
+  <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/dm/xnest-kit?style=flat-square" alt="npm downloads" /></a>
+  <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/l/xnest-kit?style=flat-square" alt="npm license" /></a>
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+<p align="center">
+  <a href="https://github.com/xVnDev/xnest-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/xVnDev/xnest-kit/ci.yml?branch=dev&label=CI&style=flat-square" alt="CI" /></a>
+  <a href="https://github.com/xVnDev/xnest-kit/security/code-scanning"><img src="https://img.shields.io/badge/CodeQL-enabled-181717?logo=github&style=flat-square" alt="CodeQL" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=xVnDev_xnest-kit"><img src="https://sonarcloud.io/api/project_badges/measure?project=xVnDev_xnest-kit&metric=alert_status" alt="SonarQube quality gate" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=xVnDev_xnest-kit"><img src="https://sonarcloud.io/api/project_badges/measure?project=xVnDev_xnest-kit&metric=coverage" alt="SonarQube coverage" /></a>
+</p>
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+`xnest-kit` is a small set of config helpers for the NestJS 12 line. Each
+subpath exports a callable `registerAs` namespace that you pass straight to the
+first-party Nest module. The package does not re-implement those modules, wrap
+your bootstrap, or own your dependency injection tokens.
 
-## Project setup
+## Why lightweight
 
-```bash
-$ npm install
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+- **Zero bundled runtime dependencies.** `@nestjs/common` is the only required
+  peer; every other Nest integration is optional. Install only the packages used
+  by the subpaths you import. `zod` is optional too, and is needed only when you
+  resolve env-backed configs.
+- **Config only.** Helpers return plain Nest options plus `KEY` and
+  `asProvider()`; there are no wrapper modules, providers or custom tokens to
+  register.
+- **Import what you use.** ESM/CJS subpath exports and `sideEffects: false`
+  keep unrelated helpers out of the graph.
+- **Small published surface.** Only `dist/` is packed, and BundlePhobia tracks
+  the minified + gzipped impact of the published package. Its numbers can lag a
+  release, and peer dependencies are not bundled.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install xnest-kit
+# add the first-party peers required by the subpaths you use, e.g.:
+npm install @nestjs/typeorm typeorm pg zod
 ```
 
 ## Compatibility (NestJS 12)
@@ -71,38 +60,78 @@ recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
   Nest packages to the same verified 12.x line. No unverified ranges are
   documented as supported.
 
-## Bootstrap helper
+## Features and status
 
-`bootstrapXNestApp` creates the app and applies app-level helpers in a fixed
-order: security headers, CORS, CSRF, pipes, filters, interceptors, custom steps,
-OpenAPI, then shutdown hooks. The NestJS 12 example boots through it:
+Every subpath exports plain config helpers; none ships a custom Nest module
+wrapper. **Ready** means the API is implemented and covered by tests.
+**Planned** entries still export temporary placeholders and must not be used in
+applications. See [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md)
+for the verified first-party APIs behind each entry and
+[`released.md`](released.md) for a per-version summary.
+
+| Subpath        | Status  | Export / API                                        | Notes                                                        |
+| -------------- | ------- | --------------------------------------------------- | ------------------------------------------------------------ |
+| `logger`       | Ready   | `loggerConfig`                                      | `ConsoleLoggerOptions`, JSON in production, secret redaction |
+| `security`     | Ready   | `securityConfig`                                    | Native headers / CORS / CSRF hooks                           |
+| `swagger`      | Ready   | `swaggerConfig`                                     | OpenAPI setup with optional Scalar UI                        |
+| `rate-limit`   | Ready   | `throttleConfig`                                    | `@nestjs/throttler` options                                  |
+| `typeorm`      | Ready   | `typeormConfig` / `resolveConfig`                   | zod env, `DATABASE_URLS` maps to replication                 |
+| `cache`        | Ready   | `cacheConfig` / `resolveConfig`                     | zod env, Keyv Redis primary + non-blocking fallbacks         |
+| `queue`        | Ready   | `queueConfig` / `resolveConfig`                     | BullMQ shared root connection                                |
+| `i18n`         | Ready   | `i18nConfig` / `resolveConfig`                      | JSON catalog loader and locale policies                      |
+| `mail`         | Ready   | `mailConfig` / `resolveConfig`                      | file / log / SMTP / Resend transports                        |
+| `storage`      | Ready   | `storageConfig` / `resolveConfig`                   | local and S3 disks                                           |
+| `observe`      | Ready   | `observeConfig` / `resolveConfig`                   | NestJS Observe `ObserveOptions`                              |
+| `common`       | Partial | `zodBooleanEnv`, `zodCsvEnv`, `zodIntegerEnv`       | env helpers are public; namespace helpers are internal       |
+| `auth`         | Planned | placeholder `forRoot` / `forRootAsync` / `register` | use `@nestjs/authentication` directly                        |
+| `templates`    | Planned | placeholder `forRoot` / `register`                  | no public API yet                                            |
+| `integrations` | Planned | placeholder `registerIntegration`                   | no public API yet                                            |
+
+## Application setup
+
+`xnest-kit` no longer ships a bootstrap wrapper, config module or rate-limit
+module. Create the app with Nest's `NestFactory.create()` and apply the
+callable configs from the subpath exports directly:
 
 ```ts
-import { bootstrapXNestApp, securityConfig, swaggerConfig } from 'xnest-kit';
+import { ConsoleLogger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { loggerConfig } from 'xnest-kit/logger';
+import { securityConfig } from 'xnest-kit/security';
 import { AppModule } from './app.module.js';
 
-await bootstrapXNestApp({
-  module: AppModule,
-  port: 3000,
-  security: securityConfig({
-    cors: { origin: 'https://app.example.com' },
-    csrf: {},
-  }),
-  swagger: swaggerConfig({
-    title: 'API',
-    version: '1.0.0',
-    ui: 'scalar',
-  }),
-  shutdownHooks: true,
+const app = await NestFactory.create(AppModule, {
+  logger: new ConsoleLogger(loggerConfig()),
 });
+
+const security = securityConfig({
+  cors: { origin: 'https://app.example.com' },
+  csrf: {},
+});
+app.useSecurityHeaders(security.headers);
+app.enableCors(security.cors);
+if (security.csrf) app.enableCsrfProtection(security.csrf);
+
+app.enableShutdownHooks();
+await app.listen(3000);
 ```
 
-DI-based helpers (`XNestConfigModule`, `XNestRateLimitModule`) stay in
-`AppModule`, where they can be omitted or disabled explicitly. Every app-level
-helper is opt-out with `false`, for example `security: false` or
-`swagger: false`. The example also honors `DISABLE_CONFIG`, `DISABLE_LOGGER`,
-`DISABLE_RATE_LIMIT`, `DISABLE_SECURITY_HEADERS`, `DISABLE_CSRF`, and
-`DISABLE_SWAGGER` env flags.
+Rate limiting uses Nest's own `ThrottlerModule` with `throttleConfig`:
+
+```ts
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { throttleConfig } from 'xnest-kit/rate-limit';
+
+@Module({
+  imports: [ThrottlerModule.forRoot(throttleConfig())],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+})
+export class AppModule {}
+```
+
+The example also honors the `DISABLE_LOGGER`, `DISABLE_RATE_LIMIT`,
+`DISABLE_SECURITY` and `DISABLE_CSRF` env flags.
 
 For logging, `loggerConfig` is ready-to-use `ConsoleLoggerOptions`: pass it
 directly to `new ConsoleLogger(loggerConfig)` or call it to override values
@@ -111,15 +140,17 @@ only and masks common secret fields by default.
 
 For docs, `swaggerConfig` is a ready-to-use config object and a resolver. Pass
 it directly or call it with overrides, for example
-`swaggerConfig({ ui: 'scalar', scalar: { theme: 'moon' } })`. Passing the config
-to the bootstrap enables docs. `path` sets the UI mount path (`docs` by
-default) and the JSON document is served at `/${path}-json` (`/docs-json` by
-default), matching Nest's own default. `ui: 'scalar'` mounts Scalar's API
-Reference on that path instead of Nest's built-in Swagger UI. Scalar requires the optional `@scalar/nestjs-api-reference`
-peer; `ui: false` mounts the JSON document only. Scalar loads its browser
-bundle from jsDelivr by default. Use `scalar: { cdn: '<url>' }` to pin or replace
-that URL; add a custom CDN origin to your CSP as well. `scalar: { nonce: '<nonce>' }`
-can be used with a nonce-based CSP.
+`swaggerConfig({ ui: 'scalar', scalar: { theme: 'moon' } })`. Apply the resolved
+options in your own OpenAPI setup after the app is created. `path` sets the UI
+mount path (`docs` by default) and the JSON document is served at
+`/${path}-json` (`/docs-json` by default), matching Nest's own default.
+`ui: 'scalar'` mounts Scalar's API Reference on that path instead of Nest's
+built-in Swagger UI. Scalar requires the optional
+`@scalar/nestjs-api-reference` peer; `ui: false` mounts the JSON document only.
+Scalar loads its browser bundle from jsDelivr by default. Use
+`scalar: { cdn: '<url>' }` to pin or replace that URL; add a custom CDN origin
+to your CSP as well. `scalar: { nonce: '<nonce>' }` can be used with a
+nonce-based CSP.
 
 `auth` documents `bearer`, `apiKey` and `cookie` schemes. API keys can
 live in a `header`, query string or `cookie`; the `cookie` scheme defaults to
@@ -145,21 +176,21 @@ headers and CORS are on by default; CORS uses Nest's defaults (`{}`). CSRF is
 opt-in with `csrf: {}`.
 
 ```ts
-await bootstrapXNestApp({
-  module: AppModule,
-  security: securityConfig({
-    cors: { origin: 'https://app.example.com' },
-    csrf: {
-      trustedOrigins: ['https://admin.example.com'],
-      exclude: ['/webhooks/github'],
-    },
-  }),
+const security = securityConfig({
+  cors: { origin: 'https://app.example.com' },
+  csrf: {
+    trustedOrigins: ['https://admin.example.com'],
+    exclude: ['/webhooks/github'],
+  },
 });
+app.useSecurityHeaders(security.headers);
+app.enableCors(security.cors);
+if (security.csrf) app.enableCsrfProtection(security.csrf);
 ```
 
-`security: false` skips all three hooks. `headers` always resolves to a
-`SecurityHeadersOptions` value and `cors` to CORS options (default `{}`);
-override individual Nest options there, for example
+Skip the hook calls to disable the corresponding settings. `headers` always
+resolves to a `SecurityHeadersOptions` value and `cors` to CORS options
+(default `{}`); override individual Nest options there, for example
 `securityConfig({ headers: { contentSecurityPolicy: false } })` or
 `securityConfig({ cors: { origin: 'https://app.example.com' } })`. Default
 headers keep `Referrer-Policy: no-referrer` and
@@ -171,6 +202,303 @@ pass an options object or delegate instead. Nest's CSRF check is browser-metadat
 (`Sec-Fetch-Site` / `Origin` fallback), so requests from non-browser clients or
 proxies that rewrite `Host` may need explicit `trustedOrigins` or route
 exclusions.
+
+## TypeORM
+
+`xnest-kit/typeorm` exports `typeormConfig` / `resolveConfig` (zod-validated env
+config, throws on invalid values). Both are callable namespace factories:
+calling one returns a `registerAs('typeorm', ...)` config with `KEY` and
+`asProvider()`. The static `typeormConfig` is the default namespace, so it can
+be passed straight to `forRootAsync`.
+
+```ts
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { resolveConfig, typeormConfig } from 'xnest-kit/typeorm';
+
+// Default namespace
+@Module({
+  imports: [TypeOrmModule.forRootAsync(typeormConfig.asProvider())],
+})
+export class AppModule {}
+
+// A fresh namespace (equivalent to the form above)
+TypeOrmModule.forRootAsync(typeormConfig().asProvider());
+
+// Overrides win over env-resolved defaults
+TypeOrmModule.forRootAsync(typeormConfig({ logging: true }).asProvider());
+TypeOrmModule.forRootAsync(resolveConfig({ logging: true }).asProvider());
+
+// Direct options, when needed (namespace factories resolve lazily)
+const options = typeormConfig()();
+```
+
+| Variable                         | Maps to                                                | Default    |
+| -------------------------------- | ------------------------------------------------------ | ---------- |
+| `DATABASE_TYPE`                  | `type`                                                 | `postgres` |
+| `DATABASE_URL`                   | `url` for a single connection                          | _(none)_   |
+| `DATABASE_URLS`                  | `url` + `replication`; first URL is the writer/primary | _(none)_   |
+| `DATABASE_SYNCHRONIZE`           | `synchronize`                                          | `false`    |
+| `DATABASE_LOGGING`               | `logging`                                              | `false`    |
+| `DATABASE_AUTO_LOAD_ENTITIES`    | `autoLoadEntities`                                     | `false`    |
+| `DATABASE_RETRY_ATTEMPTS`        | `retryAttempts`                                        | `10`       |
+| `DATABASE_RETRY_DELAY`           | `retryDelay`                                           | `3000`     |
+| `DATABASE_MANUAL_INITIALIZATION` | `manualInitialization`                                 | `false`    |
+| `DATABASE_SSL`                   | `ssl` (`true`/`1` or `false`/`0`)                      | `false`    |
+
+`DATABASE_URLS` is comma-separated; blank entries are ignored. When it has
+more than one URL, the first becomes `replication.master` and the rest become
+`replication.slaves`. Booleans accept `true`/`1` and `false`/`0`; numbers must
+be non-negative integers. Missing values use the defaults above; invalid values
+throw a zod error when the namespace factory is resolved.
+
+`DATABASE_SSL` maps to TypeORM's `ssl` option as a boolean. For TLS settings
+that need more than on/off (CA bundle, `rejectUnauthorized`, server name, mTLS),
+configure `ssl`/driver `extra` directly in your app's TypeORM options.
+
+- Credentials come from the URLs supplied by the application; none are
+  hardcoded by this package.
+- Replication uses TypeORM's native `replication.master` / `replication.slaves`
+  shape and existing driver option types.
+- **Writes/migrations/transactions must use primary.** Do not rely on replica
+  reads after writes; replication lag can make replicas stale.
+- Read scaling is opt-in at query level (TypeORM replication/query-runner
+  behavior). Avoid runtime query interception magic.
+
+## Cache
+
+`xnest-kit/cache` exports `cacheConfig` / `resolveConfig` as callable
+`registerAs('cache', ...)` namespaces. Pass `asProvider()` to Nest's own
+`CacheModule.registerAsync()`, call the config for a fresh namespace, or call
+the namespace itself for plain options.
+
+```ts
+import { CacheModule } from '@nestjs/cache-manager';
+import { cacheConfig } from 'xnest-kit/cache';
+
+@Module({
+  imports: [CacheModule.registerAsync(cacheConfig.asProvider())],
+})
+export class AppModule {}
+
+CacheModule.registerAsync(cacheConfig().asProvider());
+CacheModule.register(cacheConfig()());
+const provider = cacheConfig({ ttl: 5_000 }).asProvider();
+```
+
+| Variable                         | Maps to                         | Default |
+| -------------------------------- | ------------------------------- | ------- |
+| `CACHE_TTL`                      | `ttl` (ms)                      | unset   |
+| `CACHE_REFRESH_THRESHOLD`        | `refreshThreshold`              | unset   |
+| `CACHE_NAMESPACE`                | Keyv namespace and `namespace`  | unset   |
+| `CACHE_NON_BLOCKING`             | `nonBlocking`                   | `false` |
+| `CACHE_IS_GLOBAL`                | `isGlobal`                      | `false` |
+| `CACHE_REDIS_URL`                | single Redis store              | unset   |
+| `CACHE_REDIS_URLS`               | primary + fallback Redis stores | unset   |
+| `CACHE_REDIS_CONNECTION_TIMEOUT` | Keyv Redis connect timeout (ms) | unset   |
+
+TTL values are milliseconds. Without a Redis URL the in-memory default is used.
+Set `CACHE_REDIS_URL` for a single Redis instance. For multiple instances,
+`CACHE_REDIS_URLS` takes precedence: its first URL is the blocking primary store
+and the rest become non-blocking fallback stores (matching TypeORM's
+primary-first `DATABASE_URLS` convention and cache-manager's tiered `stores`
+order). A no-op `error` listener is attached to each store so a dropped Redis
+connection cannot crash the process.
+
+Install `@keyv/redis` when using Redis stores. To supply application-owned
+adapters instead, pass `stores` through `cacheConfig({ stores: [...] })`; caller
+options are applied last and replace the env-derived stores. Blank or invalid
+env values are rejected when the namespace is resolved.
+
+## Queue
+
+`xnest-kit/queue` exports a callable `queueConfig` / `resolveConfig` namespace
+for BullMQ's shared root connection. Per-queue names and processors stay with
+Nest's `BullModule.registerQueue()`.
+
+```ts
+import { BullModule } from '@nestjs/bullmq';
+import { queueConfig } from 'xnest-kit/queue';
+
+@Module({
+  imports: [BullModule.forRootAsync(queueConfig.asProvider())],
+})
+export class AppModule {}
+
+BullModule.forRoot(queueConfig()());
+BullModule.forRootAsync(queueConfig({ prefix: 'orders' }).asProvider());
+```
+
+| Variable                    | Maps to                           | Default     |
+| --------------------------- | --------------------------------- | ----------- |
+| `QUEUE_REDIS_HOST`          | `connection.host`                 | `localhost` |
+| `QUEUE_REDIS_PORT`          | `connection.port`                 | `6379`      |
+| `QUEUE_REDIS_USERNAME`      | `connection.username`             | unset       |
+| `QUEUE_REDIS_PASSWORD`      | `connection.password`             | unset       |
+| `QUEUE_REDIS_DB`            | `connection.db`                   | unset       |
+| `QUEUE_PREFIX`              | `prefix`                          | unset       |
+| `QUEUE_MANUAL_REGISTRATION` | `extraOptions.manualRegistration` | `false`     |
+
+A caller override of `connection` replaces the whole env-derived connection
+object. Invalid ports, booleans or empty strings throw when resolved.
+
+## I18n
+
+`xnest-kit/i18n` exports a callable `i18nConfig` / `resolveConfig` namespace.
+The default loader reads `<I18N_PATH>/<locale>/<namespace>.json`; pass an
+absolute path through `loader` when catalogs are bundled elsewhere.
+
+```ts
+import { join } from 'node:path';
+import { I18nModule, JsonI18nLoader } from '@nestjs/i18n';
+import { i18nConfig } from 'xnest-kit/i18n';
+
+@Module({
+  imports: [
+    I18nModule.forRootAsync(
+      i18nConfig({
+        loader: new JsonI18nLoader({ path: join(import.meta.dirname, 'i18n') }),
+      }).asProvider(),
+    ),
+  ],
+})
+export class AppModule {}
+
+I18nModule.forRoot(i18nConfig()());
+```
+
+| Variable                 | Maps to            | Default    |
+| ------------------------ | ------------------ | ---------- |
+| `I18N_PATH`              | loader `path`      | `i18n`     |
+| `I18N_WATCH`             | loader `watch`     | `false`    |
+| `I18N_DEFAULT_LOCALE`    | `defaultLocale`    | `en`       |
+| `I18N_SUPPORTED_LOCALES` | `supportedLocales` | unset      |
+| `I18N_MISSING_KEY`       | `missingKey`       | `fallback` |
+| `I18N_LOG_MISSING_KEYS`  | `logMissingKeys`   | `once`     |
+| `I18N_RESPONSE_HEADERS`  | `responseHeaders`  | `true`     |
+
+`I18N_SUPPORTED_LOCALES` is comma-separated and does not trim entries.
+Resolvers, formatters, explicit fallbacks and `imports` remain application
+options. Invalid enums or booleans throw when the namespace is resolved.
+
+## Mail
+
+`xnest-kit/mail` exports a callable `mailConfig` / `resolveConfig` namespace.
+The default transport writes `.eml` files under `MAIL_DIRECTORY` for local
+development; choose `log`, `smtp` or `resend` through `MAIL_TRANSPORT`, or pass
+any transport instance via overrides.
+
+```ts
+import { MailModule } from '@nestjs/mail';
+import { mailConfig } from 'xnest-kit/mail';
+
+@Module({
+  imports: [MailModule.forRootAsync(mailConfig.asProvider())],
+})
+export class AppModule {}
+
+MailModule.forRoot(mailConfig({ from: 'App <app@example.com>' })());
+```
+
+| Variable               | Maps to                                  | Default    |
+| ---------------------- | ---------------------------------------- | ---------- |
+| `MAIL_TRANSPORT`       | transport (`file`/`log`/`smtp`/`resend`) | `file`     |
+| `MAIL_DIRECTORY`       | `FileMailTransport` directory            | `var/mail` |
+| `MAIL_LOG_BODY`        | `LogMailTransport` body logs             | `true`     |
+| `SMTP_URL`             | `SmtpTransport` URL                      | unset      |
+| `SMTP_POOL`            | `SmtpTransport` pool                     | `true`     |
+| `SMTP_START_TLS`       | `SmtpTransport` `startTls`               | unset      |
+| `RESEND_API_KEY`       | `ResendTransport` API key                | unset      |
+| `MAIL_FROM`            | `from`                                   | unset      |
+| `MAIL_REPLY_TO`        | `replyTo`                                | unset      |
+| `MAIL_TEMPLATE_DIR`    | `FileTemplateEngine` directory           | unset      |
+| `MAIL_TEMPLATE_LAYOUT` | `FileTemplateEngine` layout              | unset      |
+| `MAIL_TEMPLATE_CACHE`  | `FileTemplateEngine` cache               | unset      |
+| `MAIL_RETRY_ATTEMPTS`  | `retry` (`0` disables retries)           | unset      |
+
+`SMTP_URL` is required when `MAIL_TRANSPORT=smtp`, and `RESEND_API_KEY` is
+required when `MAIL_TRANSPORT=resend`. Other transports and template engines
+can be passed as overrides. Template files are copied by the application, not
+by this package.
+
+## Storage
+
+`xnest-kit/storage` exports a callable `storageConfig` / `resolveConfig`
+namespace that creates one Nest `StorageModule` disk from env. Applications
+needing several disks pass them through `disks` overrides.
+
+```ts
+import { StorageModule } from '@nestjs/storage';
+import { storageConfig } from 'xnest-kit/storage';
+
+@Module({
+  imports: [StorageModule.forRootAsync(storageConfig.asProvider())],
+})
+export class AppModule {}
+
+StorageModule.forRoot(storageConfig({ default: 'uploads' })());
+```
+
+| Variable                      | Maps to                          | Default                 |
+| ----------------------------- | -------------------------------- | ----------------------- |
+| `STORAGE_DRIVER`              | `local` or `s3`                  | `local`                 |
+| `STORAGE_DEFAULT_DISK`        | disk name and `default`          | `private`               |
+| `STORAGE_ROOT`                | local disk root                  | `storage`               |
+| `STORAGE_SIGNING_KEY`         | signed-url key (minimum 32)      | unset                   |
+| `STORAGE_PUBLIC_URL`          | disk `publicUrl`                 | unset                   |
+| `STORAGE_SIGNED_URL_BASE_URL` | signed-url route                 | `${APP_URL}/signed`     |
+| `APP_URL`                     | local public/signed URL fallback | `http://localhost:3000` |
+| `S3_ENDPOINT`                 | `S3Disk` endpoint                | unset                   |
+| `S3_REGION`                   | `S3Disk` region                  | `us-east-1`             |
+| `S3_BUCKET`                   | `S3Disk` bucket                  | `xnest-kit`             |
+| `S3_FORCE_PATH_STYLE`         | `S3Disk` `forcePathStyle`        | `false`                 |
+| `AWS_ACCESS_KEY_ID`           | S3 credentials                   | SDK default             |
+| `AWS_SECRET_ACCESS_KEY`       | S3 credentials                   | SDK default             |
+| `AWS_SESSION_TOKEN`           | S3 credentials                   | SDK default             |
+
+A local disk is for development, not multi-instance production storage. Keep
+signing keys secret; missing/short keys are rejected when supplied. Invalid
+driver names or booleans throw when the namespace is resolved.
+
+## Observe
+
+`xnest-kit/observe` exports a callable `observeConfig` / `resolveConfig`
+namespace targeting NestJS Observe's `ObserveOptions`. Create the module with
+Nest's `createObserveModule()`; this package does not wrap it.
+
+```ts
+import { createObserveModule } from '@nestjs/observe';
+import { Module } from '@nestjs/common';
+import { observeConfig } from 'xnest-kit/observe';
+
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
+@Module({
+  imports: [ObserveModule.forRootAsync(observeConfig.asProvider())],
+})
+export class AppModule {}
+```
+
+Pass `instrument: ObserveInstrument` to `NestFactory.create()` and call
+`app.enableShutdownHooks()` so buffered telemetry is flushed.
+
+| Variable                           | Maps to                  | Default                          |
+| ---------------------------------- | ------------------------ | -------------------------------- |
+| `OBSERVE_ENABLED`                  | `enabled`                | `true`                           |
+| `OBSERVE_APP_KEY`                  | `appKey`                 | unset                            |
+| `OBSERVE_APP_SECRET`               | `appSecret`              | unset                            |
+| `OBSERVE_SERVICE_ID`               | `serviceId`              | `xnest-kit-app`                  |
+| `OBSERVE_SERVICE_VERSION`          | `serviceVersion`         | SDK inference                    |
+| `OBSERVE_ENDPOINT`                 | `endpoint`               | `https://observe-api.nestjs.com` |
+| `OBSERVE_FLUSH_INTERVAL`           | `flushInterval`          | `5000`                           |
+| `OBSERVE_SHUTDOWN_FLUSH_TIMEOUT`   | `shutdownFlushTimeout`   | `2000`                           |
+| `OBSERVE_RUNTIME_METRICS`          | `runtimeMetrics`         | `true`                           |
+| `OBSERVE_RUNTIME_METRICS_INTERVAL` | `runtimeMetricsInterval` | `60000`                          |
+| `OBSERVE_FORWARD_LOGS`             | `forwardLogs`            | `false`                          |
+| `OBSERVE_DEBUG`                    | `debug`                  | `false`                          |
+
+Set a real `OBSERVE_SERVICE_ID` (and the Observe credentials written by
+`npx @nestjs/observe link`) in production. Invalid booleans, integers over the
+allowed lengths or empty strings throw when the namespace is resolved.
 
 ## Versioning and releases
 

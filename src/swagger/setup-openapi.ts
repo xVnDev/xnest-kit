@@ -36,13 +36,18 @@ function descriptionField(description?: string) {
 }
 
 /**
- * OpenAPI setup backed by Nest's built-in `SwaggerModule`.
+ * Internal OpenAPI setup backed by Nest's built-in `SwaggerModule`.
  *
- * The document is served as a factory so generation is deferred until first
- * request, and the UI is chosen by `options.ui`: Nest's Swagger UI, the
- * optional Scalar UI, or no UI at all. The JSON document keeps Nest's default
- * `/${path}-json` URL. Auth schemes are registered through `DocumentBuilder` so
- * `@ApiSecurity()` / `@ApiCookieAuth()` decorators can reference them by name.
+ * This helper is not part of the package's public exports. It applies the
+ * options resolved by `swaggerConfig` and is kept here so setup behavior can
+ * be tested without a bootstrap wrapper. The document is served as a factory
+ * so generation is deferred until first request, and the UI is chosen by
+ * `options.ui`: Nest's Swagger UI, the optional Scalar UI, or no UI at all.
+ * The JSON document keeps Nest's default `/${path}-json` URL. Auth schemes are
+ * registered through `DocumentBuilder` so `@ApiSecurity()` / `@ApiCookieAuth()`
+ * decorators can reference them by name.
+ *
+ * @internal
  *
  * @param app Nest application to mount the routes on.
  * @param options OpenAPI overrides, typically from `swaggerConfig(...)`.

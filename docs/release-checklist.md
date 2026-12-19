@@ -7,6 +7,10 @@ Use this checklist before publishing `xnest-kit`.
 - [ ] Confirm target branch is `dev` or `master` and the release commit is intended.
 - [ ] Confirm version alignment: major matches supported NestJS major (`12.x.y` for NestJS 12).
 - [ ] Confirm changeset(s) exist for user-visible changes (`npm run changeset`).
+- [ ] Update the README **Features and status** table when a subpath's status or
+      API changes.
+- [ ] Refresh `docs/compatibility-matrix.md` and `docs/roadmap.md` for new or
+      changed first-party module APIs, env variables, and fallback behavior.
 - [ ] If using prerelease mode: `npm run pre:enter` (next) / `npm run pre:exit` before stable.
 
 ## 2. Verify (must be green)
@@ -31,6 +35,7 @@ npm run version
 
 - [ ] Review `package.json` version bump.
 - [ ] Review `CHANGELOG.md` entries.
+- [ ] Update `released.md` with the release-level feature/status summary.
 - [ ] Confirm no unintended files are included.
 
 ## 4. Package dry-run

@@ -1,12 +1,6 @@
-/** Placeholder module options. */
-export interface XNestModuleOptions {
-  readonly enabled?: boolean;
-}
-
-export function forRoot(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
-
-export function register(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
+export {
+  mailConfig,
+  resolveConfig,
+  type MailConfig,
+  type MailEnv,
+} from './mail.options.js';

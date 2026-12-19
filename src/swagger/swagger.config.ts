@@ -98,10 +98,12 @@ export interface OpenApiAuthOptions {
  * Overrides accepted by the callable form of {@link swaggerConfig}.
  *
  * All fields are optional: unspecified values fall back to the same safe
- * defaults used by the static value. Passing a config to the bootstrap opts in,
- * so there is no separate `enabled` flag.
+ * defaults used by the static value. This is a plain config/resolver, not a
+ * module or bootstrap helper: apply the resolved options in your own OpenAPI
+ * setup after creating the Nest application. There is no `enabled` flag —
+ * calling the resolver with overrides simply opts into the defaults.
  *
- * @see https://docs.nestjs.com/openapi/introduction.md#bootstrap
+ * @see https://docs.nestjs.com/openapi/introduction.md#setup-options
  */
 export interface SwaggerOptions {
   /** Document title. Defaults to `API`. */
@@ -189,27 +191,27 @@ export function resolveSwaggerConfig(
 /**
  * Ready-to-use OpenAPI configuration, also callable as a resolver.
  *
- * Hand the static value where `SwaggerOptions` is expected, or call it to get
- * a fresh resolved object with overrides. Passing the config to the bootstrap
- * enables docs, and `ui: 'scalar'` selects the optional Scalar provider with
- * the same document URL as the built-in Swagger UI.
+ * Use the static value where resolved OpenAPI options are expected, or call it
+ * to get a fresh object with overrides. `ui: 'scalar'` selects the optional
+ * Scalar provider and `ui: false` serves the JSON document only; both use the
+ * same `/${path}-json` URL. This package no longer provides a bootstrap
+ * wrapper, so pass the resolved options to your own OpenAPI setup (for example
+ * a local call to `SwaggerModule.setup`) after creating the Nest application.
  *
  * @example
  * ```ts
- * import { bootstrapXNestApp, swaggerConfig } from 'xnest-kit';
+ * import { swaggerConfig } from 'xnest-kit/swagger';
  *
- * await bootstrapXNestApp({
- *   module: AppModule,
- *   swagger: swaggerConfig({
- *     title: 'API',
- *     version: '1.0.0',
- *     ui: 'scalar',
- *   }),
+ * const docs = swaggerConfig({
+ *   title: 'API',
+ *   version: '1.0.0',
+ *   ui: 'scalar',
  * });
+ * // docs.path === 'docs', docs.ui === 'scalar'
  * ```
  *
- * @see https://docs.nestjs.com/openapi/introduction.md#bootstrap
  * @see https://docs.nestjs.com/openapi/introduction.md#setup-options
+ * @see https://docs.nestjs.com/openapi/introduction.md#document-options
  */
 export const swaggerConfig = Object.assign(
   resolveSwaggerConfig,
