@@ -99,6 +99,8 @@ describe('package exports', () => {
       (rateLimit.throttleConfig() as { throttlers?: unknown[] }).throttlers
         ?.length,
     ).toBeGreaterThan(0);
+    expect(typeof typeorm.typeormConfig).toBe('function');
+    expect(typeorm.typeormConfig.KEY).toBeDefined();
   });
 
   it('resolves every built subpath through the export map', async () => {
