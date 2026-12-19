@@ -1,60 +1,49 @@
-﻿<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+﻿# xnest-kit
+
+<p align="center">
+  Thin, zod-validated config helpers for NestJS 12. No wrapper modules, no custom
+  DI tokens, no bundled runtime dependencies.
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+<p align="center">
+  <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/v/xnest-kit?style=flat-square" alt="npm version" /></a>
+  <a href="https://bundlephobia.com/package/xnest-kit"><img src="https://badgen.net/packagephobia/publish/xnest-kit" alt="Bundle size" /></a>
+  <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/dm/xnest-kit?style=flat-square" alt="npm downloads" /></a>
+  <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/l/xnest-kit?style=flat-square" alt="npm license" /></a>
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+<p align="center">
+  <a href="https://github.com/xVnDev/xnest-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/xVnDev/xnest-kit/ci.yml?branch=dev&label=CI&style=flat-square" alt="CI" /></a>
+  <a href="https://github.com/xVnDev/xnest-kit/security/code-scanning"><img src="https://img.shields.io/badge/CodeQL-enabled-181717?logo=github&style=flat-square" alt="CodeQL" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=xVnDev_xnest-kit"><img src="https://sonarcloud.io/api/project_badges/measure?project=xVnDev_xnest-kit&metric=alert_status" alt="SonarQube quality gate" /></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=xVnDev_xnest-kit"><img src="https://sonarcloud.io/api/project_badges/measure?project=xVnDev_xnest-kit&metric=coverage" alt="SonarQube coverage" /></a>
+</p>
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+`xnest-kit` is a small set of config helpers for the NestJS 12 line. Each
+subpath exports a callable `registerAs` namespace that you pass straight to the
+first-party Nest module. The package does not re-implement those modules, wrap
+your bootstrap, or own your dependency injection tokens.
 
-## Project setup
+## Why lightweight
 
-```bash
-$ npm install
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
+- **Zero bundled runtime dependencies.** `@nestjs/common` is the only required
+  peer; every other Nest integration is optional. Install only the packages used
+  by the subpaths you import. `zod` is optional too, and is needed only when you
+  resolve env-backed configs.
+- **Config only.** Helpers return plain Nest options plus `KEY` and
+  `asProvider()`; there are no wrapper modules, providers or custom tokens to
+  register.
+- **Import what you use.** ESM/CJS subpath exports and `sideEffects: false`
+  keep unrelated helpers out of the graph.
+- **Small published surface.** Only `dist/` is packed, and BundlePhobia tracks
+  the minified + gzipped impact of the published package. Its numbers can lag a
+  release, and peer dependencies are not bundled.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install xnest-kit
+# add the first-party peers required by the subpaths you use, e.g.:
+npm install @nestjs/typeorm typeorm pg zod
 ```
 
 ## Compatibility (NestJS 12)
@@ -70,6 +59,33 @@ recorded in [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md).
 - Peer/range decision: keep runtime deps on Nest 12 (`^12.x`); align app/dev
   Nest packages to the same verified 12.x line. No unverified ranges are
   documented as supported.
+
+## Features and status
+
+Every subpath exports plain config helpers; none ships a custom Nest module
+wrapper. **Ready** means the API is implemented and covered by tests.
+**Planned** entries still export temporary placeholders and must not be used in
+applications. See [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md)
+for the verified first-party APIs behind each entry and
+[`released.md`](released.md) for a per-version summary.
+
+| Subpath        | Status  | Export / API                                        | Notes                                                        |
+| -------------- | ------- | --------------------------------------------------- | ------------------------------------------------------------ |
+| `logger`       | Ready   | `loggerConfig`                                      | `ConsoleLoggerOptions`, JSON in production, secret redaction |
+| `security`     | Ready   | `securityConfig`                                    | Native headers / CORS / CSRF hooks                           |
+| `swagger`      | Ready   | `swaggerConfig`                                     | OpenAPI setup with optional Scalar UI                        |
+| `rate-limit`   | Ready   | `throttleConfig`                                    | `@nestjs/throttler` options                                  |
+| `typeorm`      | Ready   | `typeormConfig` / `resolveConfig`                   | zod env, `DATABASE_URLS` maps to replication                 |
+| `cache`        | Ready   | `cacheConfig` / `resolveConfig`                     | zod env, Keyv Redis primary + non-blocking fallbacks         |
+| `queue`        | Ready   | `queueConfig` / `resolveConfig`                     | BullMQ shared root connection                                |
+| `i18n`         | Ready   | `i18nConfig` / `resolveConfig`                      | JSON catalog loader and locale policies                      |
+| `mail`         | Ready   | `mailConfig` / `resolveConfig`                      | file / log / SMTP / Resend transports                        |
+| `storage`      | Ready   | `storageConfig` / `resolveConfig`                   | local and S3 disks                                           |
+| `observe`      | Ready   | `observeConfig` / `resolveConfig`                   | NestJS Observe `ObserveOptions`                              |
+| `common`       | Partial | `zodBooleanEnv`, `zodCsvEnv`, `zodIntegerEnv`       | env helpers are public; namespace helpers are internal       |
+| `auth`         | Planned | placeholder `forRoot` / `forRootAsync` / `register` | use `@nestjs/authentication` directly                        |
+| `templates`    | Planned | placeholder `forRoot` / `register`                  | no public API yet                                            |
+| `integrations` | Planned | placeholder `registerIntegration`                   | no public API yet                                            |
 
 ## Application setup
 
