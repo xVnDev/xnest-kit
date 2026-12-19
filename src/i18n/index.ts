@@ -1,16 +1,6 @@
-/** Placeholder module options. */
-export interface XNestModuleOptions {
-  readonly enabled?: boolean;
-}
-
-export function forRoot(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
-
-export function forRootAsync(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
-
-export function register(options: XNestModuleOptions): XNestModuleOptions {
-  return options;
-}
+export {
+  i18nConfig,
+  resolveConfig,
+  type I18nConfig,
+  type I18nEnv,
+} from './i18n.options.js';

@@ -99,8 +99,19 @@ describe('package exports', () => {
       (rateLimit.throttleConfig() as { throttlers?: unknown[] }).throttlers
         ?.length,
     ).toBeGreaterThan(0);
-    expect(typeof typeorm.typeormConfig).toBe('function');
-    expect(typeorm.typeormConfig.KEY).toBeDefined();
+    const namespacedConfigs = [
+      cache.cacheConfig,
+      i18n.i18nConfig,
+      mail.mailConfig,
+      observe.observeConfig,
+      queue.queueConfig,
+      storage.storageConfig,
+      typeorm.typeormConfig,
+    ];
+    for (const config of namespacedConfigs) {
+      expect(typeof config).toBe('function');
+      expect((config as { KEY?: unknown }).KEY).toBeDefined();
+    }
   });
 
   it('resolves every built subpath through the export map', async () => {
