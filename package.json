@@ -255,6 +255,7 @@
     "@nestjs/testing": "^12.0.1",
     "@nestjs/throttler": "^6.8.0",
     "@nestjs/typeorm": "^12.0.3",
+    "@keyv/redis": "^6.2.0",
     "@scalar/nestjs-api-reference": "^1.2.50",
     "@types/autocannon": "^7.12.7",
     "@types/express": "^5.0.0",
@@ -289,6 +290,7 @@
     "@nestjs/swagger": "^12.1.3",
     "@nestjs/throttler": "^6.8.0",
     "@nestjs/typeorm": "^12.0.0",
+    "@keyv/redis": "^6.2.0",
     "@scalar/nestjs-api-reference": "^1.2.50",
     "bullmq": "^6.0.0",
     "cache-manager": ">=6",
@@ -326,6 +328,9 @@
       "optional": true
     },
     "@nestjs/typeorm": {
+      "optional": true
+    },
+    "@keyv/redis": {
       "optional": true
     },
     "@scalar/nestjs-api-reference": {

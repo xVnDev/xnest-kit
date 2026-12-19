@@ -269,17 +269,29 @@ CacheModule.register(cacheConfig()());
 const provider = cacheConfig({ ttl: 5_000 }).asProvider();
 ```
 
-| Variable                  | Maps to            | Default |
-| ------------------------- | ------------------ | ------- |
-| `CACHE_TTL`               | `ttl` (ms)         | unset   |
-| `CACHE_REFRESH_THRESHOLD` | `refreshThreshold` | unset   |
-| `CACHE_NAMESPACE`         | `namespace`        | unset   |
-| `CACHE_NON_BLOCKING`      | `nonBlocking`      | `false` |
-| `CACHE_IS_GLOBAL`         | `isGlobal`         | `false` |
+| Variable                         | Maps to                         | Default |
+| -------------------------------- | ------------------------------- | ------- |
+| `CACHE_TTL`                      | `ttl` (ms)                      | unset   |
+| `CACHE_REFRESH_THRESHOLD`        | `refreshThreshold`              | unset   |
+| `CACHE_NAMESPACE`                | Keyv namespace and `namespace`  | unset   |
+| `CACHE_NON_BLOCKING`             | `nonBlocking`                   | `false` |
+| `CACHE_IS_GLOBAL`                | `isGlobal`                      | `false` |
+| `CACHE_REDIS_URL`                | single Redis store              | unset   |
+| `CACHE_REDIS_URLS`               | primary + fallback Redis stores | unset   |
+| `CACHE_REDIS_CONNECTION_TIMEOUT` | Keyv Redis connect timeout (ms) | unset   |
 
-TTL values are milliseconds. Store adapters are objects, so pass `stores` via
-`cacheConfig({ stores: [...] })` instead of through env. Blank or invalid env
-values are rejected when the namespace is resolved.
+TTL values are milliseconds. Without a Redis URL the in-memory default is used.
+Set `CACHE_REDIS_URL` for a single Redis instance. For multiple instances,
+`CACHE_REDIS_URLS` takes precedence: its first URL is the blocking primary store
+and the rest become non-blocking fallback stores (matching TypeORM's
+primary-first `DATABASE_URLS` convention and cache-manager's tiered `stores`
+order). A no-op `error` listener is attached to each store so a dropped Redis
+connection cannot crash the process.
+
+Install `@keyv/redis` when using Redis stores. To supply application-owned
+adapters instead, pass `stores` through `cacheConfig({ stores: [...] })`; caller
+options are applied last and replace the env-derived stores. Blank or invalid
+env values are rejected when the namespace is resolved.
 
 ## Queue
 
