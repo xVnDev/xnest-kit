@@ -32,13 +32,15 @@ import { createKeyv, createKeyvNonBlocking } from '@keyv/redis';
 import { z } from 'zod';
 
 // manual env parsing + validation (you maintain this)
-const env = z.object({
-  CACHE_TTL: z.coerce.number().int().min(0).optional(),
-  CACHE_REFRESH_THRESHOLD: z.coerce.number().int().min(0).optional(),
-  CACHE_NON_BLOCKING: z.enum(['true','false','1','0']).default('false'),
-  CACHE_REDIS_URL: z.string().min(1).optional(),
-  CACHE_REDIS_URLS: z.string().optional(),
-}).parse(process.env);
+const env = z
+  .object({
+    CACHE_TTL: z.coerce.number().int().min(0).optional(),
+    CACHE_REFRESH_THRESHOLD: z.coerce.number().int().min(0).optional(),
+    CACHE_NON_BLOCKING: z.enum(['true', 'false', '1', '0']).default('false'),
+    CACHE_REDIS_URL: z.string().min(1).optional(),
+    CACHE_REDIS_URLS: z.string().optional(),
+  })
+  .parse(process.env);
 
 const urls = (env.CACHE_REDIS_URLS ?? env.CACHE_REDIS_URL ?? '')
   .split(',')
@@ -46,7 +48,10 @@ const urls = (env.CACHE_REDIS_URLS ?? env.CACHE_REDIS_URL ?? '')
   .filter(Boolean);
 
 const stores = urls.length
-  ? [createKeyv(urls[0]), ...urls.slice(1).map((url) => createKeyvNonBlocking(url))]
+  ? [
+      createKeyv(urls[0]),
+      ...urls.slice(1).map((url) => createKeyvNonBlocking(url)),
+    ]
   : undefined;
 
 // prevent unhandled 'error' events from crashing the process
@@ -58,7 +63,8 @@ for (const store of stores ?? []) (store as Keyv).on?.('error', () => {});
       useFactory: () => ({
         ttl: env.CACHE_TTL,
         refreshThreshold: env.CACHE_REFRESH_THRESHOLD,
-        nonBlocking: env.CACHE_NON_BLOCKING === 'true' || env.CACHE_NON_BLOCKING === '1',
+        nonBlocking:
+          env.CACHE_NON_BLOCKING === 'true' || env.CACHE_NON_BLOCKING === '1',
         ...(stores ? { stores } : {}),
       }),
     }),
@@ -81,16 +87,16 @@ To supply application-owned stores, pass `stores` in overrides (replaces env-der
 
 ## Environment variables
 
-| Variable | Maps to | Default |
-| --- | --- | --- |
-| `CACHE_TTL` | `ttl` (ms) | unset |
-| `CACHE_REFRESH_THRESHOLD` | `refreshThreshold` | unset |
-| `CACHE_NAMESPACE` | Keyv namespace and `namespace` | unset |
-| `CACHE_NON_BLOCKING` | `nonBlocking` | `false` |
-| `CACHE_IS_GLOBAL` | `isGlobal` | `false` |
-| `CACHE_REDIS_URL` | single Redis store | unset |
-| `CACHE_REDIS_URLS` | primary + fallback Redis stores | unset |
-| `CACHE_REDIS_CONNECTION_TIMEOUT` | Keyv Redis connect timeout (ms) | unset |
+| Variable                         | Maps to                         | Default |
+| -------------------------------- | ------------------------------- | ------- |
+| `CACHE_TTL`                      | `ttl` (ms)                      | unset   |
+| `CACHE_REFRESH_THRESHOLD`        | `refreshThreshold`              | unset   |
+| `CACHE_NAMESPACE`                | Keyv namespace and `namespace`  | unset   |
+| `CACHE_NON_BLOCKING`             | `nonBlocking`                   | `false` |
+| `CACHE_IS_GLOBAL`                | `isGlobal`                      | `false` |
+| `CACHE_REDIS_URL`                | single Redis store              | unset   |
+| `CACHE_REDIS_URLS`               | primary + fallback Redis stores | unset   |
+| `CACHE_REDIS_CONNECTION_TIMEOUT` | Keyv Redis connect timeout (ms) | unset   |
 
 ## Notes
 

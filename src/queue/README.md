@@ -32,15 +32,19 @@ import { Module } from '@nestjs/common';
 import { z } from 'zod';
 
 // manual env parsing + validation (you maintain this)
-const env = z.object({
-  QUEUE_REDIS_HOST: z.string().default('localhost'),
-  QUEUE_REDIS_PORT: z.coerce.number().int().min(0).max(65535).default(6379),
-  QUEUE_REDIS_USERNAME: z.string().min(1).optional(),
-  QUEUE_REDIS_PASSWORD: z.string().min(1).optional(),
-  QUEUE_REDIS_DB: z.coerce.number().int().min(0).optional(),
-  QUEUE_PREFIX: z.string().min(1).optional(),
-  QUEUE_MANUAL_REGISTRATION: z.enum(['true','false','1','0']).default('false'),
-}).parse(process.env);
+const env = z
+  .object({
+    QUEUE_REDIS_HOST: z.string().default('localhost'),
+    QUEUE_REDIS_PORT: z.coerce.number().int().min(0).max(65535).default(6379),
+    QUEUE_REDIS_USERNAME: z.string().min(1).optional(),
+    QUEUE_REDIS_PASSWORD: z.string().min(1).optional(),
+    QUEUE_REDIS_DB: z.coerce.number().int().min(0).optional(),
+    QUEUE_PREFIX: z.string().min(1).optional(),
+    QUEUE_MANUAL_REGISTRATION: z
+      .enum(['true', 'false', '1', '0'])
+      .default('false'),
+  })
+  .parse(process.env);
 
 @Module({
   imports: [
@@ -55,7 +59,9 @@ const env = z.object({
         },
         prefix: env.QUEUE_PREFIX,
         extraOptions: {
-          manualRegistration: env.QUEUE_MANUAL_REGISTRATION === 'true' || env.QUEUE_MANUAL_REGISTRATION === '1',
+          manualRegistration:
+            env.QUEUE_MANUAL_REGISTRATION === 'true' ||
+            env.QUEUE_MANUAL_REGISTRATION === '1',
         },
       }),
     }),
@@ -76,14 +82,14 @@ BullModule.forRootAsync(queueConfig({ prefix: 'orders' }).asProvider()); // over
 
 ## Environment variables
 
-| Variable | Maps to | Default |
-| --- | --- | --- |
-| `QUEUE_REDIS_HOST` | `connection.host` | `localhost` |
-| `QUEUE_REDIS_PORT` | `connection.port` | `6379` |
-| `QUEUE_REDIS_USERNAME` | `connection.username` | unset |
-| `QUEUE_REDIS_PASSWORD` | `connection.password` | unset |
-| `QUEUE_REDIS_DB` | `connection.db` | unset |
-| `QUEUE_PREFIX` | `prefix` | unset |
-| `QUEUE_MANUAL_REGISTRATION` | `extraOptions.manualRegistration` | `false` |
+| Variable                    | Maps to                           | Default     |
+| --------------------------- | --------------------------------- | ----------- |
+| `QUEUE_REDIS_HOST`          | `connection.host`                 | `localhost` |
+| `QUEUE_REDIS_PORT`          | `connection.port`                 | `6379`      |
+| `QUEUE_REDIS_USERNAME`      | `connection.username`             | unset       |
+| `QUEUE_REDIS_PASSWORD`      | `connection.password`             | unset       |
+| `QUEUE_REDIS_DB`            | `connection.db`                   | unset       |
+| `QUEUE_PREFIX`              | `prefix`                          | unset       |
+| `QUEUE_MANUAL_REGISTRATION` | `extraOptions.manualRegistration` | `false`     |
 
 A caller override of `connection` replaces the whole env-derived connection object. Invalid values throw when resolved.

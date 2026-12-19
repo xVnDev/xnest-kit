@@ -10,12 +10,22 @@ import { swaggerConfig } from 'xnest-kit/swagger';
 
 const options = swaggerConfig({
   ui: 'scalar',
-  auth: { bearer: true, cookie: true, apiKey: { name: 'x-api-key', in: 'header' } },
+  auth: {
+    bearer: true,
+    cookie: true,
+    apiKey: { name: 'x-api-key', in: 'header' },
+  },
 })();
 
 const document = SwaggerModule.createDocument(
   app,
-  new DocumentBuilder().setTitle('My API').setVersion('1.0.0').addBearerAuth().addCookieAuth('__Host-sid').addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'x-api-key').build(),
+  new DocumentBuilder()
+    .setTitle('My API')
+    .setVersion('1.0.0')
+    .addBearerAuth()
+    .addCookieAuth('__Host-sid')
+    .addApiKey({ type: 'apiKey', name: 'x-api-key', in: 'header' }, 'x-api-key')
+    .build(),
 );
 SwaggerModule.setup(options.path, app, document);
 ```
@@ -42,7 +52,13 @@ const document = SwaggerModule.createDocument(app, config);
 SwaggerModule.setup('docs', app, document);
 
 // OR Scalar (manual mounting / content-type / CDN / CSP nonce wiring)
-app.use('/docs', apiReference({ content: document, cdn: 'https://cdn.jsdelivr.net/npm/@scalar/api-reference' }));
+app.use(
+  '/docs',
+  apiReference({
+    content: document,
+    cdn: 'https://cdn.jsdelivr.net/npm/@scalar/api-reference',
+  }),
+);
 ```
 
 You also need to handle JSON-only mode, default paths (`/docs-json`), Scalar peer/CSP details, and auth-scheme naming consistently.

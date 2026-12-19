@@ -30,7 +30,9 @@ app.useSecurityHeaders({
       // ...other directives you must keep in sync
     },
   },
-  strictTransportSecurity: isProd ? { maxAge: 31536000, includeSubDomains: true } : false,
+  strictTransportSecurity: isProd
+    ? { maxAge: 31536000, includeSubDomains: true }
+    : false,
   referrerPolicy: { policy: 'no-referrer' },
   frameguard: { action: 'deny' },
 });

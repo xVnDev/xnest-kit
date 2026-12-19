@@ -37,10 +37,14 @@ const envSchema = z.object({
   DATABASE_URLS: z.string().optional(), // then split/trim/filter yourself
   DATABASE_SYNCHRONIZE: z.enum(['true', 'false', '1', '0']).default('false'),
   DATABASE_LOGGING: z.enum(['true', 'false', '1', '0']).default('false'),
-  DATABASE_AUTO_LOAD_ENTITIES: z.enum(['true', 'false', '1', '0']).default('false'),
+  DATABASE_AUTO_LOAD_ENTITIES: z
+    .enum(['true', 'false', '1', '0'])
+    .default('false'),
   DATABASE_RETRY_ATTEMPTS: z.coerce.number().int().min(0).default(10),
   DATABASE_RETRY_DELAY: z.coerce.number().int().min(0).default(3000),
-  DATABASE_MANUAL_INITIALIZATION: z.enum(['true', 'false', '1', '0']).default('false'),
+  DATABASE_MANUAL_INITIALIZATION: z
+    .enum(['true', 'false', '1', '0'])
+    .default('false'),
   DATABASE_SSL: z.enum(['true', 'false', '1', '0']).default('false'),
 });
 
@@ -59,7 +63,10 @@ const envSchema = z.object({
         const single = config.get<string>('DATABASE_URL');
         const replication =
           urls && urls.length > 1
-            ? { master: { url: urls[0] }, slaves: urls.slice(1).map((url) => ({ url })) }
+            ? {
+                master: { url: urls[0] },
+                slaves: urls.slice(1).map((url) => ({ url })),
+              }
             : undefined;
 
         return {
@@ -67,10 +74,12 @@ const envSchema = z.object({
           ...(replication ? { replication } : { url: urls?.[0] ?? single }),
           synchronize: config.get('DATABASE_SYNCHRONIZE') === 'true',
           logging: config.get('DATABASE_LOGGING') === 'true',
-          autoLoadEntities: config.get('DATABASE_AUTO_LOAD_ENTITIES') === 'true',
+          autoLoadEntities:
+            config.get('DATABASE_AUTO_LOAD_ENTITIES') === 'true',
           retryAttempts: Number(config.get('DATABASE_RETRY_ATTEMPTS') ?? 10),
           retryDelay: Number(config.get('DATABASE_RETRY_DELAY') ?? 3000),
-          manualInitialization: config.get('DATABASE_MANUAL_INITIALIZATION') === 'true',
+          manualInitialization:
+            config.get('DATABASE_MANUAL_INITIALIZATION') === 'true',
           ssl: config.get('DATABASE_SSL') === 'true',
         };
       },
@@ -87,23 +96,25 @@ You also need to maintain the schema, defaults, coercions, and replication mappi
 ```ts
 TypeOrmModule.forRootAsync(typeormConfig.asProvider()); // default
 TypeOrmModule.forRootAsync(typeormConfig().asProvider()); // new namespace
-TypeOrmModule.forRootAsync(typeormConfig({ logging: true, poolSize: 20 }).asProvider()); // override (wins over env)
+TypeOrmModule.forRootAsync(
+  typeormConfig({ logging: true, poolSize: 20 }).asProvider(),
+); // override (wins over env)
 ```
 
 ## Environment variables
 
-| Variable | Maps to | Default |
-| --- | --- | --- |
-| `DATABASE_TYPE` | `type` | `postgres` |
-| `DATABASE_URL` | `url` for a single connection | _(none)_ |
-| `DATABASE_URLS` | `url` + `replication`; first URL is writer/primary | _(none)_ |
-| `DATABASE_SYNCHRONIZE` | `synchronize` | `false` |
-| `DATABASE_LOGGING` | `logging` | `false` |
-| `DATABASE_AUTO_LOAD_ENTITIES` | `autoLoadEntities` | `false` |
-| `DATABASE_RETRY_ATTEMPTS` | `retryAttempts` | `10` |
-| `DATABASE_RETRY_DELAY` | `retryDelay` | `3000` |
-| `DATABASE_MANUAL_INITIALIZATION` | `manualInitialization` | `false` |
-| `DATABASE_SSL` | `ssl` (`true`/`1` or `false`/`0`) | `false` |
+| Variable                         | Maps to                                            | Default    |
+| -------------------------------- | -------------------------------------------------- | ---------- |
+| `DATABASE_TYPE`                  | `type`                                             | `postgres` |
+| `DATABASE_URL`                   | `url` for a single connection                      | _(none)_   |
+| `DATABASE_URLS`                  | `url` + `replication`; first URL is writer/primary | _(none)_   |
+| `DATABASE_SYNCHRONIZE`           | `synchronize`                                      | `false`    |
+| `DATABASE_LOGGING`               | `logging`                                          | `false`    |
+| `DATABASE_AUTO_LOAD_ENTITIES`    | `autoLoadEntities`                                 | `false`    |
+| `DATABASE_RETRY_ATTEMPTS`        | `retryAttempts`                                    | `10`       |
+| `DATABASE_RETRY_DELAY`           | `retryDelay`                                       | `3000`     |
+| `DATABASE_MANUAL_INITIALIZATION` | `manualInitialization`                             | `false`    |
+| `DATABASE_SSL`                   | `ssl` (`true`/`1` or `false`/`0`)                  | `false`    |
 
 `DATABASE_URLS` is comma-separated; blank entries are ignored. When it has more than one URL, the first becomes `replication.master` and the rest become `replication.slaves`. Booleans accept `true`/`1` and `false`/`0`; numbers must be non-negative integers.
 

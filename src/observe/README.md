@@ -34,20 +34,32 @@ import { z } from 'zod';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
-const env = z.object({
-  OBSERVE_ENABLED: z.enum(['true','false','1','0']).default('true'),
-  OBSERVE_APP_KEY: z.string().optional(),
-  OBSERVE_APP_SECRET: z.string().optional(),
-  OBSERVE_SERVICE_ID: z.string().default('xnest-kit-app'),
-  OBSERVE_SERVICE_VERSION: z.string().optional(),
-  OBSERVE_ENDPOINT: z.string().default('https://observe-api.nestjs.com'),
-  OBSERVE_FLUSH_INTERVAL: z.coerce.number().int().min(0).default(5000),
-  OBSERVE_SHUTDOWN_FLUSH_TIMEOUT: z.coerce.number().int().min(0).default(2000),
-  OBSERVE_RUNTIME_METRICS: z.enum(['true','false','1','0']).default('true'),
-  OBSERVE_RUNTIME_METRICS_INTERVAL: z.coerce.number().int().min(0).default(60000),
-  OBSERVE_FORWARD_LOGS: z.enum(['true','false','1','0']).default('false'),
-  OBSERVE_DEBUG: z.enum(['true','false','1','0']).default('false'),
-}).parse(process.env);
+const env = z
+  .object({
+    OBSERVE_ENABLED: z.enum(['true', 'false', '1', '0']).default('true'),
+    OBSERVE_APP_KEY: z.string().optional(),
+    OBSERVE_APP_SECRET: z.string().optional(),
+    OBSERVE_SERVICE_ID: z.string().default('xnest-kit-app'),
+    OBSERVE_SERVICE_VERSION: z.string().optional(),
+    OBSERVE_ENDPOINT: z.string().default('https://observe-api.nestjs.com'),
+    OBSERVE_FLUSH_INTERVAL: z.coerce.number().int().min(0).default(5000),
+    OBSERVE_SHUTDOWN_FLUSH_TIMEOUT: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .default(2000),
+    OBSERVE_RUNTIME_METRICS: z
+      .enum(['true', 'false', '1', '0'])
+      .default('true'),
+    OBSERVE_RUNTIME_METRICS_INTERVAL: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .default(60000),
+    OBSERVE_FORWARD_LOGS: z.enum(['true', 'false', '1', '0']).default('false'),
+    OBSERVE_DEBUG: z.enum(['true', 'false', '1', '0']).default('false'),
+  })
+  .parse(process.env);
 
 @Module({
   imports: [
@@ -61,9 +73,13 @@ const env = z.object({
         endpoint: env.OBSERVE_ENDPOINT,
         flushInterval: env.OBSERVE_FLUSH_INTERVAL,
         shutdownFlushTimeout: env.OBSERVE_SHUTDOWN_FLUSH_TIMEOUT,
-        runtimeMetrics: env.OBSERVE_RUNTIME_METRICS === 'true' || env.OBSERVE_RUNTIME_METRICS === '1',
+        runtimeMetrics:
+          env.OBSERVE_RUNTIME_METRICS === 'true' ||
+          env.OBSERVE_RUNTIME_METRICS === '1',
         runtimeMetricsInterval: env.OBSERVE_RUNTIME_METRICS_INTERVAL,
-        forwardLogs: env.OBSERVE_FORWARD_LOGS === 'true' || env.OBSERVE_FORWARD_LOGS === '1',
+        forwardLogs:
+          env.OBSERVE_FORWARD_LOGS === 'true' ||
+          env.OBSERVE_FORWARD_LOGS === '1',
         debug: env.OBSERVE_DEBUG === 'true' || env.OBSERVE_DEBUG === '1',
       }),
     }),
@@ -89,17 +105,17 @@ ObserveModule.forRootAsync(observeConfig({ debug: true }).asProvider()); // over
 
 ## Environment variables
 
-| Variable | Maps to | Default |
-| --- | --- | --- |
-| `OBSERVE_ENABLED` | `enabled` | `true` |
-| `OBSERVE_APP_KEY` | `appKey` | unset |
-| `OBSERVE_APP_SECRET` | `appSecret` | unset |
-| `OBSERVE_SERVICE_ID` | `serviceId` | `xnest-kit-app` |
-| `OBSERVE_SERVICE_VERSION` | `serviceVersion` | SDK inference |
-| `OBSERVE_ENDPOINT` | `endpoint` | `https://observe-api.nestjs.com` |
-| `OBSERVE_FLUSH_INTERVAL` | `flushInterval` | `5000` |
-| `OBSERVE_SHUTDOWN_FLUSH_TIMEOUT` | `shutdownFlushTimeout` | `2000` |
-| `OBSERVE_RUNTIME_METRICS` | `runtimeMetrics` | `true` |
-| `OBSERVE_RUNTIME_METRICS_INTERVAL` | `runtimeMetricsInterval` | `60000` |
-| `OBSERVE_FORWARD_LOGS` | `forwardLogs` | `false` |
-| `OBSERVE_DEBUG` | `debug` | `false` |
+| Variable                           | Maps to                  | Default                          |
+| ---------------------------------- | ------------------------ | -------------------------------- |
+| `OBSERVE_ENABLED`                  | `enabled`                | `true`                           |
+| `OBSERVE_APP_KEY`                  | `appKey`                 | unset                            |
+| `OBSERVE_APP_SECRET`               | `appSecret`              | unset                            |
+| `OBSERVE_SERVICE_ID`               | `serviceId`              | `xnest-kit-app`                  |
+| `OBSERVE_SERVICE_VERSION`          | `serviceVersion`         | SDK inference                    |
+| `OBSERVE_ENDPOINT`                 | `endpoint`               | `https://observe-api.nestjs.com` |
+| `OBSERVE_FLUSH_INTERVAL`           | `flushInterval`          | `5000`                           |
+| `OBSERVE_SHUTDOWN_FLUSH_TIMEOUT`   | `shutdownFlushTimeout`   | `2000`                           |
+| `OBSERVE_RUNTIME_METRICS`          | `runtimeMetrics`         | `true`                           |
+| `OBSERVE_RUNTIME_METRICS_INTERVAL` | `runtimeMetricsInterval` | `60000`                          |
+| `OBSERVE_FORWARD_LOGS`             | `forwardLogs`            | `false`                          |
+| `OBSERVE_DEBUG`                    | `debug`                  | `false`                          |

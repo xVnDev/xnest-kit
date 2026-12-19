@@ -30,7 +30,10 @@ const bool = z.preprocess((v) => {
 const envSchema = z.object({
   FEATURE_ENABLED: bool.default(false),
   PORT: z.coerce.number().int(),
-  ALLOWED_HOSTS: z.preprocess((v) => (typeof v === 'string' ? v.split(',') : v), z.array(z.string())),
+  ALLOWED_HOSTS: z.preprocess(
+    (v) => (typeof v === 'string' ? v.split(',') : v),
+    z.array(z.string()),
+  ),
 });
 ```
 

@@ -39,7 +39,9 @@ export class AppModule {}
 ## Overrides
 
 ```ts
-ThrottlerModule.forRoot(throttleConfig({ throttlers: [{ ttl: 60_000, limit: 100 }] }));
+ThrottlerModule.forRoot(
+  throttleConfig({ throttlers: [{ ttl: 60_000, limit: 100 }] }),
+);
 ```
 
 ## Notes

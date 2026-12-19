@@ -46,7 +46,10 @@ const app = await NestFactory.create(AppModule, {
   logger: new ConsoleLogger(loggerConfig()),
 });
 
-const security = securityConfig({ cors: { origin: 'https://app.example.com' }, csrf: {} });
+const security = securityConfig({
+  cors: { origin: 'https://app.example.com' },
+  csrf: {},
+});
 app.useSecurityHeaders(security.headers);
 app.enableCors(security.cors);
 if (security.csrf) app.enableCsrfProtection(security.csrf);
@@ -64,23 +67,23 @@ await app.listen(3000);
 
 Plain config helpers only (no custom Nest module wrappers). **Ready** = implemented + tested. **Planned** = placeholder.
 
-| Subpath | Status | Export | Docs |
-| --- | --- | --- | --- |
-| `logger` | Ready | `loggerConfig` | [README](src/logger/README.md) |
-| `security` | Ready | `securityConfig` | [README](src/security/README.md) |
-| `swagger` | Ready | `swaggerConfig` | [README](src/swagger/README.md) |
-| `rate-limit` | Ready | `throttleConfig` | [README](src/rate-limit/README.md) |
-| `typeorm` | Ready | `typeormConfig` / `resolveConfig` | [README](src/typeorm/README.md) |
-| `cache` | Ready | `cacheConfig` / `resolveConfig` | [README](src/cache/README.md) |
-| `queue` | Ready | `queueConfig` / `resolveConfig` | [README](src/queue/README.md) |
-| `i18n` | Ready | `i18nConfig` / `resolveConfig` | [README](src/i18n/README.md) |
-| `mail` | Ready | `mailConfig` / `resolveConfig` | [README](src/mail/README.md) |
-| `storage` | Ready | `storageConfig` / `resolveConfig` | [README](src/storage/README.md) |
-| `observe` | Ready | `observeConfig` / `resolveConfig` | [README](src/observe/README.md) |
-| `common` | Partial | `zodBooleanEnv`, `zodCsvEnv`, `zodIntegerEnv` | [README](src/common/README.md) |
-| `auth` | Planned | placeholder | [README](src/auth/README.md) |
-| `templates` | Planned | placeholder | [README](src/templates/README.md) |
-| `integrations` | Planned | placeholder | [README](src/integrations/README.md) |
+| Subpath        | Status  | Export                                        | Docs                                 |
+| -------------- | ------- | --------------------------------------------- | ------------------------------------ |
+| `logger`       | Ready   | `loggerConfig`                                | [README](src/logger/README.md)       |
+| `security`     | Ready   | `securityConfig`                              | [README](src/security/README.md)     |
+| `swagger`      | Ready   | `swaggerConfig`                               | [README](src/swagger/README.md)      |
+| `rate-limit`   | Ready   | `throttleConfig`                              | [README](src/rate-limit/README.md)   |
+| `typeorm`      | Ready   | `typeormConfig` / `resolveConfig`             | [README](src/typeorm/README.md)      |
+| `cache`        | Ready   | `cacheConfig` / `resolveConfig`               | [README](src/cache/README.md)        |
+| `queue`        | Ready   | `queueConfig` / `resolveConfig`               | [README](src/queue/README.md)        |
+| `i18n`         | Ready   | `i18nConfig` / `resolveConfig`                | [README](src/i18n/README.md)         |
+| `mail`         | Ready   | `mailConfig` / `resolveConfig`                | [README](src/mail/README.md)         |
+| `storage`      | Ready   | `storageConfig` / `resolveConfig`             | [README](src/storage/README.md)      |
+| `observe`      | Ready   | `observeConfig` / `resolveConfig`             | [README](src/observe/README.md)      |
+| `common`       | Partial | `zodBooleanEnv`, `zodCsvEnv`, `zodIntegerEnv` | [README](src/common/README.md)       |
+| `auth`         | Planned | placeholder                                   | [README](src/auth/README.md)         |
+| `templates`    | Planned | placeholder                                   | [README](src/templates/README.md)    |
+| `integrations` | Planned | placeholder                                   | [README](src/integrations/README.md) |
 
 ## License
 
