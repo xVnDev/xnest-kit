@@ -187,6 +187,67 @@ pass an options object or delegate instead. Nest's CSRF check is browser-metadat
 proxies that rewrite `Host` may need explicit `trustedOrigins` or route
 exclusions.
 
+## TypeORM
+
+`xnest-kit/typeorm` exports `typeormConfig` / `resolveConfig` (zod-validated env
+config, throws on invalid values). Both are callable namespace factories:
+calling one returns a `registerAs('typeorm', ...)` config with `KEY` and
+`asProvider()`. The static `typeormConfig` is the default namespace, so it can
+be passed straight to `forRootAsync`.
+
+```ts
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { resolveConfig, typeormConfig } from 'xnest-kit/typeorm';
+
+// Default namespace
+@Module({
+  imports: [TypeOrmModule.forRootAsync(typeormConfig.asProvider())],
+})
+export class AppModule {}
+
+// A fresh namespace (equivalent to the form above)
+TypeOrmModule.forRootAsync(typeormConfig().asProvider());
+
+// Overrides win over env-resolved defaults
+TypeOrmModule.forRootAsync(typeormConfig({ logging: true }).asProvider());
+TypeOrmModule.forRootAsync(resolveConfig({ logging: true }).asProvider());
+
+// Direct options, when needed (namespace factories resolve lazily)
+const options = typeormConfig()();
+```
+
+| Variable                         | Maps to                                                | Default    |
+| -------------------------------- | ------------------------------------------------------ | ---------- |
+| `DATABASE_TYPE`                  | `type`                                                 | `postgres` |
+| `DATABASE_URL`                   | `url` for a single connection                          | _(none)_   |
+| `DATABASE_URLS`                  | `url` + `replication`; first URL is the writer/primary | _(none)_   |
+| `DATABASE_SYNCHRONIZE`           | `synchronize`                                          | `false`    |
+| `DATABASE_LOGGING`               | `logging`                                              | `false`    |
+| `DATABASE_AUTO_LOAD_ENTITIES`    | `autoLoadEntities`                                     | `false`    |
+| `DATABASE_RETRY_ATTEMPTS`        | `retryAttempts`                                        | `10`       |
+| `DATABASE_RETRY_DELAY`           | `retryDelay`                                           | `3000`     |
+| `DATABASE_MANUAL_INITIALIZATION` | `manualInitialization`                                 | `false`    |
+| `DATABASE_SSL`                   | `ssl` (`true`/`1` or `false`/`0`)                      | `false`    |
+
+`DATABASE_URLS` is comma-separated; blank entries are ignored. When it has
+more than one URL, the first becomes `replication.master` and the rest become
+`replication.slaves`. Booleans accept `true`/`1` and `false`/`0`; numbers must
+be non-negative integers. Missing values use the defaults above; invalid values
+throw a zod error when the namespace factory is resolved.
+
+`DATABASE_SSL` maps to TypeORM's `ssl` option as a boolean. For TLS settings
+that need more than on/off (CA bundle, `rejectUnauthorized`, server name, mTLS),
+configure `ssl`/driver `extra` directly in your app's TypeORM options.
+
+- Credentials come from the URLs supplied by the application; none are
+  hardcoded by this package.
+- Replication uses TypeORM's native `replication.master` / `replication.slaves`
+  shape and existing driver option types.
+- **Writes/migrations/transactions must use primary.** Do not rely on replica
+  reads after writes; replication lag can make replicas stale.
+- Read scaling is opt-in at query level (TypeORM replication/query-runner
+  behavior). Avoid runtime query interception magic.
+
 ## Versioning and releases
 
 `xnest-kit` aligns its **major version with the NestJS major line** (`12.x.y` targets NestJS 12). Minor versions add backward-compatible features; patch versions ship backward-compatible fixes. See [`docs/release-versioning.md`](docs/release-versioning.md) for the full policy.
