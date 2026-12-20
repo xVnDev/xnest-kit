@@ -1,48 +1,62 @@
-import { Injectable } from '@nestjs/common';
+/**
+ * TypeORM implementation of the NestJS `MagicLinkCodeStore` contract.
+ *
+ * Numeric sign-in codes that accompany magic links live in the `auth_magic_link_codes`
+ * table through a TypeORM `Repository<MagicLinkCodeEntity>` injected for
+ * `MagicLinkCodeEntity`. Saves sweep expired rows and enforce a per-email cap;
+ * attempts use an atomic `UPDATE ... SET "attempts" = "attempts" + 1 ... RETURNING`,
+ * so parallel guesses each receive their own distinct attempt number. The
+ * constructor registers this instance as the `magicLinkCodes` source with
+ * `AuthenticationStorage`.
+ *
+ * See [Authentication](https://docs.nestjs.com/security/authentication.md) and
+ * [TypeORM](https://docs.nestjs.com/data/typeorm.md) for the store contract and
+ * repository usage.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/providers.md
+ */
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
-import {
-  AuthenticationStorage,
-  type EmailTokenPurpose,
-  type EmailTokenRecord,
-  type EmailTokenStore,
-  type HandoffRecord,
-  type HandoffStore,
-  type MagicLinkCodeRecord,
-  type MagicLinkCodeStore,
-  type MagicLinkRecord,
-  type MagicLinkStore,
-  type MfaStore,
-  type OidcStateStore,
-  type OidcTransaction,
-  type PasskeyChallengeRecord,
-  type PasskeyRecord,
-  type PasskeyStore,
-  type RefreshTokenRecord,
-  type RefreshTokenStore,
-  type SessionRecord,
-  type SessionStore,
-  type TotpRecord,
-} from '@nestjs/authentication';
+import { Repository } from 'typeorm';
+import { type AuthenticationStorage, type MagicLinkCodeRecord, type MagicLinkCodeStore } from '@nestjs/authentication';
 
-import { EmailTokenEntity } from '../entities/email-token.entity.js';
-import { HandoffEntity } from '../entities/handoff.entity.js';
 import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
-import { MagicLinkEntity } from '../entities/magic-link.entity.js';
-import { MfaEntity } from '../entities/mfa.entity.js';
-import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
-import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
-import { OidcStateEntity } from '../entities/oidc-state.entity.js';
-import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
-import { PasskeyEntity } from '../entities/passkey.entity.js';
-import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
-import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
-import { SessionEntity } from '../entities/session.entity.js';
 
+/**
+ * Magic-link code store backed by `MagicLinkCodeEntity` rows.
+ *
+ * Implements the `MagicLinkCodeStore` contract. `saveMagicLinkCode()` runs its
+ * delete, insert and count in a transaction and backs out the insert when the
+ * per-email cap is exceeded; `attemptMagicLinkCodes()` increments every matching
+ * row atomically and returns the new counts so a burst of guesses cannot all see
+ * the same low number. Deletes remove individual codes once their link is done.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
-  /** Store registration order. */
+  /**
+   * Store registration order: 60, immediately after magic links.
+   *
+   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping the code contract next to
+   * the link contract it complements.
+   *
+   * @see https://docs.nestjs.com/modules.md
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   static readonly orderValue = 60;
 
+  /**
+   * Creates the store and registers it as the `magicLinkCodes` source.
+   *
+   * @param repo TypeORM repository for `MagicLinkCodeEntity`, used for code inserts,
+   * counters and deletes.
+   * @param storage Authentication storage registry; `registerSource({ magicLinkCodes: this })`
+   * binds this instance to the `MagicLinkCodeStore` contract.
+   * @see https://docs.nestjs.com/providers.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   constructor(
     @InjectRepository(MagicLinkCodeEntity)
     private readonly repo: Repository<MagicLinkCodeEntity>,
@@ -51,6 +65,20 @@ export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
     storage.registerSource({ magicLinkCodes: this });
   }
 
+  /**
+   * Saves a magic-link code while enforcing the per-email pending-code cap.
+   *
+   * Within one transaction this sweeps expired codes, inserts the new code, counts
+   * the codes for the email, and deletes the new row again if the count exceeds
+   * `maxPerEmail`. Returning `false` lets the caller refuse the code instead of
+   * letting parallel requests all slip under the cap.
+   *
+   * @param record Magic-link code to persist, with its key, hash, link id and expiry.
+   * @param maxPerEmail Maximum number of pending codes allowed for one email address.
+   * @returns `true` when the code was kept, `false` when the cap was exceeded and the row was removed.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/application/configuration.md
+   */
   async saveMagicLinkCode(record: MagicLinkCodeRecord, maxPerEmail: number): Promise<boolean> {
     return this.repo.manager.transaction(async (m) => {
       await m
@@ -78,6 +106,18 @@ export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
     });
   }
 
+  /**
+   * Increments the attempt counter for every code with the given key.
+   *
+   * The `UPDATE ... RETURNING` increments all matching rows in one atomic
+   * statement, so each concurrent guess observes a distinct counter value and
+   * attempts cannot be lost or reused.
+   *
+   * @param key Key identifying the code(s) being tried.
+   * @returns All updated `MagicLinkCodeRecord`s with their incremented attempt counts.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async attemptMagicLinkCodes(key: string): Promise<MagicLinkCodeRecord[]> {
     // Atomic increment per row via RETURNING.
     const rows: MagicLinkCodeEntity[] = await this.repo.query(
@@ -96,6 +136,14 @@ export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
     }));
   }
 
+  /**
+   * Deletes one magic-link code, e.g. once its link has been consumed.
+   *
+   * @param id Magic-link code id to remove.
+   * @returns A promise that resolves once the delete has run.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async deleteMagicLinkCode(id: string): Promise<void> {
     await this.repo.delete({ id });
   }

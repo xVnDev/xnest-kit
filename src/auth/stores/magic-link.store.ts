@@ -1,48 +1,59 @@
-import { Injectable } from '@nestjs/common';
+/**
+ * TypeORM implementation of the NestJS `MagicLinkStore` contract.
+ *
+ * Pending passwordless sign-in links are stored in the `auth_magic_links` table
+ * through a TypeORM `Repository<MagicLinkEntity>` injected for `MagicLinkEntity`.
+ * Each save first deletes expired rows to keep the store bounded, and consumption
+ * is an atomic `DELETE ... RETURNING`, so one link cannot sign in two browsers.
+ * The constructor registers this instance as the `magicLinks` source with
+ * `AuthenticationStorage`.
+ *
+ * See [Authentication](https://docs.nestjs.com/security/authentication.md) and
+ * [TypeORM](https://docs.nestjs.com/data/typeorm.md) for the store contract and
+ * repository usage.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/providers.md
+ */
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
-import {
-  AuthenticationStorage,
-  type EmailTokenPurpose,
-  type EmailTokenRecord,
-  type EmailTokenStore,
-  type HandoffRecord,
-  type HandoffStore,
-  type MagicLinkCodeRecord,
-  type MagicLinkCodeStore,
-  type MagicLinkRecord,
-  type MagicLinkStore,
-  type MfaStore,
-  type OidcStateStore,
-  type OidcTransaction,
-  type PasskeyChallengeRecord,
-  type PasskeyRecord,
-  type PasskeyStore,
-  type RefreshTokenRecord,
-  type RefreshTokenStore,
-  type SessionRecord,
-  type SessionStore,
-  type TotpRecord,
-} from '@nestjs/authentication';
+import { Repository } from 'typeorm';
+import { type AuthenticationStorage, type MagicLinkRecord, type MagicLinkStore } from '@nestjs/authentication';
 
-import { EmailTokenEntity } from '../entities/email-token.entity.js';
-import { HandoffEntity } from '../entities/handoff.entity.js';
-import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
 import { MagicLinkEntity } from '../entities/magic-link.entity.js';
-import { MfaEntity } from '../entities/mfa.entity.js';
-import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
-import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
-import { OidcStateEntity } from '../entities/oidc-state.entity.js';
-import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
-import { PasskeyEntity } from '../entities/passkey.entity.js';
-import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
-import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
-import { SessionEntity } from '../entities/session.entity.js';
 
+/**
+ * Magic-link store backed by `MagicLinkEntity` rows.
+ *
+ * Implements the `MagicLinkStore` contract with a bounded insert and a single-use
+ * consume. The `DELETE ... RETURNING` in `consumeMagicLink()` removes and returns
+ * the row in one statement, so a link cannot be replayed by two browsers even if
+ * both requests arrive at the same time.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export class TypeormMagicLinkStore implements MagicLinkStore {
-  /** Store registration order. */
+  /**
+   * Store registration order: 50, after MFA.
+   *
+   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping magic links ahead of
+   * their one-time codes and the remaining contracts.
+   *
+   * @see https://docs.nestjs.com/modules.md
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   static readonly orderValue = 50;
 
+  /**
+   * Creates the store and registers it as the `magicLinks` source.
+   *
+   * @param repo TypeORM repository for `MagicLinkEntity`, used for all link reads and writes.
+   * @param storage Authentication storage registry; `registerSource({ magicLinks: this })`
+   * binds this instance to the `MagicLinkStore` contract.
+   * @see https://docs.nestjs.com/providers.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   constructor(
     @InjectRepository(MagicLinkEntity)
     private readonly repo: Repository<MagicLinkEntity>,
@@ -51,6 +62,14 @@ export class TypeormMagicLinkStore implements MagicLinkStore {
     storage.registerSource({ magicLinks: this });
   }
 
+  /**
+   * Saves a pending magic link after sweeping expired links to bound the store.
+   *
+   * @param record Magic link to persist, including email, expiry and optional redirect target.
+   * @returns A promise that resolves once the link row is inserted.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/application/configuration.md
+   */
   async saveMagicLink(record: MagicLinkRecord): Promise<void> {
     await this.repo
       .createQueryBuilder()
@@ -66,6 +85,17 @@ export class TypeormMagicLinkStore implements MagicLinkStore {
     });
   }
 
+  /**
+   * Atomically consumes a magic link.
+   *
+   * The `DELETE ... RETURNING` is a single statement, so only one caller can
+   * obtain the record and sign in with this link.
+   *
+   * @param id Magic-link id.
+   * @returns The consumed `MagicLinkRecord`, or `undefined` when the link is unknown or already used.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async consumeMagicLink(id: string): Promise<MagicLinkRecord | undefined> {
     const rows: MagicLinkEntity[] = await this.repo.query(
       `DELETE FROM "auth_magic_links" WHERE "id" = $1 RETURNING *`,

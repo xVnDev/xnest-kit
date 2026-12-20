@@ -1,3 +1,17 @@
+/**
+ * Public API for `xnest-kit/auth`.
+ *
+ * This barrel re-exports the dynamic module, configuration helpers, TypeORM
+ * entities/stores, user services, credential providers, handlers, DTO schemas,
+ * and NestJS authentication provider base classes needed to compose a custom
+ * authentication setup.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/security/authorization.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/fundamentals/dynamic-modules.md
+ */
+
 export { XNestAuthModule } from './auth.module.js';
 export { authConfig, resolveConfig } from './auth.options.js';
 export type { AuthConfig, AuthEnv, ResolvedXNestAuthModuleOptions, XNestAuthModuleOptions } from './auth.options.js';

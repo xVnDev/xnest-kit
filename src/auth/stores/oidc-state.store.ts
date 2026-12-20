@@ -1,48 +1,38 @@
-import { Injectable } from '@nestjs/common';
+/**
+ * TypeORM implementation of the NestJS `OidcStateStore` contract.
+ *
+ * Each OIDC login is stored in `auth_oidc_states` under its `state` value, with
+ * the PKCE verifier, nonce and optional link target. `consumeOidcState()` deletes
+ * the row in a single `DELETE ... RETURNING` statement, so a callback can only
+ * complete a login once.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
+
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
-import {
-  AuthenticationStorage,
-  type EmailTokenPurpose,
-  type EmailTokenRecord,
-  type EmailTokenStore,
-  type HandoffRecord,
-  type HandoffStore,
-  type MagicLinkCodeRecord,
-  type MagicLinkCodeStore,
-  type MagicLinkRecord,
-  type MagicLinkStore,
-  type MfaStore,
-  type OidcStateStore,
-  type OidcTransaction,
-  type PasskeyChallengeRecord,
-  type PasskeyRecord,
-  type PasskeyStore,
-  type RefreshTokenRecord,
-  type RefreshTokenStore,
-  type SessionRecord,
-  type SessionStore,
-  type TotpRecord,
-} from '@nestjs/authentication';
+import { Repository } from 'typeorm';
+import { type AuthenticationStorage, type OidcStateStore, type OidcTransaction } from '@nestjs/authentication';
 
-import { EmailTokenEntity } from '../entities/email-token.entity.js';
-import { HandoffEntity } from '../entities/handoff.entity.js';
-import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
-import { MagicLinkEntity } from '../entities/magic-link.entity.js';
-import { MfaEntity } from '../entities/mfa.entity.js';
-import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
-import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
 import { OidcStateEntity } from '../entities/oidc-state.entity.js';
-import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
-import { PasskeyEntity } from '../entities/passkey.entity.js';
-import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
-import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
-import { SessionEntity } from '../entities/session.entity.js';
 
+/**
+ * OIDC transaction store backed by `OidcStateEntity` rows.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export class TypeormOidcStateStore implements OidcStateStore {
-  /** Store registration order. */
+  /** Store registration order: after magic-link codes, before handoffs. */
   static readonly orderValue = 70;
 
+  /**
+   * Creates the store and registers it as the `oidcStates` source.
+   *
+   * @param repo - Repository for persisted OIDC transactions.
+   * @param storage - Authentication storage registry for this source.
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   constructor(
     @InjectRepository(OidcStateEntity)
     private readonly repo: Repository<OidcStateEntity>,
@@ -51,6 +41,16 @@ export class TypeormOidcStateStore implements OidcStateStore {
     storage.registerSource({ oidcStates: this });
   }
 
+  /**
+   * Saves an OIDC transaction after sweeping expired states.
+   *
+   * A `link` flow records its signed-in user and session id; the callback
+   * re-checks that session before linking the provider identity.
+   *
+   * @param transaction - State, PKCE verifier, nonce and optional link target.
+   * @returns A promise that resolves when the row is stored.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async saveOidcState(transaction: OidcTransaction): Promise<void> {
     await this.repo
       .createQueryBuilder()
@@ -64,13 +64,19 @@ export class TypeormOidcStateStore implements OidcStateStore {
       nonce: transaction.nonce ?? null,
       redirectTo: transaction.redirectTo ?? null,
       linkToUserId: transaction.link?.userId ?? null,
-      // store session id in metadata if needed by handler; keep minimal
       metadata: transaction.link?.sessionId ? { linkSessionId: transaction.link.sessionId } : null,
       createdAt: transaction.createdAt,
       expiresAt: transaction.expiresAt,
     });
   }
 
+  /**
+   * Spends an OIDC transaction with one conditional delete.
+   *
+   * @param state - State value matched against the browser's transaction cookie.
+   * @returns The transaction, or `undefined` when it is unknown or already used.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
     const rows: OidcStateEntity[] = await this.repo.query(
       `DELETE FROM "auth_oidc_states" WHERE "state" = $1 RETURNING *`,

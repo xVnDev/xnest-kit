@@ -1,48 +1,45 @@
-import { Injectable } from '@nestjs/common';
+/**
+ * TypeORM implementation of the NestJS `PasskeyStore` contract.
+ *
+ * WebAuthn credentials live in `auth_passkeys`, and one-time challenges in
+ * `auth_passkey_challenges`. Challenges are spent with a single conditional
+ * delete; a signature counter only moves forward, which stops a cloned
+ * authenticator while accepting synced passkeys that always report zero.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
+
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
-  AuthenticationStorage,
-  type EmailTokenPurpose,
-  type EmailTokenRecord,
-  type EmailTokenStore,
-  type HandoffRecord,
-  type HandoffStore,
-  type MagicLinkCodeRecord,
-  type MagicLinkCodeStore,
-  type MagicLinkRecord,
-  type MagicLinkStore,
-  type MfaStore,
-  type OidcStateStore,
-  type OidcTransaction,
+  type AuthenticationStorage,
   type PasskeyChallengeRecord,
   type PasskeyRecord,
   type PasskeyStore,
-  type RefreshTokenRecord,
-  type RefreshTokenStore,
-  type SessionRecord,
-  type SessionStore,
-  type TotpRecord,
 } from '@nestjs/authentication';
 
-import { EmailTokenEntity } from '../entities/email-token.entity.js';
-import { HandoffEntity } from '../entities/handoff.entity.js';
-import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
-import { MagicLinkEntity } from '../entities/magic-link.entity.js';
-import { MfaEntity } from '../entities/mfa.entity.js';
-import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
-import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
-import { OidcStateEntity } from '../entities/oidc-state.entity.js';
 import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
 import { PasskeyEntity } from '../entities/passkey.entity.js';
-import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
-import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
-import { SessionEntity } from '../entities/session.entity.js';
 
+/**
+ * Passkey store backed by credential and challenge repositories.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export class TypeormPasskeyStore implements PasskeyStore {
-  /** Store registration order. */
+  /** Store registration order: last in the provider chain. */
   static readonly orderValue = 90;
 
+  /**
+   * Creates the store and registers it as the `passkeys` source.
+   *
+   * @param passkeys - Repository for registered credentials.
+   * @param challenges - Repository for one-time WebAuthn challenges.
+   * @param storage - Authentication storage registry for this source.
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   constructor(
     @InjectRepository(PasskeyEntity)
     private readonly passkeys: Repository<PasskeyEntity>,
@@ -53,6 +50,13 @@ export class TypeormPasskeyStore implements PasskeyStore {
     storage.registerSource({ passkeys: this });
   }
 
+  /**
+   * Saves a challenge after sweeping expired ones.
+   *
+   * @param record - Challenge id, type, optional user and lifetime.
+   * @returns A promise that resolves when the row is stored.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async savePasskeyChallenge(record: PasskeyChallengeRecord): Promise<void> {
     await this.challenges
       .createQueryBuilder()
@@ -69,6 +73,13 @@ export class TypeormPasskeyStore implements PasskeyStore {
     });
   }
 
+  /**
+   * Spends a challenge with one conditional delete.
+   *
+   * @param id - Challenge id handed to the browser.
+   * @returns The challenge, or `undefined` when it was already used.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async consumePasskeyChallenge(id: string): Promise<PasskeyChallengeRecord | undefined> {
     const rows: PasskeyChallengeEntity[] = await this.challenges.query(
       `DELETE FROM "auth_passkey_challenges" WHERE "id" = $1 RETURNING *`,
@@ -86,6 +97,13 @@ export class TypeormPasskeyStore implements PasskeyStore {
     };
   }
 
+  /**
+   * Stores a newly registered credential.
+   *
+   * @param record - Credential id, public key, algorithm and counter.
+   * @returns A promise that resolves when the row is stored.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async savePasskey(record: PasskeyRecord): Promise<void> {
     await this.passkeys.insert({
       id: record.id,
@@ -100,18 +118,40 @@ export class TypeormPasskeyStore implements PasskeyStore {
     });
   }
 
+  /**
+   * Finds one credential by its id.
+   *
+   * @param id - Credential id encoded as base64url.
+   * @returns The passkey record, or `undefined` when unknown.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async getPasskey(id: string): Promise<PasskeyRecord | undefined> {
     const row = await this.passkeys.findOne({ where: { id } });
     return row ? this.toPasskey(row) : undefined;
   }
 
+  /**
+   * Lists a user's passkeys, oldest first.
+   *
+   * @param userId - Owner of the credentials.
+   * @returns The user's registered passkeys.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async listUserPasskeys(userId: string): Promise<PasskeyRecord[]> {
     const rows = await this.passkeys.find({ where: { userId }, order: { createdAt: 'ASC' } });
     return rows.map((r) => this.toPasskey(r));
   }
 
+  /**
+   * Advances a signature counter only when the assertion moves it forward.
+   *
+   * @param id - Credential id.
+   * @param counter - Counter reported by the authenticator.
+   * @param usedAt - Time of the successful assertion.
+   * @returns `true` only for the request that won the conditional update.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async touchPasskey(id: string, counter: number, usedAt: Date): Promise<boolean> {
-    // Conditional atomic update: only move counter up, or keep 0 at 0 for synced passkeys.
     const res = await this.passkeys
       .createQueryBuilder()
       .update(PasskeyEntity)
@@ -122,11 +162,26 @@ export class TypeormPasskeyStore implements PasskeyStore {
     return (res.affected ?? 0) === 1;
   }
 
+  /**
+   * Removes one of a user's passkeys.
+   *
+   * @param id - Credential id to remove.
+   * @param userId - Owner of the credential.
+   * @returns `true` when an owned credential was deleted.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async deletePasskey(id: string, userId: string): Promise<boolean> {
     const res = await this.passkeys.delete({ id, userId });
     return (res.affected ?? 0) > 0;
   }
 
+  /**
+   * Maps a persisted row to the framework record shape.
+   *
+   * @param row - Entity loaded from `auth_passkeys`.
+   * @returns The passkey record with real `Date` values.
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   private toPasskey(row: PasskeyEntity): PasskeyRecord {
     return {
       id: row.id,

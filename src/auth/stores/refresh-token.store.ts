@@ -1,48 +1,66 @@
-import { Injectable } from '@nestjs/common';
+/**
+ * TypeORM implementation of the NestJS `RefreshTokenStore` contract.
+ *
+ * Refresh-token state is split across two repositories: `Repository<RefreshTokenEntity>`
+ * for individual rotating tokens and `Repository<RefreshTokenFamilyEntity>` for the
+ * family that survives rotation. The family row is what makes revocation durable:
+ * a successor token saved after a family was revoked is still treated as revoked.
+ * Both writes use ordered row locks / conditional updates so concurrent refreshes,
+ * revoked tokens and revocation calls cannot race. The constructor registers this
+ * instance as the `refreshTokens` source with `AuthenticationStorage`.
+ *
+ * See [Authentication](https://docs.nestjs.com/security/authentication.md) and
+ * [TypeORM](https://docs.nestjs.com/data/typeorm.md) for the store contract and
+ * repository usage.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/providers.md
+ */
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
-import {
-  AuthenticationStorage,
-  type EmailTokenPurpose,
-  type EmailTokenRecord,
-  type EmailTokenStore,
-  type HandoffRecord,
-  type HandoffStore,
-  type MagicLinkCodeRecord,
-  type MagicLinkCodeStore,
-  type MagicLinkRecord,
-  type MagicLinkStore,
-  type MfaStore,
-  type OidcStateStore,
-  type OidcTransaction,
-  type PasskeyChallengeRecord,
-  type PasskeyRecord,
-  type PasskeyStore,
-  type RefreshTokenRecord,
-  type RefreshTokenStore,
-  type SessionRecord,
-  type SessionStore,
-  type TotpRecord,
-} from '@nestjs/authentication';
+import { In, Repository } from 'typeorm';
+import { type AuthenticationStorage, type RefreshTokenRecord, type RefreshTokenStore } from '@nestjs/authentication';
 
-import { EmailTokenEntity } from '../entities/email-token.entity.js';
-import { HandoffEntity } from '../entities/handoff.entity.js';
-import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
-import { MagicLinkEntity } from '../entities/magic-link.entity.js';
-import { MfaEntity } from '../entities/mfa.entity.js';
-import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
-import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
-import { OidcStateEntity } from '../entities/oidc-state.entity.js';
-import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
-import { PasskeyEntity } from '../entities/passkey.entity.js';
 import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
 import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
-import { SessionEntity } from '../entities/session.entity.js';
 
+/**
+ * Rotating refresh-token store backed by token and family `TypeORM` repositories.
+ *
+ * Implements the `RefreshTokenStore` contract: token lookup and insert, single-use
+ * marking, family and per-user revocation, and revoked-family checks. Token use is
+ * claimed with a conditional `UPDATE ... WHERE "usedAt" IS NULL`; family revocation
+ * runs in a transaction with pessimistic locks taken in ascending id order, then
+ * upserts the family as revoked so tokens saved later are covered. The store stays
+ * bounded by deleting expired tokens and families on insert.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export class TypeormRefreshTokenStore implements RefreshTokenStore {
-  /** Store registration order. */
+  /**
+   * Store registration order: 20, immediately after `SessionStore`.
+   *
+   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping registration deterministic
+   * ahead of email tokens and the remaining contracts.
+   *
+   * @see https://docs.nestjs.com/modules.md
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   static readonly orderValue = 20;
 
+  /**
+   * Creates the store with its two repositories and registers it as the
+   * `refreshTokens` source.
+   *
+   * @param repo Repository for `RefreshTokenEntity`, holding individual tokens.
+   * @param families Repository for `RefreshTokenFamilyEntity`, holding revocation
+   * and absolute family expiry state shared by a rotation chain.
+   * @param storage Authentication storage registry; `registerSource({ refreshTokens: this })`
+   * binds this instance to the `RefreshTokenStore` contract.
+   * @see https://docs.nestjs.com/providers.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   constructor(
     @InjectRepository(RefreshTokenEntity)
     private readonly repo: Repository<RefreshTokenEntity>,
@@ -53,11 +71,32 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     storage.registerSource({ refreshTokens: this });
   }
 
+  /**
+   * Loads one refresh token by id.
+   *
+   * @param id Refresh-token id.
+   * @returns The stored `RefreshTokenRecord`, or `undefined` when it is unknown.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async getRefreshToken(id: string): Promise<RefreshTokenRecord | undefined> {
     const row = await this.repo.findOne({ where: { id } });
     return row ? this.toRecord(row) : undefined;
   }
 
+  /**
+   * Inserts a newly issued refresh token and maintains its family row.
+   *
+   * Expired tokens and families are swept first to bound the store. The family
+   * row is inserted with `orIgnore()` and then updated, so a token saved after a
+   * revocation cannot clear that revocation. Family expiry and owner are refreshed
+   * from the new record before the token is inserted.
+   *
+   * @param record Refresh token to persist, including its family id and absolute family expiry.
+   * @returns A promise that resolves once the token and family rows are written.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/application/configuration.md
+   */
   async saveRefreshToken(record: RefreshTokenRecord): Promise<void> {
     // Bound store: drop expired families/tokens.
     await this.repo
@@ -94,6 +133,19 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     await this.repo.insert(this.toEntity(record) as any);
   }
 
+  /**
+   * Atomically marks a token as used, claiming it for a single refresh.
+   *
+   * The `UPDATE` only matches a row whose `usedAt` is null, so a thief and the
+   * owner refreshing at the same time cannot both win. The affected-row count
+   * tells the caller whether this invocation performed the claim.
+   *
+   * @param id Refresh-token id to consume.
+   * @param at Timestamp to record as the use time.
+   * @returns `true` only when this call was the one that marked an unused token as used.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async markRefreshTokenUsed(id: string, at: Date): Promise<boolean> {
     const res = await this.repo
       .createQueryBuilder()
@@ -105,6 +157,19 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     return (res.affected ?? 0) === 1;
   }
 
+  /**
+   * Revokes an entire refresh-token family.
+   *
+   * Runs in a transaction: matching token ids are locked with a pessimistic write
+   * lock in ascending id order to avoid deadlocks, then conditionally marked
+   * revoked. A family row is upserted as revoked so any successor token saved
+   * after this call is revoked too, and its `revokedAt` is set if not already set.
+   *
+   * @param familyId Family whose tokens and family row should be revoked.
+   * @returns A promise that resolves once revocation is committed.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async revokeRefreshTokenFamily(familyId: string): Promise<void> {
     const now = new Date();
     const rows = await this.repo.find({
@@ -148,6 +213,17 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     });
   }
 
+  /**
+   * Reports whether a family must be treated as revoked.
+   *
+   * A family counts as revoked when its family row has a `revokedAt`, or when any
+   * token in the family has been revoked; the latter also covers legacy rows.
+   *
+   * @param familyId Family to check.
+   * @returns `true` when the family row or any of its tokens is revoked.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async isRefreshTokenFamilyRevoked(familyId: string): Promise<boolean> {
     const row = await this.families.findOne({ where: { familyId } });
     if (row?.revokedAt) return true;
@@ -160,6 +236,19 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     return any;
   }
 
+  /**
+   * Revokes every refresh-token family belonging to a user.
+   *
+   * Family ids are de-duplicated and sorted before each is passed to
+   * `revokeRefreshTokenFamily()`, which keeps locking order consistent across
+   * concurrent revocations. Family rows for the user are then marked revoked even
+   * when no token rows remain for a given family.
+   *
+   * @param userId User whose refresh-token families should all be revoked.
+   * @returns A promise that resolves once all families are revoked.
+   * @see https://docs.nestjs.com/security/authentication.md
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   async revokeUserRefreshTokens(userId: string): Promise<void> {
     const rows = await this.repo.find({ where: { userId }, select: { familyId: true } });
     const familyIds = [...new Set(rows.map((r) => r.familyId))].sort();

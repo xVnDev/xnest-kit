@@ -1,3 +1,20 @@
+/**
+ * Barrel exports and aggregate entity list for the authentication persistence model.
+ *
+ * This module re-exports every TypeORM entity used by the built-in xnest-kit auth
+ * stores and provides a single array that can be passed to TypeORM/NestJS data
+ * registration when wiring the auth database schema.
+ *
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/security/authentication.md
+ */
+
+/**
+ * Re-exports the individual auth entity classes so consumers can import them from
+ * the entities directory entry point.
+ *
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export * from './user.entity.js';
 export * from './user-identity.entity.js';
 export * from './api-key.entity.js';
@@ -32,7 +49,15 @@ import { ApiKeyEntity } from './api-key.entity.js';
 import { UserIdentityEntity } from './user-identity.entity.js';
 import { UserEntity } from './user.entity.js';
 
-/** All TypeORM entities required by xnest-kit auth stores. */
+/**
+ * Ordered collection of all TypeORM entity classes required by xnest-kit auth stores.
+ *
+ * Register this array with the TypeORM module/entity configuration so the auth
+ * tables (users, sessions, tokens, MFA, passkeys, etc.) are available at runtime.
+ *
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/security/authentication.md
+ */
 export const AUTH_TYPEORM_ENTITIES = [
   UserEntity,
   ApiKeyEntity,

@@ -1,48 +1,38 @@
-import { Injectable } from '@nestjs/common';
+/**
+ * TypeORM implementation of the NestJS `HandoffStore` contract.
+ *
+ * A handoff lets an emailed magic link sign in a token-based client. This store
+ * keeps the one-time code hashed in `auth_handoffs`; `consumeHandoff()` deletes
+ * the row in a single `DELETE ... RETURNING` statement, so only one caller can
+ * spend a code even when requests race.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
+
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, Repository } from 'typeorm';
-import {
-  AuthenticationStorage,
-  type EmailTokenPurpose,
-  type EmailTokenRecord,
-  type EmailTokenStore,
-  type HandoffRecord,
-  type HandoffStore,
-  type MagicLinkCodeRecord,
-  type MagicLinkCodeStore,
-  type MagicLinkRecord,
-  type MagicLinkStore,
-  type MfaStore,
-  type OidcStateStore,
-  type OidcTransaction,
-  type PasskeyChallengeRecord,
-  type PasskeyRecord,
-  type PasskeyStore,
-  type RefreshTokenRecord,
-  type RefreshTokenStore,
-  type SessionRecord,
-  type SessionStore,
-  type TotpRecord,
-} from '@nestjs/authentication';
+import { Repository } from 'typeorm';
+import { type AuthenticationStorage, type HandoffRecord, type HandoffStore } from '@nestjs/authentication';
 
-import { EmailTokenEntity } from '../entities/email-token.entity.js';
 import { HandoffEntity } from '../entities/handoff.entity.js';
-import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
-import { MagicLinkEntity } from '../entities/magic-link.entity.js';
-import { MfaEntity } from '../entities/mfa.entity.js';
-import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
-import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
-import { OidcStateEntity } from '../entities/oidc-state.entity.js';
-import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
-import { PasskeyEntity } from '../entities/passkey.entity.js';
-import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
-import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
-import { SessionEntity } from '../entities/session.entity.js';
 
+/**
+ * Handoff store backed by `HandoffEntity` rows.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
 export class TypeormHandoffStore implements HandoffStore {
-  /** Store registration order. */
+  /** Store registration order: after OIDC state, before passkeys. */
   static readonly orderValue = 80;
 
+  /**
+   * Creates the store and registers it as the `handoffs` source.
+   *
+   * @param repo - Repository for persisted handoff rows.
+   * @param storage - Authentication storage registry for this source.
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   constructor(
     @InjectRepository(HandoffEntity)
     private readonly repo: Repository<HandoffEntity>,
@@ -51,6 +41,13 @@ export class TypeormHandoffStore implements HandoffStore {
     storage.registerSource({ handoffs: this });
   }
 
+  /**
+   * Saves a handoff after sweeping expired codes.
+   *
+   * @param record - Handoff id, user, PKCE challenge and lifetime.
+   * @returns A promise that resolves when the row is stored.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async saveHandoff(record: HandoffRecord): Promise<void> {
     await this.repo
       .createQueryBuilder()
@@ -67,11 +64,25 @@ export class TypeormHandoffStore implements HandoffStore {
     });
   }
 
+  /**
+   * Reads a handoff without spending it.
+   *
+   * @param id - Hash of the one-time handoff code.
+   * @returns The handoff record, or `undefined` when it is unknown.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async getHandoff(id: string): Promise<HandoffRecord | undefined> {
     const row = await this.repo.findOne({ where: { id } });
     return row ? this.toRecord(row) : undefined;
   }
 
+  /**
+   * Spends a handoff with one conditional delete.
+   *
+   * @param id - Hash of the one-time handoff code.
+   * @returns The handoff record, or `undefined` when it was already used.
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   async consumeHandoff(id: string): Promise<HandoffRecord | undefined> {
     const rows: HandoffEntity[] = await this.repo.query(
       `DELETE FROM "auth_handoffs" WHERE "id" = $1 RETURNING *`,
@@ -81,6 +92,13 @@ export class TypeormHandoffStore implements HandoffStore {
     return row ? this.toRecord(row) : undefined;
   }
 
+  /**
+   * Maps a persisted row to the framework record shape.
+   *
+   * @param row - Entity loaded from `auth_handoffs`.
+   * @returns The handoff record with real `Date` values.
+   * @see https://docs.nestjs.com/data/typeorm.md
+   */
   private toRecord(row: HandoffEntity): HandoffRecord {
     return {
       id: row.id,

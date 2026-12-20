@@ -1,3 +1,18 @@
+/**
+ * Configuration surface for `xnest-kit/auth`.
+ *
+ * The resolver merges environment variables with explicit options and keeps
+ * the full `AuthenticationModuleForRootOptions` object pass-through, so every
+ * NestJS Authentication feature remains available. It also resolves the
+ * xnest-kit additions: TypeORM stores, built-in controllers, and default
+ * credential providers.
+ *
+ * @see https://docs.nestjs.com/application/configuration.md
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/security/authorization.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ */
+
 import type {
   AuthenticationModuleForRootOptions,
   AuthenticationModuleOptions,
@@ -12,17 +27,46 @@ import {
 } from '../common/config.js';
 import { zodBooleanEnv } from '../common/env.js';
 
-/** Environment shape accepted by auth config resolver. */
+/**
+ * Environment shape accepted by the auth config resolver.
+ *
+ * @see https://docs.nestjs.com/application/configuration.md
+ */
 export type AuthEnv = NodeJS.ProcessEnv;
 
-/** Extra xnest-kit auth options on top of Nest authentication options. */
+/**
+ * Options for the xnest-kit API key credential provider.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/security/authorization.md
+ */
 export interface XNestApiKeyOptions {
-  /** Prefix for generated keys, e.g. xnk_<id>_<secret>. */
+  /**
+   * Prefix for generated keys, e.g. `xnk_<id>_<secret>`.
+   *
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   prefix?: string;
-  /** WWW-Authenticate realm. */
+  /**
+   * Realm used in the `WWW-Authenticate` challenge.
+   *
+   * @see https://docs.nestjs.com/security/authentication.md
+   */
   realm?: string;
 }
 
+/**
+ * Options accepted by {@link XNestAuthModule.forRoot}.
+ *
+ * `authentication` is the complete NestJS Authentication options object and is
+ * intentionally pass-through. The remaining fields control xnest-kit defaults
+ * such as TypeORM-backed storage and built-in controllers/providers.
+ *
+ * @see https://docs.nestjs.com/security/authentication.md
+ * @see https://docs.nestjs.com/security/authorization.md
+ * @see https://docs.nestjs.com/data/typeorm.md
+ * @see https://docs.nestjs.com/controllers.md
+ */
 export interface XNestAuthModuleOptions {
   /** Options passed to `AuthenticationModule.forRoot(...)`. */
   authentication?: AuthenticationModuleForRootOptions;
@@ -59,7 +103,12 @@ const envSchema = z.object({
   AUTH_API_KEY_REALM: z.string().min(1).optional(),
 });
 
-/** Resolved options used by the auth module. */
+/**
+ * Fully resolved options used by {@link XNestAuthModule} at runtime.
+ *
+ * @see https://docs.nestjs.com/application/configuration.md
+ * @see https://docs.nestjs.com/security/authentication.md
+ */
 export interface ResolvedXNestAuthModuleOptions extends XNestAuthModuleOptions {
   authentication: AuthenticationModuleForRootOptions;
   authorization: AuthorizationModuleOptions & { enabled?: boolean };
@@ -68,6 +117,15 @@ export interface ResolvedXNestAuthModuleOptions extends XNestAuthModuleOptions {
   enableControllers: boolean;
 }
 
+/**
+ * Merges environment defaults with explicit options into a resolved config.
+ *
+ * @param options Explicit xnest-kit and pass-through Nest auth options.
+ * @param env Environment variables to parse with the auth env schema.
+ * @returns Fully resolved options used by the auth module.
+ * @see https://docs.nestjs.com/application/configuration.md
+ * @see https://docs.nestjs.com/security/authentication.md
+ */
 function resolveDefaults(
   options: XNestAuthModuleOptions,
   env: AuthEnv,
@@ -120,14 +178,26 @@ function resolveDefaults(
   };
 }
 
-/** Creates a namespaced auth config from env defaults and overrides. */
+/**
+ * Creates a namespaced auth config from environment defaults and overrides.
+ *
+ * @param options Explicit options overriding environment defaults.
+ * @param env Environment variables; defaults to `process.env`.
+ * @returns A config namespace whose value is the resolved auth options.
+ * @see https://docs.nestjs.com/application/configuration.md
+ */
 export const resolveConfig = (
   options: XNestAuthModuleOptions = {},
   env: AuthEnv = process.env,
 ): ConfigNamespace<ResolvedXNestAuthModuleOptions> =>
   createConfigNamespace('auth', () => resolveDefaults(options, env));
 
-/** Callable config that also exposes the default namespace's `KEY`/`asProvider()`. */
+/**
+ * Callable config that also exposes the default namespace's `KEY`/`asProvider()`.
+ *
+ * @see https://docs.nestjs.com/application/configuration.md
+ * @see https://docs.nestjs.com/fundamentals/custom-providers.md
+ */
 export type AuthConfig = typeof resolveConfig &
   ConfigNamespace<ResolvedXNestAuthModuleOptions>;
 
