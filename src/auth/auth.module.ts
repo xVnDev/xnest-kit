@@ -30,15 +30,17 @@ import { AuthMfaController } from './controllers/auth-mfa.controller.js';
 import { AuthMagicLinkController } from './controllers/auth-magic-link.controller.js';
 import { AuthOidcController } from './controllers/auth-oidc.controller.js';
 import { AuthApiKeyController } from './controllers/auth-api-key.controller.js';
-import { TypeormSessionStore } from './stores/typeorm-session.store.js';
-import { TypeormRefreshTokenStore } from './stores/typeorm-refresh-token.store.js';
-import { TypeormEmailTokenStore } from './stores/typeorm-email-token.store.js';
-import { TypeormMfaStore } from './stores/typeorm-mfa.store.js';
-import { TypeormMagicLinkStore } from './stores/typeorm-magic-link.store.js';
-import { TypeormMagicLinkCodeStore } from './stores/typeorm-magic-link-code.store.js';
-import { TypeormOidcStateStore } from './stores/typeorm-oidc-state.store.js';
-import { TypeormHandoffStore } from './stores/typeorm-handoff.store.js';
-import { TypeormPasskeyStore } from './stores/typeorm-passkey.store.js';
+import {
+  TypeormEmailTokenStore,
+  TypeormHandoffStore,
+  TypeormMagicLinkCodeStore,
+  TypeormMagicLinkStore,
+  TypeormMfaStore,
+  TypeormOidcStateStore,
+  TypeormPasskeyStore,
+  TypeormRefreshTokenStore,
+  TypeormSessionStore,
+} from './stores/typeorm.stores.js';
 
 function providerIf(condition: boolean, provider: Provider): Provider[] {
   return condition ? [provider] : [];

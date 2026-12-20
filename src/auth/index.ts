@@ -22,12 +22,15 @@ export { SessionAuthProvider } from './providers/session-auth.provider.js';
 export { JwtAuthProvider } from './providers/jwt-auth.provider.js';
 export { ApiKeyAuthProvider } from './providers/api-key-auth.provider.js';
 
-export { TypeormSessionStore } from './stores/typeorm-session.store.js';
-export { TypeormRefreshTokenStore } from './stores/typeorm-refresh-token.store.js';
-export { TypeormEmailTokenStore } from './stores/typeorm-email-token.store.js';
-export { TypeormMfaStore } from './stores/typeorm-mfa.store.js';
-export { TypeormMagicLinkStore } from './stores/typeorm-magic-link.store.js';
-export { TypeormMagicLinkCodeStore } from './stores/typeorm-magic-link-code.store.js';
-export { TypeormOidcStateStore } from './stores/typeorm-oidc-state.store.js';
-export { TypeormHandoffStore } from './stores/typeorm-handoff.store.js';
-export { TypeormPasskeyStore } from './stores/typeorm-passkey.store.js';
+export {
+  AUTH_TYPEORM_STORES,
+  TypeormEmailTokenStore,
+  TypeormHandoffStore,
+  TypeormMagicLinkCodeStore,
+  TypeormMagicLinkStore,
+  TypeormMfaStore,
+  TypeormOidcStateStore,
+  TypeormPasskeyStore,
+  TypeormRefreshTokenStore,
+  TypeormSessionStore,
+} from './stores/typeorm.stores.js';
