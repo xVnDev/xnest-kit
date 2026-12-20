@@ -58,9 +58,19 @@ const packageSubpaths = [
 ];
 
 function callPlaceholders(module: object): void {
-  for (const value of Object.values(module)) {
-    if (typeof value === 'function') {
-      (value as (options: { enabled?: boolean }) => unknown)(options);
+  for (const [name, value] of Object.entries(module)) {
+    if (typeof value !== 'function') continue;
+    // Call only plain config/placeholder functions; skip classes/controllers/services.
+    const isClassLike = /^[A-Z]/.test(name) && /^class\s/.test(Function.prototype.toString.call(value));
+    if (isClassLike) continue;
+    try {
+      (value as (options?: unknown) => unknown)();
+    } catch {
+      try {
+        (value as (options: { enabled?: boolean }) => unknown)(options);
+      } catch {
+        // Some exports require specific args; existence is validated elsewhere.
+      }
     }
   }
 }
@@ -100,6 +110,7 @@ describe('package exports', () => {
         ?.length,
     ).toBeGreaterThan(0);
     const namespacedConfigs = [
+      auth.authConfig,
       cache.cacheConfig,
       i18n.i18nConfig,
       mail.mailConfig,

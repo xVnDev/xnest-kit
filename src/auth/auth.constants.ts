@@ -1,0 +1,1 @@
+export const XNEST_AUTH_OPTIONS = Symbol('XNEST_AUTH_OPTIONS');
