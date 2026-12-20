@@ -2,17 +2,39 @@
   "name": "xnest-kit",
   "version": "12.1.2",
   "description": "NestJS 12 toolkit package",
-  "author": "xVnDev <hi@vndev.top> (https://github.com/xVnDev)",
-  "private": false,
+  "keywords": [
+    "nestjs",
+    "nest",
+    "nestjs-config",
+    "nestjs-12",
+    "config",
+    "zod",
+    "typeorm",
+    "bullmq",
+    "cache-manager",
+    "redis",
+    "i18n",
+    "swagger",
+    "openapi",
+    "scalar",
+    "mail",
+    "storage",
+    "observability",
+    "throttler",
+    "rate-limit",
+    "security",
+    "esm",
+    "typescript"
+  ],
   "license": "MIT",
+  "author": "xVnDev (https://github.com/xVnDev)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xVnDev/xnest-kit.git"
   },
-  "homepage": "https://github.com/xVnDev/nestjs-kit#readme",
+  "homepage": "https://github.com/xVnDev/xnest-kit#readme",
   "bugs": {
-    "url": "https://github.com/xVnDev/nestjs-kit/issues",
-    "email": "hi@vndev.top"
+    "url": "https://github.com/xVnDev/xnest-kit/issues"
   },
   "type": "module",
   "workspaces": [
@@ -31,7 +53,6 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
       "import": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
@@ -39,11 +60,9 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
-      },
-      "default": "./dist/index.js"
+      }
     },
     "./logger": {
-      "types": "./dist/logger.d.ts",
       "import": {
         "types": "./dist/logger.d.ts",
         "default": "./dist/logger.js"
@@ -51,11 +70,9 @@
       "require": {
         "types": "./dist/logger.d.cts",
         "default": "./dist/logger.cjs"
-      },
-      "default": "./dist/logger.js"
+      }
     },
     "./swagger": {
-      "types": "./dist/swagger.d.ts",
       "import": {
         "types": "./dist/swagger.d.ts",
         "default": "./dist/swagger.js"
@@ -63,11 +80,9 @@
       "require": {
         "types": "./dist/swagger.d.cts",
         "default": "./dist/swagger.cjs"
-      },
-      "default": "./dist/swagger.js"
+      }
     },
     "./rate-limit": {
-      "types": "./dist/rate-limit.d.ts",
       "import": {
         "types": "./dist/rate-limit.d.ts",
         "default": "./dist/rate-limit.js"
@@ -75,11 +90,9 @@
       "require": {
         "types": "./dist/rate-limit.d.cts",
         "default": "./dist/rate-limit.cjs"
-      },
-      "default": "./dist/rate-limit.js"
+      }
     },
     "./cache": {
-      "types": "./dist/cache.d.ts",
       "import": {
         "types": "./dist/cache.d.ts",
         "default": "./dist/cache.js"
@@ -87,11 +100,9 @@
       "require": {
         "types": "./dist/cache.d.cts",
         "default": "./dist/cache.cjs"
-      },
-      "default": "./dist/cache.js"
+      }
     },
     "./typeorm": {
-      "types": "./dist/typeorm.d.ts",
       "import": {
         "types": "./dist/typeorm.d.ts",
         "default": "./dist/typeorm.js"
@@ -99,11 +110,9 @@
       "require": {
         "types": "./dist/typeorm.d.cts",
         "default": "./dist/typeorm.cjs"
-      },
-      "default": "./dist/typeorm.js"
+      }
     },
     "./queue": {
-      "types": "./dist/queue.d.ts",
       "import": {
         "types": "./dist/queue.d.ts",
         "default": "./dist/queue.js"
@@ -111,11 +120,9 @@
       "require": {
         "types": "./dist/queue.d.cts",
         "default": "./dist/queue.cjs"
-      },
-      "default": "./dist/queue.js"
+      }
     },
     "./i18n": {
-      "types": "./dist/i18n.d.ts",
       "import": {
         "types": "./dist/i18n.d.ts",
         "default": "./dist/i18n.js"
@@ -123,11 +130,9 @@
       "require": {
         "types": "./dist/i18n.d.cts",
         "default": "./dist/i18n.cjs"
-      },
-      "default": "./dist/i18n.js"
+      }
     },
     "./mail": {
-      "types": "./dist/mail.d.ts",
       "import": {
         "types": "./dist/mail.d.ts",
         "default": "./dist/mail.js"
@@ -135,11 +140,9 @@
       "require": {
         "types": "./dist/mail.d.cts",
         "default": "./dist/mail.cjs"
-      },
-      "default": "./dist/mail.js"
+      }
     },
     "./storage": {
-      "types": "./dist/storage.d.ts",
       "import": {
         "types": "./dist/storage.d.ts",
         "default": "./dist/storage.js"
@@ -147,11 +150,9 @@
       "require": {
         "types": "./dist/storage.d.cts",
         "default": "./dist/storage.cjs"
-      },
-      "default": "./dist/storage.js"
+      }
     },
     "./observe": {
-      "types": "./dist/observe.d.ts",
       "import": {
         "types": "./dist/observe.d.ts",
         "default": "./dist/observe.js"
@@ -159,11 +160,9 @@
       "require": {
         "types": "./dist/observe.d.cts",
         "default": "./dist/observe.cjs"
-      },
-      "default": "./dist/observe.js"
+      }
     },
     "./common": {
-      "types": "./dist/common.d.ts",
       "import": {
         "types": "./dist/common.d.ts",
         "default": "./dist/common.js"
@@ -171,11 +170,9 @@
       "require": {
         "types": "./dist/common.d.cts",
         "default": "./dist/common.cjs"
-      },
-      "default": "./dist/common.js"
+      }
     },
     "./templates": {
-      "types": "./dist/templates.d.ts",
       "import": {
         "types": "./dist/templates.d.ts",
         "default": "./dist/templates.js"
@@ -183,11 +180,9 @@
       "require": {
         "types": "./dist/templates.d.cts",
         "default": "./dist/templates.cjs"
-      },
-      "default": "./dist/templates.js"
+      }
     },
     "./security": {
-      "types": "./dist/security.d.ts",
       "import": {
         "types": "./dist/security.d.ts",
         "default": "./dist/security.js"
@@ -195,11 +190,9 @@
       "require": {
         "types": "./dist/security.d.cts",
         "default": "./dist/security.cjs"
-      },
-      "default": "./dist/security.js"
+      }
     },
     "./auth": {
-      "types": "./dist/auth.d.ts",
       "import": {
         "types": "./dist/auth.d.ts",
         "default": "./dist/auth.js"
@@ -207,11 +200,9 @@
       "require": {
         "types": "./dist/auth.d.cts",
         "default": "./dist/auth.cjs"
-      },
-      "default": "./dist/auth.js"
+      }
     },
     "./integrations": {
-      "types": "./dist/integrations.d.ts",
       "import": {
         "types": "./dist/integrations.d.ts",
         "default": "./dist/integrations.js"
@@ -219,8 +210,7 @@
       "require": {
         "types": "./dist/integrations.d.cts",
         "default": "./dist/integrations.cjs"
-      },
-      "default": "./dist/integrations.js"
+      }
     },
     "./package.json": "./package.json"
   },
