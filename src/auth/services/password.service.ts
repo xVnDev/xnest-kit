@@ -1,14 +1,14 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 
-import type { AuthUser } from '../interfaces/auth-user.interface.js';
-import { AuthUsersService } from './auth-users.service.js';
+import type { AuthUser } from '../interfaces/user.interface.js';
+import { UsersService } from './users.service.js';
 
 /** Password registration/login helpers. */
 @Injectable()
-export class AuthPasswordService {
+export class PasswordService {
   constructor(
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
   ) {}
 

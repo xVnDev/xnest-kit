@@ -6,7 +6,7 @@ import { Repository } from 'typeorm';
 import { PasswordHasher } from '@nestjs/authentication';
 
 import { UserEntity } from '../entities/user.entity.js';
-import type { AuthUser, AuthUserCredentials, CreateAuthUserInput } from '../interfaces/auth-user.interface.js';
+import type { AuthUser, AuthUserCredentials, CreateAuthUserInput } from '../interfaces/user.interface.js';
 
 const normalizeEmail = (email: string): string => email.trim().normalize('NFC').toLowerCase();
 
@@ -23,7 +23,7 @@ const toPublicUser = (row: UserEntity): AuthUser => ({
 
 /** TypeORM-backed user repository/service for auth flows. */
 @Injectable()
-export class AuthUsersService {
+export class UsersService {
   constructor(
     @InjectRepository(UserEntity)
     private readonly repo: Repository<UserEntity>,

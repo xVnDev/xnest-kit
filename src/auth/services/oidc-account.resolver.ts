@@ -7,13 +7,13 @@ import {
   type OidcResolveContext,
 } from '@nestjs/authentication';
 
-import { AuthUsersService } from './auth-users.service.js';
+import { UsersService } from './users.service.js';
 
 /** Default OIDC account resolver: links by email, creates user if missing. */
 @Injectable()
-export class AuthOidcAccountResolver extends OidcAccountResolver {
+export class OidcAccountResolverImpl extends OidcAccountResolver {
   constructor(
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     registry: AuthenticationRegistry,
   ) {
     super();

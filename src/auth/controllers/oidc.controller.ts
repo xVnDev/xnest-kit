@@ -3,7 +3,7 @@ import { OidcService, Public } from '@nestjs/authentication';
 
 @Public()
 @Controller('auth/oidc')
-export class AuthOidcController {
+export class OidcController {
   constructor(private readonly oidc: OidcService) {}
 
   @Get(':provider/login')

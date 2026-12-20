@@ -6,16 +6,16 @@ import { ApiKeyProvider, AuthenticationRegistry, type ApiKeyRecord } from '@nest
 import { XNEST_AUTH_OPTIONS } from '../auth.constants.js';
 import type { ResolvedXNestAuthModuleOptions } from '../auth.options.js';
 import { ApiKeyEntity } from '../entities/api-key.entity.js';
-import type { AuthUser } from '../interfaces/auth-user.interface.js';
-import { AuthUsersService } from '../services/auth-users.service.js';
+import type { AuthUser } from '../interfaces/user.interface.js';
+import { UsersService } from '../services/users.service.js';
 
 /** API key credential provider backed by TypeORM. */
 @Injectable()
-export class ApiKeyAuthProvider extends ApiKeyProvider<AuthUser> {
+export class TypeormApiKeyProvider extends ApiKeyProvider<AuthUser> {
   constructor(
     @InjectRepository(ApiKeyEntity)
     private readonly repo: Repository<ApiKeyEntity>,
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     registry: AuthenticationRegistry,
     @Optional() @Inject(XNEST_AUTH_OPTIONS) options?: ResolvedXNestAuthModuleOptions,
   ) {

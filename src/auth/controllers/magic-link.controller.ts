@@ -5,7 +5,7 @@ import { emailSchema, tokenSchema, type EmailDto, type TokenDto } from '../dto/a
 
 @Public()
 @Controller('auth/magic-link')
-export class AuthMagicLinkController {
+export class MagicLinkController {
   constructor(private readonly magicLinks: MagicLinkService) {}
 
   @Post()

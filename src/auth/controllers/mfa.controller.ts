@@ -1,11 +1,11 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { CurrentUser, MfaService, SignInService } from '@nestjs/authentication';
 
-import type { AuthUser } from '../interfaces/auth-user.interface.js';
+import type { AuthUser } from '../interfaces/user.interface.js';
 import { confirmMfaSchema, mfaCodeSchema, type ConfirmMfaDto, type MfaCodeDto } from '../dto/auth.schemas.js';
 
 @Controller('auth/mfa')
-export class AuthMfaController {
+export class MfaController {
   constructor(
     private readonly mfa: MfaService,
     private readonly signIn: SignInService,

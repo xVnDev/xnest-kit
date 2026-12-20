@@ -2,13 +2,13 @@ import { Injectable, Optional } from '@nestjs/common';
 import { AuthenticationRegistry, EmailVerificationHandler, type EmailVerificationLink } from '@nestjs/authentication';
 import { Mailer } from '@nestjs/mail';
 
-import { AuthUsersService } from './auth-users.service.js';
+import { UsersService } from './users.service.js';
 
 /** Default email verification handler: marks user verified and optionally mails link. */
 @Injectable()
-export class AuthEmailVerificationHandler extends EmailVerificationHandler {
+export class EmailVerificationHandlerImpl extends EmailVerificationHandler {
   constructor(
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     @Optional() private readonly mailer: Mailer | undefined,
     registry: AuthenticationRegistry,
   ) {

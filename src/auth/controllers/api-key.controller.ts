@@ -2,12 +2,12 @@ import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 
 import { createApiKeySchema, type CreateApiKeyDto } from '../dto/auth.schemas.js';
-import type { AuthUser } from '../interfaces/auth-user.interface.js';
-import { ApiKeyAuthProvider } from '../providers/api-key-auth.provider.js';
+import type { AuthUser } from '../interfaces/user.interface.js';
+import { TypeormApiKeyProvider } from '../providers/api-key.provider.js';
 
 @Controller('auth/api-keys')
-export class AuthApiKeyController {
-  constructor(private readonly apiKeys: ApiKeyAuthProvider) {}
+export class ApiKeyController {
+  constructor(private readonly apiKeys: TypeormApiKeyProvider) {}
 
   @Post()
   async create(@CurrentUser() user: AuthUser, @Body({ schema: createApiKeySchema }) body: CreateApiKeyDto) {

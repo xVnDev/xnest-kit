@@ -2,13 +2,13 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { Public, TokenService } from '@nestjs/authentication';
 
 import { refreshSchema, signInSchema, type RefreshDto, type SignInDto } from '../dto/auth.schemas.js';
-import { AuthPasswordService } from '../services/auth-password.service.js';
+import { PasswordService } from '../services/password.service.js';
 
 @Public()
 @Controller('auth/token')
-export class AuthTokenController {
+export class TokenController {
   constructor(
-    private readonly passwords: AuthPasswordService,
+    private readonly passwords: PasswordService,
     private readonly tokenService: TokenService,
   ) {}
 

@@ -13,23 +13,23 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { AUTH_TYPEORM_ENTITIES } from './entities/index.js';
 import { XNEST_AUTH_OPTIONS } from './auth.constants.js';
 import { type ResolvedXNestAuthModuleOptions, resolveConfig } from './auth.options.js';
-import { AuthUsersService } from './services/auth-users.service.js';
-import { AuthPasswordService } from './services/auth-password.service.js';
-import { AuthEmailVerificationHandler } from './services/auth-email-verification.handler.js';
-import { AuthPasswordResetHandler } from './services/auth-password-reset.handler.js';
-import { AuthMagicLinkHandler } from './services/auth-magic-link.handler.js';
-import { AuthOidcAccountResolver } from './services/auth-oidc-account.resolver.js';
-import { SessionAuthProvider } from './providers/session-auth.provider.js';
-import { JwtAuthProvider } from './providers/jwt-auth.provider.js';
-import { ApiKeyAuthProvider } from './providers/api-key-auth.provider.js';
+import { UsersService } from './services/users.service.js';
+import { PasswordService } from './services/password.service.js';
+import { EmailVerificationHandlerImpl } from './services/email-verification.handler.js';
+import { PasswordResetHandlerImpl } from './services/password-reset.handler.js';
+import { MagicLinkHandlerImpl } from './services/magic-link.handler.js';
+import { OidcAccountResolverImpl } from './services/oidc-account.resolver.js';
+import { SessionCookieAuthProvider } from './providers/session-cookie.provider.js';
+import { JwtBearerAuthProvider } from './providers/jwt-bearer.provider.js';
+import { TypeormApiKeyProvider } from './providers/api-key.provider.js';
 import { AuthController } from './controllers/auth.controller.js';
-import { AuthTokenController } from './controllers/auth-token.controller.js';
-import { AuthPasswordController } from './controllers/auth-password.controller.js';
-import { AuthEmailController } from './controllers/auth-email.controller.js';
-import { AuthMfaController } from './controllers/auth-mfa.controller.js';
-import { AuthMagicLinkController } from './controllers/auth-magic-link.controller.js';
-import { AuthOidcController } from './controllers/auth-oidc.controller.js';
-import { AuthApiKeyController } from './controllers/auth-api-key.controller.js';
+import { TokenController } from './controllers/token.controller.js';
+import { PasswordResetController } from './controllers/password-reset.controller.js';
+import { EmailVerificationController } from './controllers/email-verification.controller.js';
+import { MfaController } from './controllers/mfa.controller.js';
+import { MagicLinkController } from './controllers/magic-link.controller.js';
+import { OidcController } from './controllers/oidc.controller.js';
+import { ApiKeyController } from './controllers/api-key.controller.js';
 import {
   TypeormEmailTokenStore,
   TypeormHandoffStore,
@@ -89,28 +89,28 @@ export class XNestAuthModule {
       : [];
 
     const handlerProviders: Provider[] = [
-      ...providerIf(wantsEmailVerification, AuthEmailVerificationHandler),
-      ...providerIf(wantsPasswordReset, AuthPasswordResetHandler),
-      ...providerIf(wantsMagicLink, AuthMagicLinkHandler),
-      ...providerIf(wantsOidc, AuthOidcAccountResolver),
+      ...providerIf(wantsEmailVerification, EmailVerificationHandlerImpl),
+      ...providerIf(wantsPasswordReset, PasswordResetHandlerImpl),
+      ...providerIf(wantsMagicLink, MagicLinkHandlerImpl),
+      ...providerIf(wantsOidc, OidcAccountResolverImpl),
     ];
 
     const authProviderProviders: Provider[] = [
-      ...providerIf(Boolean(wantsSession), SessionAuthProvider),
-      ...providerIf(Boolean(wantsJwt), JwtAuthProvider),
-      ...providerIf(Boolean(wantsApiKey) && resolved.useTypeormStores, ApiKeyAuthProvider),
+      ...providerIf(Boolean(wantsSession), SessionCookieAuthProvider),
+      ...providerIf(Boolean(wantsJwt), JwtBearerAuthProvider),
+      ...providerIf(Boolean(wantsApiKey) && resolved.useTypeormStores, TypeormApiKeyProvider),
     ];
 
     const controllers = resolved.enableControllers
       ? [
           AuthController,
-          ...controllerIf(Boolean(authOpts.accessToken), AuthTokenController),
-          ...controllerIf(wantsPasswordReset, AuthPasswordController),
-          ...controllerIf(wantsEmailVerification, AuthEmailController),
-          ...controllerIf(wantsMfa, AuthMfaController),
-          ...controllerIf(wantsMagicLink, AuthMagicLinkController),
-          ...controllerIf(wantsOidc, AuthOidcController),
-          ...controllerIf(wantsApiKey && resolved.useTypeormStores, AuthApiKeyController),
+          ...controllerIf(Boolean(authOpts.accessToken), TokenController),
+          ...controllerIf(wantsPasswordReset, PasswordResetController),
+          ...controllerIf(wantsEmailVerification, EmailVerificationController),
+          ...controllerIf(wantsMfa, MfaController),
+          ...controllerIf(wantsMagicLink, MagicLinkController),
+          ...controllerIf(wantsOidc, OidcController),
+          ...controllerIf(wantsApiKey && resolved.useTypeormStores, ApiKeyController),
         ]
       : [];
 
@@ -128,19 +128,19 @@ export class XNestAuthModule {
       controllers,
       providers: [
         { provide: XNEST_AUTH_OPTIONS, useValue: resolved },
-        AuthUsersService,
-        AuthPasswordService,
+        UsersService,
+        PasswordService,
         ...storeProviders,
         ...handlerProviders,
         ...authProviderProviders,
       ],
       exports: [
         XNEST_AUTH_OPTIONS,
-        AuthUsersService,
-        AuthPasswordService,
+        UsersService,
+        PasswordService,
         AuthenticationModule,
         AuthorizationModule,
-        ...(wantsApiKey && resolved.useTypeormStores ? [ApiKeyAuthProvider] : []),
+        ...(wantsApiKey && resolved.useTypeormStores ? [TypeormApiKeyProvider] : []),
       ],
     };
   }

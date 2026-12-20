@@ -7,20 +7,20 @@ export { AuthenticationProvider, ApiKeyProvider, SessionCookieProvider, JwtBeare
 export { github, google, microsoft } from '@nestjs/authentication';
 
 export * from './entities/index.js';
-export * from './interfaces/auth-user.interface.js';
+export * from './interfaces/user.interface.js';
 export { ApiKeyEntity } from './entities/api-key.entity.js';
 export * from './dto/auth.schemas.js';
 
-export { AuthUsersService } from './services/auth-users.service.js';
-export { AuthPasswordService } from './services/auth-password.service.js';
-export { AuthEmailVerificationHandler } from './services/auth-email-verification.handler.js';
-export { AuthPasswordResetHandler } from './services/auth-password-reset.handler.js';
-export { AuthMagicLinkHandler } from './services/auth-magic-link.handler.js';
-export { AuthOidcAccountResolver } from './services/auth-oidc-account.resolver.js';
+export { UsersService } from './services/users.service.js';
+export { PasswordService } from './services/password.service.js';
+export { EmailVerificationHandlerImpl } from './services/email-verification.handler.js';
+export { PasswordResetHandlerImpl } from './services/password-reset.handler.js';
+export { MagicLinkHandlerImpl } from './services/magic-link.handler.js';
+export { OidcAccountResolverImpl } from './services/oidc-account.resolver.js';
 
-export { SessionAuthProvider } from './providers/session-auth.provider.js';
-export { JwtAuthProvider } from './providers/jwt-auth.provider.js';
-export { ApiKeyAuthProvider } from './providers/api-key-auth.provider.js';
+export { SessionCookieAuthProvider } from './providers/session-cookie.provider.js';
+export { JwtBearerAuthProvider } from './providers/jwt-bearer.provider.js';
+export { TypeormApiKeyProvider } from './providers/api-key.provider.js';
 
 export {
   AUTH_TYPEORM_STORES,

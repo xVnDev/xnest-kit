@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from '@nestjs/authentication';
 
-import type { AuthUser } from '../interfaces/auth-user.interface.js';
-import { AuthUsersService } from '../services/auth-users.service.js';
+import type { AuthUser } from '../interfaces/user.interface.js';
+import { UsersService } from '../services/users.service.js';
 
 /** JWT bearer provider backed by TypeORM users. */
 @Injectable()
-export class JwtAuthProvider extends JwtBearerProvider<AuthUser> {
+export class JwtBearerAuthProvider extends JwtBearerProvider<AuthUser> {
   constructor(
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     registry: AuthenticationRegistry,
   ) {
     super();

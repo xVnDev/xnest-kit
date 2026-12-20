@@ -8,13 +8,13 @@ import {
 import { Mailer } from '@nestjs/mail';
 
 
-import { AuthUsersService } from './auth-users.service.js';
+import { UsersService } from './users.service.js';
 
 /** Default magic-link handler: resolves/creates user and optionally mails link. */
 @Injectable()
-export class AuthMagicLinkHandler extends MagicLinkHandler {
+export class MagicLinkHandlerImpl extends MagicLinkHandler {
   constructor(
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     @Optional() private readonly mailer: Mailer | undefined,
     registry: AuthenticationRegistry,
   ) {

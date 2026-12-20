@@ -7,13 +7,13 @@ import {
 } from '@nestjs/authentication';
 import { Mailer } from '@nestjs/mail';
 
-import { AuthUsersService } from './auth-users.service.js';
+import { UsersService } from './users.service.js';
 
 /** Default password reset handler backed by TypeORM users and optional mailer. */
 @Injectable()
-export class AuthPasswordResetHandler extends PasswordResetHandler {
+export class PasswordResetHandlerImpl extends PasswordResetHandler {
   constructor(
-    private readonly users: AuthUsersService,
+    private readonly users: UsersService,
     @Optional() private readonly mailer: Mailer | undefined,
     registry: AuthenticationRegistry,
   ) {

@@ -1,14 +1,14 @@
 import { Body, Controller, Get, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
 import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
 
-import type { AuthUser } from '../interfaces/auth-user.interface.js';
+import type { AuthUser } from '../interfaces/user.interface.js';
 import { signInSchema, signUpSchema, type SignInDto, type SignUpDto } from '../dto/auth.schemas.js';
-import { AuthPasswordService } from '../services/auth-password.service.js';
+import { PasswordService } from '../services/password.service.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(
-    private readonly passwords: AuthPasswordService,
+    private readonly passwords: PasswordService,
     private readonly signInService: SignInService,
   ) {}
 

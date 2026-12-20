@@ -10,7 +10,7 @@ import {
 
 @Public()
 @Controller('auth/password')
-export class AuthPasswordController {
+export class PasswordResetController {
   constructor(private readonly passwordReset: PasswordResetService) {}
 
   @Post('forgot')
