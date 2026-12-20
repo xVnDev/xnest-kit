@@ -96,7 +96,7 @@ export class XNestAuthModule {
     const authProviderProviders: Provider[] = [
       ...providerIf(Boolean(wantsSession), SessionAuthProvider),
       ...providerIf(Boolean(wantsJwt), JwtAuthProvider),
-      ...providerIf(Boolean(wantsApiKey), ApiKeyAuthProvider),
+      ...providerIf(Boolean(wantsApiKey) && resolved.useTypeormStores, ApiKeyAuthProvider),
     ];
 
     const controllers = resolved.enableControllers
@@ -108,7 +108,7 @@ export class XNestAuthModule {
           ...controllerIf(wantsMfa, AuthMfaController),
           ...controllerIf(wantsMagicLink, AuthMagicLinkController),
           ...controllerIf(wantsOidc, AuthOidcController),
-          ...controllerIf(wantsApiKey, AuthApiKeyController),
+          ...controllerIf(wantsApiKey && resolved.useTypeormStores, AuthApiKeyController),
         ]
       : [];
 
@@ -138,7 +138,7 @@ export class XNestAuthModule {
         AuthPasswordService,
         AuthenticationModule,
         AuthorizationModule,
-        ...(wantsApiKey ? [ApiKeyAuthProvider] : []),
+        ...(wantsApiKey && resolved.useTypeormStores ? [ApiKeyAuthProvider] : []),
       ],
     };
   }
