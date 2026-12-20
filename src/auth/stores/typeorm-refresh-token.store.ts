@@ -8,6 +8,9 @@ import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entit
 
 @Injectable()
 export class TypeormRefreshTokenStore implements RefreshTokenStore {
+  /** Store registration order. */
+  static readonly orderValue = 20;
+
   constructor(
     @InjectRepository(RefreshTokenEntity)
     private readonly repo: Repository<RefreshTokenEntity>,

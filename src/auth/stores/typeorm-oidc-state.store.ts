@@ -7,6 +7,9 @@ import { OidcStateEntity } from '../entities/oidc-state.entity.js';
 
 @Injectable()
 export class TypeormOidcStateStore implements OidcStateStore {
+  /** Store registration order. */
+  static readonly orderValue = 70;
+
   constructor(
     @InjectRepository(OidcStateEntity)
     private readonly repo: Repository<OidcStateEntity>,

@@ -7,6 +7,9 @@ import { SessionEntity } from '../entities/session.entity.js';
 
 @Injectable()
 export class TypeormSessionStore implements SessionStore {
+  /** Store registration order. */
+  static readonly orderValue = 10;
+
   constructor(
     @InjectRepository(SessionEntity)
     private readonly repo: Repository<SessionEntity>,

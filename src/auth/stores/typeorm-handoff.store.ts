@@ -7,6 +7,9 @@ import { HandoffEntity } from '../entities/handoff.entity.js';
 
 @Injectable()
 export class TypeormHandoffStore implements HandoffStore {
+  /** Store registration order. */
+  static readonly orderValue = 80;
+
   constructor(
     @InjectRepository(HandoffEntity)
     private readonly repo: Repository<HandoffEntity>,

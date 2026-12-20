@@ -9,6 +9,9 @@ import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
 
 @Injectable()
 export class TypeormMfaStore implements MfaStore {
+  /** Store registration order. */
+  static readonly orderValue = 40;
+
   constructor(
     @InjectRepository(MfaEntity)
     private readonly mfa: Repository<MfaEntity>,

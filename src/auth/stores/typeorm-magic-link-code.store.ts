@@ -11,6 +11,9 @@ import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
 
 @Injectable()
 export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
+  /** Store registration order. */
+  static readonly orderValue = 60;
+
   constructor(
     @InjectRepository(MagicLinkCodeEntity)
     private readonly repo: Repository<MagicLinkCodeEntity>,

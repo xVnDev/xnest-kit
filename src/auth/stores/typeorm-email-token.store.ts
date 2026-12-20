@@ -12,6 +12,9 @@ import { EmailTokenEntity } from '../entities/email-token.entity.js';
 
 @Injectable()
 export class TypeormEmailTokenStore implements EmailTokenStore {
+  /** Store registration order. */
+  static readonly orderValue = 30;
+
   constructor(
     @InjectRepository(EmailTokenEntity)
     private readonly repo: Repository<EmailTokenEntity>,

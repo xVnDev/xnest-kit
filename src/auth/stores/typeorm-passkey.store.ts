@@ -13,6 +13,9 @@ import { PasskeyEntity } from '../entities/passkey.entity.js';
 
 @Injectable()
 export class TypeormPasskeyStore implements PasskeyStore {
+  /** Store registration order. */
+  static readonly orderValue = 90;
+
   constructor(
     @InjectRepository(PasskeyEntity)
     private readonly passkeys: Repository<PasskeyEntity>,
