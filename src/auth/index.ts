@@ -33,4 +33,4 @@ export {
   TypeormPasskeyStore,
   TypeormRefreshTokenStore,
   TypeormSessionStore,
-} from './stores/typeorm.stores.js';
+} from './stores/index.js';

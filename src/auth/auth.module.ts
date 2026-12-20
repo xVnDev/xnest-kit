@@ -40,7 +40,7 @@ import {
   TypeormPasskeyStore,
   TypeormRefreshTokenStore,
   TypeormSessionStore,
-} from './stores/typeorm.stores.js';
+} from './stores/index.js';
 
 function providerIf(condition: boolean, provider: Provider): Provider[] {
   return condition ? [provider] : [];
