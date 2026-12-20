@@ -117,8 +117,6 @@ export class XNestAuthModule {
     const wantsMagicLink = authOpts.magicLink !== undefined;
     const wantsOidc = authOpts.oidc !== undefined;
     const wantsMfa = authOpts.mfa !== undefined;
-    const wantsRefresh = authOpts.accessToken !== undefined && authOpts.refreshToken !== false;
-    const wantsHandoff = authOpts.handoff !== undefined;
     const wantsPasskey = authOpts.passkey !== undefined;
     const wantsApiKey = resolved.enableApiKeyProvider === true;
 

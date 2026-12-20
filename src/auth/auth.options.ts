@@ -164,7 +164,7 @@ function resolveDefaults(
   return {
     ...options,
     authentication,
-    authorization: { enabled: true, ...(options.authorization ?? {}) },
+    authorization: { enabled: true, ...options.authorization },
     useTypeormStores: options.useTypeormStores ?? parsed.AUTH_USE_TYPEORM_STORES,
     routePrefix: options.routePrefix ?? parsed.AUTH_ROUTE_PREFIX,
     enableControllers: options.enableControllers ?? parsed.AUTH_ENABLE_CONTROLLERS,

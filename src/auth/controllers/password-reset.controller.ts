@@ -45,7 +45,7 @@ export class PasswordResetController {
   @Post('forgot')
   @HttpCode(202)
   forgot(@Body({ schema: emailSchema }) body: EmailDto): void {
-    void this.passwordReset.request(body.email);
+    this.passwordReset.request(body.email);
   }
 
   /**
