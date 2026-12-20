@@ -23,9 +23,6 @@ import { HandoffEntity } from '../entities/handoff.entity.js';
  * @see https://docs.nestjs.com/data/typeorm.md
  */
 export class TypeormHandoffStore implements HandoffStore {
-  /** Store registration order: after OIDC state, before passkeys. */
-  static readonly orderValue = 80;
-
   /**
    * Creates the store and registers it as the `handoffs` source.
    *

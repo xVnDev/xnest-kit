@@ -39,17 +39,6 @@ import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entit
  */
 export class TypeormRefreshTokenStore implements RefreshTokenStore {
   /**
-   * Store registration order: 20, immediately after `SessionStore`.
-   *
-   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping registration deterministic
-   * ahead of email tokens and the remaining contracts.
-   *
-   * @see https://docs.nestjs.com/modules.md
-   * @see https://docs.nestjs.com/security/authentication.md
-   */
-  static readonly orderValue = 20;
-
-  /**
    * Creates the store with its two repositories and registers it as the
    * `refreshTokens` source.
    *

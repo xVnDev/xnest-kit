@@ -36,17 +36,6 @@ import { EmailTokenEntity } from '../entities/email-token.entity.js';
  */
 export class TypeormEmailTokenStore implements EmailTokenStore {
   /**
-   * Store registration order: 30, after sessions and refresh tokens.
-   *
-   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping this contract ahead of
-   * MFA and the remaining stores.
-   *
-   * @see https://docs.nestjs.com/modules.md
-   * @see https://docs.nestjs.com/security/authentication.md
-   */
-  static readonly orderValue = 30;
-
-  /**
    * Creates the store and registers it as the `emailTokens` source.
    *
    * @param repo TypeORM repository for `EmailTokenEntity`, used for all token reads and writes.

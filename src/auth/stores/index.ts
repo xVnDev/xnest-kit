@@ -2,10 +2,10 @@
  * TypeORM store implementations for every `@nestjs/authentication` storage
  * contract.
  *
- * `AUTH_TYPEORM_STORES` lists the classes in `orderValue` order, so
- * `XNestAuthModule` registers them in a deterministic sequence. Splitting the
- * implementations into files named after their contracts keeps import paths,
- * stack traces and documentation aligned with the NestJS docs.
+ * `AUTH_TYPEORM_STORES` lists the classes in a fixed sequence used by
+ * `XNestAuthModule`. Splitting the implementations into files named after their
+ * contracts keeps import paths, stack traces and documentation aligned with
+ * the NestJS docs.
  *
  * @see https://docs.nestjs.com/security/authentication.md
  * @see https://docs.nestjs.com/data/typeorm.md
@@ -42,7 +42,7 @@ import { TypeormRefreshTokenStore } from './refresh-token.store.js';
 import { TypeormSessionStore } from './session.store.js';
 
 /**
- * All TypeORM auth stores, ordered by their static `orderValue`.
+ * All TypeORM auth stores in registration order.
  *
  * @see https://docs.nestjs.com/security/authentication.md
  * @see https://docs.nestjs.com/data/typeorm.md

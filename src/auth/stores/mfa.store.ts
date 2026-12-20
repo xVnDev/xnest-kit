@@ -42,17 +42,6 @@ import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
  */
 export class TypeormMfaStore implements MfaStore {
   /**
-   * Store registration order: 40, after email tokens.
-   *
-   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping the MFA contract ahead of
-   * magic links and the remaining stores.
-   *
-   * @see https://docs.nestjs.com/modules.md
-   * @see https://docs.nestjs.com/security/authentication.md
-   */
-  static readonly orderValue = 40;
-
-  /**
    * Creates the store with its three repositories and registers it as the `mfa` source.
    *
    * @param mfa Repository for `MfaEntity`, holding TOTP secrets and the last used step.

@@ -29,9 +29,6 @@ import { PasskeyEntity } from '../entities/passkey.entity.js';
  * @see https://docs.nestjs.com/data/typeorm.md
  */
 export class TypeormPasskeyStore implements PasskeyStore {
-  /** Store registration order: last in the provider chain. */
-  static readonly orderValue = 90;
-
   /**
    * Creates the store and registers it as the `passkeys` source.
    *

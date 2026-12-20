@@ -37,17 +37,6 @@ import { SessionEntity } from '../entities/session.entity.js';
  */
 export class TypeormSessionStore implements SessionStore {
   /**
-   * Store registration order: 10, the first of the TypeORM auth stores.
-   *
-   * `AUTH_TYPEORM_STORES` follows `orderValue`, so this store is registered
-   * before refresh tokens, email tokens and the remaining contracts.
-   *
-   * @see https://docs.nestjs.com/modules.md
-   * @see https://docs.nestjs.com/security/authentication.md
-   */
-  static readonly orderValue = 10;
-
-  /**
    * Creates the store and registers it as the `sessions` source.
    *
    * @param repo TypeORM repository for `SessionEntity`, used for every session read and write.

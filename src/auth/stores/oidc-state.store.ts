@@ -23,9 +23,6 @@ import { OidcStateEntity } from '../entities/oidc-state.entity.js';
  * @see https://docs.nestjs.com/data/typeorm.md
  */
 export class TypeormOidcStateStore implements OidcStateStore {
-  /** Store registration order: after magic-link codes, before handoffs. */
-  static readonly orderValue = 70;
-
   /**
    * Creates the store and registers it as the `oidcStates` source.
    *

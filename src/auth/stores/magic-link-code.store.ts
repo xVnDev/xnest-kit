@@ -37,17 +37,6 @@ import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
  */
 export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
   /**
-   * Store registration order: 60, immediately after magic links.
-   *
-   * `AUTH_TYPEORM_STORES` follows `orderValue`, keeping the code contract next to
-   * the link contract it complements.
-   *
-   * @see https://docs.nestjs.com/modules.md
-   * @see https://docs.nestjs.com/security/authentication.md
-   */
-  static readonly orderValue = 60;
-
-  /**
    * Creates the store and registers it as the `magicLinkCodes` source.
    *
    * @param repo TypeORM repository for `MagicLinkCodeEntity`, used for code inserts,
