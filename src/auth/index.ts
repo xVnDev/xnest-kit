@@ -3,8 +3,12 @@ export { authConfig, resolveConfig } from './auth.options.js';
 export type { AuthConfig, AuthEnv, ResolvedXNestAuthModuleOptions, XNestAuthModuleOptions } from './auth.options.js';
 export { XNEST_AUTH_OPTIONS } from './auth.constants.js';
 
+export { AuthenticationProvider, ApiKeyProvider, SessionCookieProvider, JwtBearerProvider } from '@nestjs/authentication';
+export { github, google, microsoft } from '@nestjs/authentication';
+
 export * from './entities/index.js';
 export * from './interfaces/auth-user.interface.js';
+export { ApiKeyEntity } from './entities/api-key.entity.js';
 export * from './dto/auth.schemas.js';
 
 export { AuthUsersService } from './services/auth-users.service.js';
@@ -16,6 +20,7 @@ export { AuthOidcAccountResolver } from './services/auth-oidc-account.resolver.j
 
 export { SessionAuthProvider } from './providers/session-auth.provider.js';
 export { JwtAuthProvider } from './providers/jwt-auth.provider.js';
+export { ApiKeyAuthProvider } from './providers/api-key-auth.provider.js';
 
 export { TypeormSessionStore } from './stores/typeorm-session.store.js';
 export { TypeormRefreshTokenStore } from './stores/typeorm-refresh-token.store.js';

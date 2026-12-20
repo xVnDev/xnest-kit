@@ -1,5 +1,6 @@
 export * from './user.entity.js';
 export * from './user-identity.entity.js';
+export * from './api-key.entity.js';
 export * from './session.entity.js';
 export * from './refresh-token.entity.js';
 export * from './refresh-token-family.entity.js';
@@ -27,12 +28,14 @@ import { PasskeyEntity } from './passkey.entity.js';
 import { RefreshTokenEntity } from './refresh-token.entity.js';
 import { RefreshTokenFamilyEntity } from './refresh-token-family.entity.js';
 import { SessionEntity } from './session.entity.js';
+import { ApiKeyEntity } from './api-key.entity.js';
 import { UserIdentityEntity } from './user-identity.entity.js';
 import { UserEntity } from './user.entity.js';
 
 /** All TypeORM entities required by xnest-kit auth stores. */
 export const AUTH_TYPEORM_ENTITIES = [
   UserEntity,
+  ApiKeyEntity,
   UserIdentityEntity,
   SessionEntity,
   RefreshTokenEntity,

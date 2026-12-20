@@ -16,6 +16,13 @@ import { zodBooleanEnv } from '../common/env.js';
 export type AuthEnv = NodeJS.ProcessEnv;
 
 /** Extra xnest-kit auth options on top of Nest authentication options. */
+export interface XNestApiKeyOptions {
+  /** Prefix for generated keys, e.g. xnk_<id>_<secret>. */
+  prefix?: string;
+  /** WWW-Authenticate realm. */
+  realm?: string;
+}
+
 export interface XNestAuthModuleOptions {
   /** Options passed to `AuthenticationModule.forRoot(...)`. */
   authentication?: AuthenticationModuleForRootOptions;
@@ -31,6 +38,10 @@ export interface XNestAuthModuleOptions {
   enableSessionProvider?: boolean;
   /** Enable JWT bearer auth provider. Default true when accessToken config exists. */
   enableJwtProvider?: boolean;
+  /** Enable API key provider. Default false. */
+  enableApiKeyProvider?: boolean;
+  /** API key provider options. */
+  apiKey?: XNestApiKeyOptions;
 }
 
 const envSchema = z.object({
@@ -43,6 +54,9 @@ const envSchema = z.object({
   AUTH_JWT_SECRET: z.string().min(32).optional(),
   AUTH_JWT_ISSUER: z.string().min(1).optional(),
   AUTH_JWT_AUDIENCE: z.string().min(1).optional(),
+  AUTH_ENABLE_API_KEY_PROVIDER: zodBooleanEnv.default(false),
+  AUTH_API_KEY_PREFIX: z.string().min(1).max(16).optional(),
+  AUTH_API_KEY_REALM: z.string().min(1).optional(),
 });
 
 /** Resolved options used by the auth module. */
@@ -86,6 +100,9 @@ function resolveDefaults(
     parsed.AUTH_ENABLE_JWT_PROVIDER ??
     authentication.accessToken !== undefined;
 
+  const enableApiKeyProvider =
+    options.enableApiKeyProvider ?? parsed.AUTH_ENABLE_API_KEY_PROVIDER ?? false;
+
   return {
     ...options,
     authentication,
@@ -95,6 +112,11 @@ function resolveDefaults(
     enableControllers: options.enableControllers ?? parsed.AUTH_ENABLE_CONTROLLERS,
     enableSessionProvider,
     enableJwtProvider,
+    enableApiKeyProvider,
+    apiKey: {
+      prefix: options.apiKey?.prefix ?? parsed.AUTH_API_KEY_PREFIX ?? 'xnk',
+      realm: options.apiKey?.realm ?? parsed.AUTH_API_KEY_REALM ?? 'api',
+    },
   };
 }
 

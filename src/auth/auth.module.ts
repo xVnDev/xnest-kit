@@ -21,6 +21,7 @@ import { AuthMagicLinkHandler } from './services/auth-magic-link.handler.js';
 import { AuthOidcAccountResolver } from './services/auth-oidc-account.resolver.js';
 import { SessionAuthProvider } from './providers/session-auth.provider.js';
 import { JwtAuthProvider } from './providers/jwt-auth.provider.js';
+import { ApiKeyAuthProvider } from './providers/api-key-auth.provider.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { AuthTokenController } from './controllers/auth-token.controller.js';
 import { AuthPasswordController } from './controllers/auth-password.controller.js';
@@ -28,6 +29,7 @@ import { AuthEmailController } from './controllers/auth-email.controller.js';
 import { AuthMfaController } from './controllers/auth-mfa.controller.js';
 import { AuthMagicLinkController } from './controllers/auth-magic-link.controller.js';
 import { AuthOidcController } from './controllers/auth-oidc.controller.js';
+import { AuthApiKeyController } from './controllers/auth-api-key.controller.js';
 import { TypeormSessionStore } from './stores/typeorm-session.store.js';
 import { TypeormRefreshTokenStore } from './stores/typeorm-refresh-token.store.js';
 import { TypeormEmailTokenStore } from './stores/typeorm-email-token.store.js';
@@ -68,6 +70,7 @@ export class XNestAuthModule {
     const wantsRefresh = authOpts.accessToken !== undefined && authOpts.refreshToken !== false;
     const wantsHandoff = authOpts.handoff !== undefined;
     const wantsPasskey = authOpts.passkey !== undefined;
+    const wantsApiKey = resolved.enableApiKeyProvider === true;
 
     const storeProviders: Provider[] = resolved.useTypeormStores
       ? [
@@ -93,6 +96,7 @@ export class XNestAuthModule {
     const authProviderProviders: Provider[] = [
       ...providerIf(Boolean(wantsSession), SessionAuthProvider),
       ...providerIf(Boolean(wantsJwt), JwtAuthProvider),
+      ...providerIf(Boolean(wantsApiKey), ApiKeyAuthProvider),
     ];
 
     const controllers = resolved.enableControllers
@@ -104,6 +108,7 @@ export class XNestAuthModule {
           ...controllerIf(wantsMfa, AuthMfaController),
           ...controllerIf(wantsMagicLink, AuthMagicLinkController),
           ...controllerIf(wantsOidc, AuthOidcController),
+          ...controllerIf(wantsApiKey, AuthApiKeyController),
         ]
       : [];
 
@@ -133,6 +138,7 @@ export class XNestAuthModule {
         AuthPasswordService,
         AuthenticationModule,
         AuthorizationModule,
+        ...(wantsApiKey ? [ApiKeyAuthProvider] : []),
       ],
     };
   }

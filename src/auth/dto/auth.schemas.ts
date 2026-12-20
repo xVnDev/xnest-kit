@@ -43,3 +43,9 @@ export const confirmMfaSchema = z.object({
   code: z.string().min(1),
 });
 export type ConfirmMfaDto = z.infer<typeof confirmMfaSchema>;
+
+export const createApiKeySchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  expiresInDays: z.number().int().positive().max(3650).optional(),
+});
+export type CreateApiKeyDto = z.infer<typeof createApiKeySchema>;
