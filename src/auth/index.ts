@@ -26,7 +26,7 @@ export { ApiKeyEntity } from './entities/api-key.entity.js';
 export * from './dto/auth.schemas.js';
 
 export { UsersService } from './services/users.service.js';
-export { PasswordService } from './services/password.service.js';
+export { CredentialsService } from './services/credentials.service.js';
 export { EmailVerificationHandlerImpl } from './services/email-verification.handler.js';
 export { PasswordResetHandlerImpl } from './services/password-reset.handler.js';
 export { MagicLinkHandlerImpl } from './services/magic-link.handler.js';
