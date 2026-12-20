@@ -1,7 +1,7 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_refresh_token_families' })
-export class AuthRefreshTokenFamilyEntity {
+export class RefreshTokenFamilyEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   familyId!: string;
 

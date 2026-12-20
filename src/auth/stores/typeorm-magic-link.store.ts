@@ -3,13 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthenticationStorage, type MagicLinkRecord, type MagicLinkStore } from '@nestjs/authentication';
 
-import { AuthMagicLinkEntity } from '../entities/auth-magic-link.entity.js';
+import { MagicLinkEntity } from '../entities/magic-link.entity.js';
 
 @Injectable()
 export class TypeormMagicLinkStore implements MagicLinkStore {
   constructor(
-    @InjectRepository(AuthMagicLinkEntity)
-    private readonly repo: Repository<AuthMagicLinkEntity>,
+    @InjectRepository(MagicLinkEntity)
+    private readonly repo: Repository<MagicLinkEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ magicLinks: this });
@@ -31,7 +31,7 @@ export class TypeormMagicLinkStore implements MagicLinkStore {
   }
 
   async consumeMagicLink(id: string): Promise<MagicLinkRecord | undefined> {
-    const rows: AuthMagicLinkEntity[] = await this.repo.query(
+    const rows: MagicLinkEntity[] = await this.repo.query(
       `DELETE FROM "auth_magic_links" WHERE "id" = $1 RETURNING *`,
       [id],
     );

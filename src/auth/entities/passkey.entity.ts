@@ -3,7 +3,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import type { PasskeyAlgorithm } from '@nestjs/authentication';
 
 @Entity({ name: 'auth_passkeys' })
-export class AuthPasskeyEntity {
+export class PasskeyEntity {
   @PrimaryColumn({ type: 'varchar', length: 256 })
   id!: string; // credential id (base64url)
 

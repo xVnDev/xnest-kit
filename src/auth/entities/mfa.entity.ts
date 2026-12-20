@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_mfa' })
-export class AuthMfaEntity {
+export class MfaEntity {
   @PrimaryColumn({ type: 'uuid' })
   userId!: string;
 

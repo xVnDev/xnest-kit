@@ -3,7 +3,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import type { MfaState } from '@nestjs/authentication';
 
 @Entity({ name: 'auth_sessions' })
-export class AuthSessionEntity {
+export class SessionEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string; // sha256(token)
 

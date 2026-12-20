@@ -1,8 +1,8 @@
-import type { AuthUserEntity } from '../entities/auth-user.entity.js';
+import type { UserEntity } from '../entities/user.entity.js';
 
 /** Public user shape exposed by auth APIs (no password hash). */
 export type AuthUser = Pick<
-  AuthUserEntity,
+  UserEntity,
   'id' | 'email' | 'emailVerified' | 'roles' | 'name' | 'isActive' | 'createdAt' | 'updatedAt'
 >;
 

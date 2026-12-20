@@ -2,7 +2,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_mfa_recovery_codes' })
 @Index(['userId'])
-export class AuthMfaRecoveryCodeEntity {
+export class MfaRecoveryCodeEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   hash!: string;
 

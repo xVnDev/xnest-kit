@@ -8,13 +8,13 @@ import {
   type EmailTokenStore,
 } from '@nestjs/authentication';
 
-import { AuthEmailTokenEntity } from '../entities/auth-email-token.entity.js';
+import { EmailTokenEntity } from '../entities/email-token.entity.js';
 
 @Injectable()
 export class TypeormEmailTokenStore implements EmailTokenStore {
   constructor(
-    @InjectRepository(AuthEmailTokenEntity)
-    private readonly repo: Repository<AuthEmailTokenEntity>,
+    @InjectRepository(EmailTokenEntity)
+    private readonly repo: Repository<EmailTokenEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ emailTokens: this });
@@ -35,7 +35,7 @@ export class TypeormEmailTokenStore implements EmailTokenStore {
     purpose: EmailTokenPurpose,
   ): Promise<EmailTokenRecord | undefined> {
     // Atomic get-and-delete.
-    const rows: AuthEmailTokenEntity[] = await this.repo.query(
+    const rows: EmailTokenEntity[] = await this.repo.query(
       `DELETE FROM "auth_email_tokens" WHERE "id" = $1 AND "purpose" = $2 RETURNING *`,
       [id, purpose],
     );
@@ -47,7 +47,7 @@ export class TypeormEmailTokenStore implements EmailTokenStore {
     await this.repo.delete({ userId, purpose });
   }
 
-  private toRecord(row: AuthEmailTokenEntity): EmailTokenRecord {
+  private toRecord(row: EmailTokenEntity): EmailTokenRecord {
     return {
       id: row.id,
       purpose: row.purpose,
@@ -59,7 +59,7 @@ export class TypeormEmailTokenStore implements EmailTokenStore {
     };
   }
 
-  private toEntity(record: EmailTokenRecord): AuthEmailTokenEntity {
+  private toEntity(record: EmailTokenRecord): EmailTokenEntity {
     return this.repo.create({
       id: record.id,
       purpose: record.purpose,

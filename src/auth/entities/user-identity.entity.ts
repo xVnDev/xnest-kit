@@ -9,23 +9,23 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { AuthUserEntity } from './auth-user.entity.js';
+import { UserEntity } from './user.entity.js';
 
 /** External identity linked to a local user (OIDC/passkey/magic-link metadata). */
-@Entity({ name: 'auth_user_identities' })
+@Entity({ name: 'user_identities' })
 @Index(['provider', 'providerSubject'], { unique: true })
-export class AuthUserIdentityEntity {
+export class UserIdentityEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
   @Column({ type: 'uuid' })
   userId!: string;
 
-  @ManyToOne(() => AuthUserEntity, (user) => user.identities, {
+  @ManyToOne(() => UserEntity, (user) => user.identities, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'userId' })
-  user!: AuthUserEntity;
+  user!: UserEntity;
 
   /** Provider name: password, oidc:google, passkey, magic-link, ... */
   @Column({ type: 'varchar', length: 100 })

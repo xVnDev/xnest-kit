@@ -2,7 +2,7 @@ import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity({ name: 'auth_mfa_failures' })
 @Index(['userId', 'at'])
-export class AuthMfaFailureEntity {
+export class MfaFailureEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 

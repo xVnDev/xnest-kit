@@ -1,7 +1,7 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_magic_links' })
-export class AuthMagicLinkEntity {
+export class MagicLinkEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string; // sha256(token + secret)
 

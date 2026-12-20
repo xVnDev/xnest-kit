@@ -3,16 +3,16 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { AuthenticationStorage, type RefreshTokenRecord, type RefreshTokenStore } from '@nestjs/authentication';
 
-import { AuthRefreshTokenEntity } from '../entities/auth-refresh-token.entity.js';
-import { AuthRefreshTokenFamilyEntity } from '../entities/auth-refresh-token-family.entity.js';
+import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
+import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
 
 @Injectable()
 export class TypeormRefreshTokenStore implements RefreshTokenStore {
   constructor(
-    @InjectRepository(AuthRefreshTokenEntity)
-    private readonly repo: Repository<AuthRefreshTokenEntity>,
-    @InjectRepository(AuthRefreshTokenFamilyEntity)
-    private readonly families: Repository<AuthRefreshTokenFamilyEntity>,
+    @InjectRepository(RefreshTokenEntity)
+    private readonly repo: Repository<RefreshTokenEntity>,
+    @InjectRepository(RefreshTokenFamilyEntity)
+    private readonly families: Repository<RefreshTokenFamilyEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ refreshTokens: this });
@@ -41,7 +41,7 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     await this.families
       .createQueryBuilder()
       .insert()
-      .into(AuthRefreshTokenFamilyEntity)
+      .into(RefreshTokenFamilyEntity)
       .values({
         familyId: record.familyId,
         userId: record.userId,
@@ -52,7 +52,7 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
       .execute();
     await this.families
       .createQueryBuilder()
-      .update(AuthRefreshTokenFamilyEntity)
+      .update(RefreshTokenFamilyEntity)
       .set({ familyExpiresAt: record.familyExpiresAt, userId: record.userId })
       .where('"familyId" = :familyId', { familyId: record.familyId })
       .execute();
@@ -62,7 +62,7 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
   async markRefreshTokenUsed(id: string, at: Date): Promise<boolean> {
     const res = await this.repo
       .createQueryBuilder()
-      .update(AuthRefreshTokenEntity)
+      .update(RefreshTokenEntity)
       .set({ usedAt: at })
       .where('id = :id', { id })
       .andWhere('"usedAt" IS NULL')
@@ -81,14 +81,14 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
       if (ids.length > 0) {
         // lock rows in id order to avoid deadlocks
         await m
-          .createQueryBuilder(AuthRefreshTokenEntity, 't')
+          .createQueryBuilder(RefreshTokenEntity, 't')
           .setLock('pessimistic_write')
           .where('t.id IN (:...ids)', { ids })
           .orderBy('t.id', 'ASC')
           .getMany();
         await m
           .createQueryBuilder()
-          .update(AuthRefreshTokenEntity)
+          .update(RefreshTokenEntity)
           .set({ revokedAt: now })
           .where({ id: In(ids) })
           .andWhere('"revokedAt" IS NULL')
@@ -96,13 +96,13 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
       }
       // mark family revoked (covers tokens saved after revocation)
       await m.upsert(
-        AuthRefreshTokenFamilyEntity,
+        RefreshTokenFamilyEntity,
         { familyId, userId, revokedAt: now, familyExpiresAt },
         ['familyId'],
       );
       await m
         .createQueryBuilder()
-        .update(AuthRefreshTokenFamilyEntity)
+        .update(RefreshTokenFamilyEntity)
         .set({ revokedAt: now })
         .where('"familyId" = :familyId', { familyId })
         .andWhere('"revokedAt" IS NULL')
@@ -131,14 +131,14 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     // also revoke family rows for user
     await this.families
       .createQueryBuilder()
-      .update(AuthRefreshTokenFamilyEntity)
+      .update(RefreshTokenFamilyEntity)
       .set({ revokedAt: new Date() })
       .where('"userId" = :userId', { userId })
       .andWhere('"revokedAt" IS NULL')
       .execute();
   }
 
-  private toRecord(row: AuthRefreshTokenEntity): RefreshTokenRecord {
+  private toRecord(row: RefreshTokenEntity): RefreshTokenRecord {
     return {
       id: row.id,
       familyId: row.familyId,
@@ -151,7 +151,7 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
     };
   }
 
-  private toEntity(record: RefreshTokenRecord): AuthRefreshTokenEntity {
+  private toEntity(record: RefreshTokenRecord): RefreshTokenEntity {
     return this.repo.create({
       id: record.id,
       familyId: record.familyId,

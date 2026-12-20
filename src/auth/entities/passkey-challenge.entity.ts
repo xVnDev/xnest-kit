@@ -1,7 +1,7 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_passkey_challenges' })
-export class AuthPasskeyChallengeEntity {
+export class PasskeyChallengeEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string;
 

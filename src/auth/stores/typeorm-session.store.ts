@@ -3,13 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthenticationStorage, type SessionRecord, type SessionStore } from '@nestjs/authentication';
 
-import { AuthSessionEntity } from '../entities/auth-session.entity.js';
+import { SessionEntity } from '../entities/session.entity.js';
 
 @Injectable()
 export class TypeormSessionStore implements SessionStore {
   constructor(
-    @InjectRepository(AuthSessionEntity)
-    private readonly repo: Repository<AuthSessionEntity>,
+    @InjectRepository(SessionEntity)
+    private readonly repo: Repository<SessionEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ sessions: this });
@@ -34,7 +34,7 @@ export class TypeormSessionStore implements SessionStore {
     // Conditional forward-only update; do not resurrect deleted sessions.
     await this.repo
       .createQueryBuilder()
-      .update(AuthSessionEntity)
+      .update(SessionEntity)
       .set({ lastActiveAt })
       .where('id = :id', { id })
       .andWhere('lastActiveAt < :lastActiveAt', { lastActiveAt })
@@ -55,7 +55,7 @@ export class TypeormSessionStore implements SessionStore {
     await this.repo.delete({ userId });
   }
 
-  private toRecord(row: AuthSessionEntity): SessionRecord {
+  private toRecord(row: SessionEntity): SessionRecord {
     return {
       id: row.id,
       userId: row.userId,
@@ -67,7 +67,7 @@ export class TypeormSessionStore implements SessionStore {
     };
   }
 
-  private toEntity(record: SessionRecord): AuthSessionEntity {
+  private toEntity(record: SessionRecord): SessionEntity {
     return this.repo.create({
       id: record.id,
       userId: record.userId,

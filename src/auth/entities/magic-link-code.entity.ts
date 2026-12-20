@@ -3,7 +3,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 @Entity({ name: 'auth_magic_link_codes' })
 @Index(['key'])
 @Index(['email'])
-export class AuthMagicLinkCodeEntity {
+export class MagicLinkCodeEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string;
 

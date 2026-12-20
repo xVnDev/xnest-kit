@@ -8,16 +8,16 @@ import {
   type PasskeyStore,
 } from '@nestjs/authentication';
 
-import { AuthPasskeyChallengeEntity } from '../entities/auth-passkey-challenge.entity.js';
-import { AuthPasskeyEntity } from '../entities/auth-passkey.entity.js';
+import { PasskeyChallengeEntity } from '../entities/passkey-challenge.entity.js';
+import { PasskeyEntity } from '../entities/passkey.entity.js';
 
 @Injectable()
 export class TypeormPasskeyStore implements PasskeyStore {
   constructor(
-    @InjectRepository(AuthPasskeyEntity)
-    private readonly passkeys: Repository<AuthPasskeyEntity>,
-    @InjectRepository(AuthPasskeyChallengeEntity)
-    private readonly challenges: Repository<AuthPasskeyChallengeEntity>,
+    @InjectRepository(PasskeyEntity)
+    private readonly passkeys: Repository<PasskeyEntity>,
+    @InjectRepository(PasskeyChallengeEntity)
+    private readonly challenges: Repository<PasskeyChallengeEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ passkeys: this });
@@ -40,7 +40,7 @@ export class TypeormPasskeyStore implements PasskeyStore {
   }
 
   async consumePasskeyChallenge(id: string): Promise<PasskeyChallengeRecord | undefined> {
-    const rows: AuthPasskeyChallengeEntity[] = await this.challenges.query(
+    const rows: PasskeyChallengeEntity[] = await this.challenges.query(
       `DELETE FROM "auth_passkey_challenges" WHERE "id" = $1 RETURNING *`,
       [id],
     );
@@ -84,7 +84,7 @@ export class TypeormPasskeyStore implements PasskeyStore {
     // Conditional atomic update: only move counter up, or keep 0 at 0 for synced passkeys.
     const res = await this.passkeys
       .createQueryBuilder()
-      .update(AuthPasskeyEntity)
+      .update(PasskeyEntity)
       .set({ counter, lastUsedAt: usedAt })
       .where('id = :id', { id })
       .andWhere('(counter < :counter OR (counter = 0 AND :counter = 0))', { counter })
@@ -97,7 +97,7 @@ export class TypeormPasskeyStore implements PasskeyStore {
     return (res.affected ?? 0) > 0;
   }
 
-  private toPasskey(row: AuthPasskeyEntity): PasskeyRecord {
+  private toPasskey(row: PasskeyEntity): PasskeyRecord {
     return {
       id: row.id,
       userId: row.userId,

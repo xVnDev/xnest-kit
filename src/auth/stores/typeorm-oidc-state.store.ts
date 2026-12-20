@@ -3,13 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthenticationStorage, type OidcStateStore, type OidcTransaction } from '@nestjs/authentication';
 
-import { AuthOidcStateEntity } from '../entities/auth-oidc-state.entity.js';
+import { OidcStateEntity } from '../entities/oidc-state.entity.js';
 
 @Injectable()
 export class TypeormOidcStateStore implements OidcStateStore {
   constructor(
-    @InjectRepository(AuthOidcStateEntity)
-    private readonly repo: Repository<AuthOidcStateEntity>,
+    @InjectRepository(OidcStateEntity)
+    private readonly repo: Repository<OidcStateEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ oidcStates: this });
@@ -36,7 +36,7 @@ export class TypeormOidcStateStore implements OidcStateStore {
   }
 
   async consumeOidcState(state: string): Promise<OidcTransaction | undefined> {
-    const rows: AuthOidcStateEntity[] = await this.repo.query(
+    const rows: OidcStateEntity[] = await this.repo.query(
       `DELETE FROM "auth_oidc_states" WHERE "state" = $1 RETURNING *`,
       [state],
     );

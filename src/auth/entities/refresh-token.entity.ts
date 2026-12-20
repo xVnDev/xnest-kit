@@ -2,7 +2,7 @@ import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_refresh_tokens' })
 @Index(['userId', 'familyId'])
-export class AuthRefreshTokenEntity {
+export class RefreshTokenEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string; // sha256(token)
 

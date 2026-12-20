@@ -5,12 +5,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PasswordHasher } from '@nestjs/authentication';
 
-import { AuthUserEntity } from '../entities/auth-user.entity.js';
+import { UserEntity } from '../entities/user.entity.js';
 import type { AuthUser, AuthUserCredentials, CreateAuthUserInput } from '../interfaces/auth-user.interface.js';
 
 const normalizeEmail = (email: string): string => email.trim().normalize('NFC').toLowerCase();
 
-const toPublicUser = (row: AuthUserEntity): AuthUser => ({
+const toPublicUser = (row: UserEntity): AuthUser => ({
   id: row.id,
   email: row.email,
   emailVerified: row.emailVerified,
@@ -25,8 +25,8 @@ const toPublicUser = (row: AuthUserEntity): AuthUser => ({
 @Injectable()
 export class AuthUsersService {
   constructor(
-    @InjectRepository(AuthUserEntity)
-    private readonly repo: Repository<AuthUserEntity>,
+    @InjectRepository(UserEntity)
+    private readonly repo: Repository<UserEntity>,
     private readonly passwordHasher: PasswordHasher,
   ) {}
 

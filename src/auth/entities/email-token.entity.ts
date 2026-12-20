@@ -4,7 +4,7 @@ import type { EmailTokenPurpose } from '@nestjs/authentication';
 
 @Entity({ name: 'auth_email_tokens' })
 @Index(['userId', 'purpose'])
-export class AuthEmailTokenEntity {
+export class EmailTokenEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string; // sha256(token)
 

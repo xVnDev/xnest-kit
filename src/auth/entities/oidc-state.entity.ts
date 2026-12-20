@@ -1,7 +1,7 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_oidc_states' })
-export class AuthOidcStateEntity {
+export class OidcStateEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   state!: string;
 

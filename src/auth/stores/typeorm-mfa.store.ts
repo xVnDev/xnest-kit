@@ -3,19 +3,19 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthenticationStorage, type MfaStore, type TotpRecord } from '@nestjs/authentication';
 
-import { AuthMfaEntity } from '../entities/auth-mfa.entity.js';
-import { AuthMfaFailureEntity } from '../entities/auth-mfa-failure.entity.js';
-import { AuthMfaRecoveryCodeEntity } from '../entities/auth-mfa-recovery-code.entity.js';
+import { MfaEntity } from '../entities/mfa.entity.js';
+import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
+import { MfaRecoveryCodeEntity } from '../entities/mfa-recovery-code.entity.js';
 
 @Injectable()
 export class TypeormMfaStore implements MfaStore {
   constructor(
-    @InjectRepository(AuthMfaEntity)
-    private readonly mfa: Repository<AuthMfaEntity>,
-    @InjectRepository(AuthMfaRecoveryCodeEntity)
-    private readonly codes: Repository<AuthMfaRecoveryCodeEntity>,
-    @InjectRepository(AuthMfaFailureEntity)
-    private readonly failures: Repository<AuthMfaFailureEntity>,
+    @InjectRepository(MfaEntity)
+    private readonly mfa: Repository<MfaEntity>,
+    @InjectRepository(MfaRecoveryCodeEntity)
+    private readonly codes: Repository<MfaRecoveryCodeEntity>,
+    @InjectRepository(MfaFailureEntity)
+    private readonly failures: Repository<MfaFailureEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ mfa: this });
@@ -62,7 +62,7 @@ export class TypeormMfaStore implements MfaStore {
     // Atomic conditional update: only if step is greater than stored.
     const res = await this.mfa
       .createQueryBuilder()
-      .update(AuthMfaEntity)
+      .update(MfaEntity)
       .set({ lastUsedStep: step })
       .where('"userId" = :userId', { userId })
       .andWhere('("lastUsedStep" IS NULL OR "lastUsedStep" < :step)', { step })
@@ -72,10 +72,10 @@ export class TypeormMfaStore implements MfaStore {
 
   async saveRecoveryCodes(userId: string, hashes: string[]): Promise<void> {
     await this.mfa.manager.transaction(async (m) => {
-      await m.delete(AuthMfaRecoveryCodeEntity, { userId });
+      await m.delete(MfaRecoveryCodeEntity, { userId });
       if (hashes.length > 0) {
         await m.insert(
-          AuthMfaRecoveryCodeEntity,
+          MfaRecoveryCodeEntity,
           hashes.map((hash) => ({ hash, userId })),
         );
       }

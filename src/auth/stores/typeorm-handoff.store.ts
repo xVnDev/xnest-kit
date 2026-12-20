@@ -3,13 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuthenticationStorage, type HandoffRecord, type HandoffStore } from '@nestjs/authentication';
 
-import { AuthHandoffEntity } from '../entities/auth-handoff.entity.js';
+import { HandoffEntity } from '../entities/handoff.entity.js';
 
 @Injectable()
 export class TypeormHandoffStore implements HandoffStore {
   constructor(
-    @InjectRepository(AuthHandoffEntity)
-    private readonly repo: Repository<AuthHandoffEntity>,
+    @InjectRepository(HandoffEntity)
+    private readonly repo: Repository<HandoffEntity>,
     storage: AuthenticationStorage,
   ) {
     storage.registerSource({ handoffs: this });
@@ -37,7 +37,7 @@ export class TypeormHandoffStore implements HandoffStore {
   }
 
   async consumeHandoff(id: string): Promise<HandoffRecord | undefined> {
-    const rows: AuthHandoffEntity[] = await this.repo.query(
+    const rows: HandoffEntity[] = await this.repo.query(
       `DELETE FROM "auth_handoffs" WHERE "id" = $1 RETURNING *`,
       [id],
     );
@@ -45,7 +45,7 @@ export class TypeormHandoffStore implements HandoffStore {
     return row ? this.toRecord(row) : undefined;
   }
 
-  private toRecord(row: AuthHandoffEntity): HandoffRecord {
+  private toRecord(row: HandoffEntity): HandoffRecord {
     return {
       id: row.id,
       userId: row.userId,

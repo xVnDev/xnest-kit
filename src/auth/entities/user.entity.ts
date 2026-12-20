@@ -8,11 +8,11 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { AuthUserIdentityEntity } from './auth-user-identity.entity.js';
+import { UserIdentityEntity } from './user-identity.entity.js';
 
 /** Application user used by xnest-kit auth flows. */
-@Entity({ name: 'auth_users' })
-export class AuthUserEntity {
+@Entity({ name: 'users' })
+export class UserEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -38,8 +38,8 @@ export class AuthUserEntity {
   @Column({ type: 'boolean', default: true })
   isActive!: boolean;
 
-  @OneToMany(() => AuthUserIdentityEntity, (identity) => identity.user)
-  identities!: AuthUserIdentityEntity[];
+  @OneToMany(() => UserIdentityEntity, (identity) => identity.user)
+  identities!: UserIdentityEntity[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;

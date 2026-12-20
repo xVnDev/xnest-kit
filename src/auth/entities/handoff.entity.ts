@@ -1,7 +1,7 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 @Entity({ name: 'auth_handoffs' })
-export class AuthHandoffEntity {
+export class HandoffEntity {
   @PrimaryColumn({ type: 'varchar', length: 128 })
   id!: string; // sha256(code)
 
