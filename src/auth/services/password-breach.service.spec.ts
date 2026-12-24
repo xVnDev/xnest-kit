@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { BadRequestException } from '@nestjs/common';
 import { CacheModule, CACHE_MANAGER } from '@nestjs/cache-manager';
 import { HttpClientModule } from '@nestjs/http-client';
@@ -16,7 +15,9 @@ import { resolveConfig } from '../auth.options.js';
 import { PasswordBreachService } from './password-breach.service.js';
 
 const password = 'password123';
-const hash = createHash('sha1').update(password).digest('hex').toUpperCase();
+// Known SHA-1 of "password123", used only to derive the HIBP k-anonymity
+// prefix/suffix for assertions (never a stored or authentication hash).
+const hash = 'CBFDAC6008F9CAB4083784CBD1874F76618D2A97';
 const prefix = hash.slice(0, 5);
 const suffix = hash.slice(5);
 const cacheKey = `${XNEST_PASSWORD_BREACH_CACHE_PREFIX}${prefix}`;
@@ -99,6 +100,13 @@ describe('PasswordBreachService', () => {
     );
   });
 
+  it('resolves assertNotBreached for a clean password', async () => {
+    const { service, cache } = createService();
+    vi.mocked(cache.get).mockResolvedValueOnce(`${suffix}:0\r\n`);
+
+    await expect(service.assertNotBreached(password)).resolves.toBeUndefined();
+  });
+
   it('respects minBreachCount', async () => {
     const { service, cache } = createService({ minBreachCount: 3 });
     vi.mocked(cache.get).mockResolvedValueOnce(`${suffix}:2\r\n`);
@@ -138,6 +146,30 @@ describe('PasswordBreachService', () => {
     await expect(service.check(password)).resolves.toEqual({
       breached: false,
       count: 0,
+      checked: true,
+    });
+  });
+
+  it('returns count 0 when no line matches the suffix', async () => {
+    const { service, cache } = createService();
+    vi.mocked(cache.get).mockResolvedValueOnce(
+      `\r\nno-colon\r\n${'0'.repeat(35)}:99\r\n`,
+    );
+
+    await expect(service.check(password)).resolves.toEqual({
+      breached: false,
+      count: 0,
+      checked: true,
+    });
+  });
+
+  it('matches suffixes case-insensitively', async () => {
+    const { service, cache } = createService();
+    vi.mocked(cache.get).mockResolvedValueOnce(`${suffix.toLowerCase()}:5\r\n`);
+
+    await expect(service.check(password)).resolves.toEqual({
+      breached: true,
+      count: 5,
       checked: true,
     });
   });

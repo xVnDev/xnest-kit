@@ -103,10 +103,12 @@ export class PasswordBreachService {
    */
   async check(password: string): Promise<PasswordBreachResult> {
     const options = this.authOptions.passwordBreach!;
-    const hash = createHash('sha1')
-      .update(password)
-      .digest('hex')
-      .toUpperCase();
+    // SHA-1 is mandated by the Pwned Passwords k-anonymity API. This digest is
+    // never stored or used for authentication; only its first 5 hex characters
+    // are sent upstream.
+    // codeql[js/insufficient-password-hash]: k-anonymity lookup, not a password hash
+    const digest = createHash('sha1').update(password).digest('hex');
+    const hash = digest.toUpperCase();
     const prefix = hash.slice(0, 5);
     const suffix = hash.slice(5);
     const cacheKey = `${XNEST_PASSWORD_BREACH_CACHE_PREFIX}${prefix}`;

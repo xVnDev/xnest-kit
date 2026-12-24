@@ -230,6 +230,29 @@ describe('authConfig', () => {
     });
   });
 
+  it('omits breached-password options when disabled via environment', () => {
+    const resolved = resolveConfig({}, { AUTH_PASSWORD_BREACH_ENABLED: 'false' })();
+
+    expect(resolved.passwordBreach).toBeUndefined();
+    expect(resolved).not.toHaveProperty('passwordBreach');
+  });
+
+  it('resolves explicit disabled breached-password options with defaults', () => {
+    const resolved = resolveConfig(
+      { passwordBreach: { enabled: false } },
+      {},
+    )();
+
+    expect(resolved.passwordBreach).toEqual({
+      enabled: false,
+      baseUrl: 'https://api.pwnedpasswords.com',
+      timeout: '5s',
+      cacheTtl: 300_000,
+      minBreachCount: 1,
+      failOpen: true,
+    });
+  });
+
   it('rejects malformed environment values', () => {
     expect(() =>
       resolveConfig({}, { AUTH_ENABLE_CONTROLLERS: 'yes' })(),
