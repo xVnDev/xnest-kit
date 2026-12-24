@@ -10,7 +10,16 @@
  * @see https://docs.nestjs.com/controllers.md
  */
 
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import {
   CurrentUser,
   type PasskeyAuthenticationResponse,
@@ -47,7 +56,10 @@ export class PasskeyController {
   @Post('registration/options')
   @HttpCode(200)
   registrationOptions(@CurrentUser() user: { id: string; email: string }) {
-    return this.passkeyService.registrationOptions({ id: user.id, name: user.email });
+    return this.passkeyService.registrationOptions({
+      id: user.id,
+      name: user.email,
+    });
   }
 
   /**
@@ -77,7 +89,11 @@ export class PasskeyController {
   @Get()
   async list(@CurrentUser() user: { id: string; email: string }) {
     const passkeys = await this.passkeyService.listPasskeys(user.id);
-    return passkeys.map(({ id, createdAt, lastUsedAt }) => ({ id, createdAt, lastUsedAt }));
+    return passkeys.map(({ id, createdAt, lastUsedAt }) => ({
+      id,
+      createdAt,
+      lastUsedAt,
+    }));
   }
 
   /**
@@ -90,7 +106,10 @@ export class PasskeyController {
    */
   @Delete(':id')
   @HttpCode(204)
-  async remove(@CurrentUser() user: { id: string; email: string }, @Param('id') id: string) {
+  async remove(
+    @CurrentUser() user: { id: string; email: string },
+    @Param('id') id: string,
+  ) {
     await this.passkeyService.removePasskey(user.id, id);
   }
 

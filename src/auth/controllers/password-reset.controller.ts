@@ -60,6 +60,8 @@ export class PasswordResetController {
   @Post('reset')
   @HttpCode(200)
   async reset(@Body({ schema: resetPasswordSchema }) body: ResetPasswordDto) {
-    return this.passwordReset.reset(body.token, body.password, { signIn: body.signIn ?? false });
+    return this.passwordReset.reset(body.token, body.password, {
+      signIn: body.signIn ?? false,
+    });
   }
 }

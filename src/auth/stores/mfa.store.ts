@@ -20,7 +20,11 @@
  */
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type MfaStore, type TotpRecord } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type MfaStore,
+  type TotpRecord,
+} from '@nestjs/authentication';
 
 import { MfaEntity } from '../entities/mfa.entity.js';
 import { MfaFailureEntity } from '../entities/mfa-failure.entity.js';
@@ -214,7 +218,11 @@ export class TypeormMfaStore implements MfaStore {
    * @see https://docs.nestjs.com/security/authentication.md
    * @see https://docs.nestjs.com/application/configuration.md
    */
-  async recordMfaFailure(userId: string, windowMs: number, now: number): Promise<number> {
+  async recordMfaFailure(
+    userId: string,
+    windowMs: number,
+    now: number,
+  ): Promise<number> {
     // Record first (committed on its own), then count - each visible to others.
     await this.failures.insert({ userId, at: String(now) });
     const cutoff = now - windowMs;
@@ -235,7 +243,11 @@ export class TypeormMfaStore implements MfaStore {
    * @see https://docs.nestjs.com/security/authentication.md
    * @see https://docs.nestjs.com/application/configuration.md
    */
-  async countMfaFailures(userId: string, windowMs: number, now: number): Promise<number> {
+  async countMfaFailures(
+    userId: string,
+    windowMs: number,
+    now: number,
+  ): Promise<number> {
     const cutoff = now - windowMs;
     const rows = await this.failures.query(
       `SELECT COUNT(*)::int AS "count" FROM "auth_mfa_failures" WHERE "userId" = $1 AND "at" > $2`,

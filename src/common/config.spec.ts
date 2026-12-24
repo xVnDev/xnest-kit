@@ -18,7 +18,9 @@ describe('createConfigNamespace', () => {
 
 describe('withDefaultNamespace', () => {
   it('copies non-enumerable descriptors from a registerAs namespace', () => {
-    const resolver = (() => ({ source: 'default' })) as unknown as () => ConfigNamespace<any>;
+    const resolver = (() => ({
+      source: 'default',
+    })) as unknown as () => ConfigNamespace<any>;
     const namespace = createConfigNamespace('default', () => ({ ok: true }));
 
     const result = withDefaultNamespace(resolver, namespace);
@@ -31,7 +33,9 @@ describe('withDefaultNamespace', () => {
   });
 
   it('skips missing descriptors on a plain namespace object', () => {
-    const resolver = (() => ({ source: 'default' })) as unknown as () => ConfigNamespace<any>;
+    const resolver = (() => ({
+      source: 'default',
+    })) as unknown as () => ConfigNamespace<any>;
     const namespace = { KEY: 'plain' } as unknown as ConfigNamespace<any>;
 
     const result = withDefaultNamespace(resolver, namespace);

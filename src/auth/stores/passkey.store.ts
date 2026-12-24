@@ -77,7 +77,9 @@ export class TypeormPasskeyStore implements PasskeyStore {
    * @returns The challenge, or `undefined` when it was already used.
    * @see https://docs.nestjs.com/security/authentication.md
    */
-  async consumePasskeyChallenge(id: string): Promise<PasskeyChallengeRecord | undefined> {
+  async consumePasskeyChallenge(
+    id: string,
+  ): Promise<PasskeyChallengeRecord | undefined> {
     const rows: PasskeyChallengeEntity[] = await this.challenges.query(
       `DELETE FROM "auth_passkey_challenges" WHERE "id" = $1 RETURNING *`,
       [id],
@@ -135,7 +137,10 @@ export class TypeormPasskeyStore implements PasskeyStore {
    * @see https://docs.nestjs.com/security/authentication.md
    */
   async listUserPasskeys(userId: string): Promise<PasskeyRecord[]> {
-    const rows = await this.passkeys.find({ where: { userId }, order: { createdAt: 'ASC' } });
+    const rows = await this.passkeys.find({
+      where: { userId },
+      order: { createdAt: 'ASC' },
+    });
     return rows.map((r) => this.toPasskey(r));
   }
 
@@ -148,13 +153,19 @@ export class TypeormPasskeyStore implements PasskeyStore {
    * @returns `true` only for the request that won the conditional update.
    * @see https://docs.nestjs.com/security/authentication.md
    */
-  async touchPasskey(id: string, counter: number, usedAt: Date): Promise<boolean> {
+  async touchPasskey(
+    id: string,
+    counter: number,
+    usedAt: Date,
+  ): Promise<boolean> {
     const res = await this.passkeys
       .createQueryBuilder()
       .update(PasskeyEntity)
       .set({ counter, lastUsedAt: usedAt })
       .where('id = :id', { id })
-      .andWhere('(counter < :counter OR (counter = 0 AND :counter = 0))', { counter })
+      .andWhere('(counter < :counter OR (counter = 0 AND :counter = 0))', {
+        counter,
+      })
       .execute();
     return (res.affected ?? 0) === 1;
   }

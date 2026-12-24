@@ -18,7 +18,12 @@
  */
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type EmailTokenPurpose, type EmailTokenRecord, type EmailTokenStore } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type EmailTokenPurpose,
+  type EmailTokenRecord,
+  type EmailTokenStore,
+} from '@nestjs/authentication';
 
 import { EmailTokenEntity } from '../entities/email-token.entity.js';
 
@@ -107,7 +112,10 @@ export class TypeormEmailTokenStore implements EmailTokenStore {
    * @see https://docs.nestjs.com/security/authentication.md
    * @see https://docs.nestjs.com/data/typeorm.md
    */
-  async deleteUserEmailTokens(userId: string, purpose: EmailTokenPurpose): Promise<void> {
+  async deleteUserEmailTokens(
+    userId: string,
+    purpose: EmailTokenPurpose,
+  ): Promise<void> {
     await this.repo.delete({ userId, purpose });
   }
 

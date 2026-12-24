@@ -18,7 +18,11 @@
  */
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type MagicLinkRecord, type MagicLinkStore } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type MagicLinkRecord,
+  type MagicLinkStore,
+} from '@nestjs/authentication';
 
 import { MagicLinkEntity } from '../entities/magic-link.entity.js';
 

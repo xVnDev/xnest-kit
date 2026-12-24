@@ -90,7 +90,10 @@ describe('mailConfig', () => {
   });
 
   it('builds a template engine with default layout and cache', () => {
-    const resolved = resolveConfig({}, { MAIL_TEMPLATE_DIR: 'mail/templates' })();
+    const resolved = resolveConfig(
+      {},
+      { MAIL_TEMPLATE_DIR: 'mail/templates' },
+    )();
 
     expect(resolved.templates).toBeInstanceOf(FileTemplateEngine);
   });

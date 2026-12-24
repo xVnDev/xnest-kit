@@ -10,10 +10,21 @@
  * @see https://docs.nestjs.com/application/validation.md
  */
 
-import { Body, Controller, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Public, SignInService } from '@nestjs/authentication';
 
-import { signInSchema, signUpSchema, type SignInDto, type SignUpDto } from '../dto/auth.schemas.js';
+import {
+  signInSchema,
+  signUpSchema,
+  type SignInDto,
+  type SignUpDto,
+} from '../dto/auth.schemas.js';
 import { CredentialsService } from '../services/credentials.service.js';
 
 /**
@@ -49,7 +60,11 @@ export class AuthController {
    */
   @Post('sign-up')
   async signUp(@Body({ schema: signUpSchema }) body: SignUpDto) {
-    const user = await this.credentialsService.register(body.email, body.password, body.name ?? null);
+    const user = await this.credentialsService.register(
+      body.email,
+      body.password,
+      body.name ?? null,
+    );
     await this.signInService.signIn(user.id, { method: 'password' });
     return user;
   }
@@ -68,11 +83,16 @@ export class AuthController {
   @Post('sign-in')
   @HttpCode(200)
   async signIn(@Body({ schema: signInSchema }) body: SignInDto) {
-    const user = await this.credentialsService.verify(body.email, body.password);
+    const user = await this.credentialsService.verify(
+      body.email,
+      body.password,
+    );
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    const { session } = await this.signInService.signIn(user.id, { method: 'password' });
+    const { session } = await this.signInService.signIn(user.id, {
+      method: 'password',
+    });
     return { mfaRequired: session.mfa === 'pending' };
   }
 }

@@ -121,11 +121,9 @@ export class XNestAuthModule {
     const authOpts = resolved.authentication;
 
     const wantsSession =
-      (resolved.enableSessionProvider ?? authOpts.session !== undefined) !==
-      false;
+      resolved.enableSessionProvider ?? authOpts.session !== undefined;
     const wantsJwt =
-      (resolved.enableJwtProvider ?? authOpts.accessToken !== undefined) !==
-      false;
+      resolved.enableJwtProvider ?? authOpts.accessToken !== undefined;
     const wantsEmailVerification = authOpts.emailVerification !== undefined;
     const wantsPasswordReset = authOpts.passwordReset !== undefined;
     const wantsMagicLink = authOpts.magicLink !== undefined;

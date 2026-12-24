@@ -22,7 +22,14 @@ import type { UserEntity } from '../entities/user.entity.js';
  */
 export type AuthUser = Pick<
   UserEntity,
-  'id' | 'email' | 'emailVerified' | 'roles' | 'name' | 'isActive' | 'createdAt' | 'updatedAt'
+  | 'id'
+  | 'email'
+  | 'emailVerified'
+  | 'roles'
+  | 'name'
+  | 'isActive'
+  | 'createdAt'
+  | 'updatedAt'
 >;
 
 /**

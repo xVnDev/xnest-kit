@@ -19,7 +19,11 @@
  */
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { type AuthenticationStorage, type RefreshTokenRecord, type RefreshTokenStore } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type RefreshTokenRecord,
+  type RefreshTokenStore,
+} from '@nestjs/authentication';
 
 import { RefreshTokenEntity } from '../entities/refresh-token.entity.js';
 import { RefreshTokenFamilyEntity } from '../entities/refresh-token-family.entity.js';
@@ -165,9 +169,10 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
       where: { familyId },
       select: { id: true, userId: true, familyExpiresAt: true },
     });
-    const ids = rows.map((r) => r.id).sort();
+    const ids = rows.map((r) => r.id).sort((a, b) => a.localeCompare(b));
     const userId = rows[0]?.userId ?? null;
-    const familyExpiresAt = rows[0]?.familyExpiresAt ?? new Date(now.getTime() + 1);
+    const familyExpiresAt =
+      rows[0]?.familyExpiresAt ?? new Date(now.getTime() + 1);
 
     await this.repo.manager.transaction(async (m) => {
       if (ids.length > 0) {
@@ -239,11 +244,16 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
    * @see https://docs.nestjs.com/data/typeorm.md
    */
   async revokeUserRefreshTokens(userId: string): Promise<void> {
-    const rows = await this.repo.find({ where: { userId }, select: { familyId: true } });
-    const familyIds = [...new Set(rows.map((r) => r.familyId))].sort();
-    for (const familyId of familyIds) {
-      await this.revokeRefreshTokenFamily(familyId);
-    }
+    const rows = await this.repo.find({
+      where: { userId },
+      select: { familyId: true },
+    });
+    const familyIds = [...new Set(rows.map((r) => r.familyId))].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    await Promise.all(
+      familyIds.map((familyId) => this.revokeRefreshTokenFamily(familyId)),
+    );
     // also revoke family rows for user
     await this.families
       .createQueryBuilder()
@@ -276,7 +286,8 @@ export class TypeormRefreshTokenStore implements RefreshTokenStore {
       expiresAt: record.expiresAt,
       familyExpiresAt: record.familyExpiresAt,
       usedAt: record.usedAt ?? null,
-      claims: ((record.claims as Record<string, unknown> | undefined) ?? null) as any,
+      claims: ((record.claims as Record<string, unknown> | undefined) ??
+        null) as any,
       revokedAt: null,
     });
   }

@@ -11,7 +11,11 @@
  * @see https://docs.nestjs.com/providers.md
  */
 import { Injectable, Optional } from '@nestjs/common';
-import { AuthenticationRegistry, EmailVerificationHandler, type EmailVerificationLink } from '@nestjs/authentication';
+import {
+  AuthenticationRegistry,
+  EmailVerificationHandler,
+  type EmailVerificationLink,
+} from '@nestjs/authentication';
 import { Mailer } from '@nestjs/mail';
 
 import { UsersService } from './users.service.js';

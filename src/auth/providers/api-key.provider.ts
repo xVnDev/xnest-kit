@@ -8,7 +8,11 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
-import { ApiKeyProvider, AuthenticationRegistry, type ApiKeyRecord } from '@nestjs/authentication';
+import {
+  ApiKeyProvider,
+  AuthenticationRegistry,
+  type ApiKeyRecord,
+} from '@nestjs/authentication';
 
 import { XNEST_AUTH_OPTIONS } from '../auth.constants.js';
 import type { ResolvedXNestAuthModuleOptions } from '../auth.options.js';
@@ -44,7 +48,9 @@ export class TypeormApiKeyProvider extends ApiKeyProvider<AuthUser> {
     private readonly repo: Repository<ApiKeyEntity>,
     private readonly users: UsersService,
     registry: AuthenticationRegistry,
-    @Optional() @Inject(XNEST_AUTH_OPTIONS) options?: ResolvedXNestAuthModuleOptions,
+    @Optional()
+    @Inject(XNEST_AUTH_OPTIONS)
+    options?: ResolvedXNestAuthModuleOptions,
   ) {
     super({
       prefix: options?.apiKey?.prefix ?? 'xnk',
@@ -89,7 +95,11 @@ export class TypeormApiKeyProvider extends ApiKeyProvider<AuthUser> {
    * @returns The generated key, its id, hash and metadata.
    * @see https://docs.nestjs.com/security/authentication.md#issue-api-keys-to-partners
    */
-  async createForUser(userId: string, name?: string | null, expiresAt?: Date | null) {
+  async createForUser(
+    userId: string,
+    name?: string | null,
+    expiresAt?: Date | null,
+  ) {
     const generated = this.generate();
     await this.repo.insert({
       id: generated.id,
@@ -99,7 +109,12 @@ export class TypeormApiKeyProvider extends ApiKeyProvider<AuthUser> {
       expiresAt: expiresAt ?? null,
       revokedAt: null,
     });
-    return { ...generated, userId, name: name ?? null, expiresAt: expiresAt ?? null };
+    return {
+      ...generated,
+      userId,
+      name: name ?? null,
+      expiresAt: expiresAt ?? null,
+    };
   }
 
   /**

@@ -12,10 +12,21 @@
  * @see https://docs.nestjs.com/application/validation.md
  */
 
-import { Body, Controller, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Public, TokenService } from '@nestjs/authentication';
 
-import { refreshSchema, signInSchema, type RefreshDto, type SignInDto } from '../dto/auth.schemas.js';
+import {
+  refreshSchema,
+  signInSchema,
+  type RefreshDto,
+  type SignInDto,
+} from '../dto/auth.schemas.js';
 import { CredentialsService } from '../services/credentials.service.js';
 
 /**
@@ -57,7 +68,10 @@ export class TokensController {
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    return this.tokenService.issue(user.id, { method: 'password', claims: { amr: ['pwd'] } });
+    return this.tokenService.issue(user.id, {
+      method: 'password',
+      claims: { amr: ['pwd'] },
+    });
   }
 
   /**
@@ -87,7 +101,9 @@ export class TokensController {
    */
   @Post('revoke')
   @HttpCode(204)
-  async revoke(@Body({ schema: refreshSchema }) body: RefreshDto): Promise<void> {
+  async revoke(
+    @Body({ schema: refreshSchema }) body: RefreshDto,
+  ): Promise<void> {
     await this.tokenService.revoke(body.refreshToken);
   }
 }

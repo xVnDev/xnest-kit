@@ -18,7 +18,11 @@ import { Repository } from 'typeorm';
 
 import { UserEntity } from '../entities/user.entity.js';
 import { UserIdentityEntity } from '../entities/user-identity.entity.js';
-import type { AuthUser, AuthUserCredentials, CreateAuthUserInput } from '../interfaces/user.interface.js';
+import type {
+  AuthUser,
+  AuthUserCredentials,
+  CreateAuthUserInput,
+} from '../interfaces/user.interface.js';
 
 /**
  * Normalizes an email address for consistent storage and lookup.
@@ -27,7 +31,8 @@ import type { AuthUser, AuthUserCredentials, CreateAuthUserInput } from '../inte
  * @returns The trimmed, NFC-normalized, lower-cased email address.
  * @see https://docs.nestjs.com/security/authentication.md
  */
-const normalizeEmail = (email: string): string => email.trim().normalize('NFC').toLowerCase();
+const normalizeEmail = (email: string): string =>
+  email.trim().normalize('NFC').toLowerCase();
 
 /**
  * Converts a persisted user entity into the public auth user shape.
@@ -120,7 +125,9 @@ export class UsersService {
    * @see https://docs.nestjs.com/data/typeorm.md
    */
   async findByEmail(email: string): Promise<AuthUser | null> {
-    const row = await this.repo.findOne({ where: { email: normalizeEmail(email) } });
+    const row = await this.repo.findOne({
+      where: { email: normalizeEmail(email) },
+    });
     return row ? toPublicUser(row) : null;
   }
 
@@ -133,7 +140,9 @@ export class UsersService {
    * @see https://docs.nestjs.com/security/encryption-and-hashing.md
    */
   async findCredentials(email: string): Promise<AuthUserCredentials | null> {
-    const row = await this.repo.findOne({ where: { email: normalizeEmail(email) } });
+    const row = await this.repo.findOne({
+      where: { email: normalizeEmail(email) },
+    });
     if (!row) return null;
     return { user: toPublicUser(row), passwordHash: row.passwordHash ?? null };
   }
@@ -152,7 +161,10 @@ export class UsersService {
    * @see https://docs.nestjs.com/data/typeorm.md
    */
   async markEmailVerified(userId: string, email: string): Promise<boolean> {
-    const result = await this.repo.update({ id: userId, email: normalizeEmail(email) }, { emailVerified: true });
+    const result = await this.repo.update(
+      { id: userId, email: normalizeEmail(email) },
+      { emailVerified: true },
+    );
     return (result.affected ?? 0) > 0;
   }
 
@@ -182,7 +194,10 @@ export class UsersService {
    * @see https://docs.nestjs.com/security/encryption-and-hashing.md
    * @see https://docs.nestjs.com/data/typeorm.md
    */
-  async updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
+  async updatePasswordHash(
+    userId: string,
+    passwordHash: string,
+  ): Promise<void> {
     await this.repo.update({ id: userId }, { passwordHash });
   }
 
@@ -229,8 +244,13 @@ export class UsersService {
    * @see https://docs.nestjs.com/security/authentication.md#add-sign-in-with-google
    * @see https://docs.nestjs.com/data/typeorm.md
    */
-  async findByIdentity(provider: string, subject: string): Promise<AuthUser | null> {
-    const identity = await this.identities.findOne({ where: { provider, providerSubject: subject } });
+  async findByIdentity(
+    provider: string,
+    subject: string,
+  ): Promise<AuthUser | null> {
+    const identity = await this.identities.findOne({
+      where: { provider, providerSubject: subject },
+    });
     return identity ? this.findById(identity.userId) : null;
   }
 
@@ -247,10 +267,20 @@ export class UsersService {
    * @see https://docs.nestjs.com/security/authentication.md#add-sign-in-with-google
    * @see https://docs.nestjs.com/data/typeorm.md
    */
-  async linkIdentity(userId: string, provider: string, subject: string): Promise<AuthUser | null> {
-    const existing = await this.identities.findOne({ where: { provider, providerSubject: subject } });
+  async linkIdentity(
+    userId: string,
+    provider: string,
+    subject: string,
+  ): Promise<AuthUser | null> {
+    const existing = await this.identities.findOne({
+      where: { provider, providerSubject: subject },
+    });
     if (!existing) {
-      await this.identities.insert({ userId, provider, providerSubject: subject });
+      await this.identities.insert({
+        userId,
+        provider,
+        providerSubject: subject,
+      });
     }
     return this.findById(userId);
   }

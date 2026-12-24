@@ -18,7 +18,11 @@
  */
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type SessionRecord, type SessionStore } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type SessionRecord,
+  type SessionStore,
+} from '@nestjs/authentication';
 
 import { SessionEntity } from '../entities/session.entity.js';
 
@@ -170,7 +174,8 @@ export class TypeormSessionStore implements SessionStore {
       expiresAt: record.expiresAt,
       lastActiveAt: record.lastActiveAt,
       mfa: record.mfa ?? null,
-      metadata: ((record.metadata as Record<string, unknown> | undefined) ?? null) as any,
+      metadata: ((record.metadata as Record<string, unknown> | undefined) ??
+        null) as any,
     });
   }
 }

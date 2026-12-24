@@ -9,8 +9,19 @@
  * @see https://docs.nestjs.com/security/authentication.md
  * @see https://docs.nestjs.com/application/validation.md
  */
-import { BadRequestException, Body, ConflictException, Controller, HttpCode, Post } from '@nestjs/common';
-import { CurrentUser, EmailVerificationService, Public } from '@nestjs/authentication';
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  HttpCode,
+  Post,
+} from '@nestjs/common';
+import {
+  CurrentUser,
+  EmailVerificationService,
+  Public,
+} from '@nestjs/authentication';
 
 import type { AuthUser } from '../interfaces/user.interface.js';
 import { tokenSchema, type TokenDto } from '../dto/auth.schemas.js';

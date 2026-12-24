@@ -12,7 +12,11 @@
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type HandoffRecord, type HandoffStore } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type HandoffRecord,
+  type HandoffStore,
+} from '@nestjs/authentication';
 
 import { HandoffEntity } from '../entities/handoff.entity.js';
 

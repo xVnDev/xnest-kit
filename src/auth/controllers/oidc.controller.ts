@@ -56,7 +56,10 @@ export class OidcController {
    */
   @Get(':provider/callback')
   @Redirect()
-  async callback(@Param('provider') provider: string, @Query() query: Record<string, string>) {
+  async callback(
+    @Param('provider') provider: string,
+    @Query() query: Record<string, string>,
+  ) {
     return this.oidc.finish(provider, query);
   }
 }

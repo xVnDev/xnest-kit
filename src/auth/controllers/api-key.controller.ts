@@ -11,7 +11,10 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 
-import { createApiKeySchema, type CreateApiKeyDto } from '../dto/auth.schemas.js';
+import {
+  createApiKeySchema,
+  type CreateApiKeyDto,
+} from '../dto/auth.schemas.js';
 import type { AuthUser } from '../interfaces/user.interface.js';
 import { TypeormApiKeyProvider } from '../providers/api-key.provider.js';
 
@@ -36,7 +39,10 @@ export class ApiKeyController {
    * @see https://docs.nestjs.com/security/authentication.md
    */
   @Post()
-  async create(@CurrentUser() user: AuthUser, @Body({ schema: createApiKeySchema }) body: CreateApiKeyDto) {
+  async create(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: createApiKeySchema }) body: CreateApiKeyDto,
+  ) {
     const expiresAt = body.expiresInDays
       ? new Date(Date.now() + body.expiresInDays * 24 * 60 * 60 * 1000)
       : null;

@@ -61,7 +61,10 @@ export class SessionsController {
    * @see https://docs.nestjs.com/security/authentication.md
    */
   @Get('sessions')
-  async list(@CurrentUser('id') userId: string, @CurrentSession() current: SessionRecord) {
+  async list(
+    @CurrentUser('id') userId: string,
+    @CurrentSession() current: SessionRecord,
+  ) {
     const sessions = await this.sessionService.list(userId);
     return sessions.map(({ id, createdAt, lastActiveAt, metadata }) => ({
       id,

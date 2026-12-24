@@ -9,7 +9,11 @@
  * @see https://docs.nestjs.com/tutorials/google-login.md
  * @see https://docs.nestjs.com/providers.md
  */
-import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import {
   AuthenticationRegistry,
   OidcAccountResolver,
@@ -72,13 +76,22 @@ export class OidcAccountResolverImpl extends OidcAccountResolver {
     _tokens: OAuthTokens,
     context: OidcResolveContext,
   ): Promise<{ id: string } | null> {
-    const linked = await this.users.findByIdentity(profile.provider, profile.subject);
+    const linked = await this.users.findByIdentity(
+      profile.provider,
+      profile.subject,
+    );
 
     if (context.linkTo) {
       if (linked && linked.id !== context.linkTo.id) {
-        throw new ConflictException('This provider account belongs to another user');
+        throw new ConflictException(
+          'This provider account belongs to another user',
+        );
       }
-      return this.users.linkIdentity(context.linkTo.id, profile.provider, profile.subject);
+      return this.users.linkIdentity(
+        context.linkTo.id,
+        profile.provider,
+        profile.subject,
+      );
     }
 
     if (linked) {
@@ -98,12 +111,22 @@ export class OidcAccountResolverImpl extends OidcAccountResolver {
         roles: ['customer'],
         passwordHash: null,
       });
-      return this.users.linkIdentity(created.id, profile.provider, profile.subject);
+      return this.users.linkIdentity(
+        created.id,
+        profile.provider,
+        profile.subject,
+      );
     }
 
     if (!existing.emailVerified) {
-      throw new ForbiddenException('Sign in with your password, then connect this provider from your account');
+      throw new ForbiddenException(
+        'Sign in with your password, then connect this provider from your account',
+      );
     }
-    return this.users.linkIdentity(existing.id, profile.provider, profile.subject);
+    return this.users.linkIdentity(
+      existing.id,
+      profile.provider,
+      profile.subject,
+    );
   }
 }

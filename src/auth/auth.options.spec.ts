@@ -231,7 +231,10 @@ describe('authConfig', () => {
   });
 
   it('omits breached-password options when disabled via environment', () => {
-    const resolved = resolveConfig({}, { AUTH_PASSWORD_BREACH_ENABLED: 'false' })();
+    const resolved = resolveConfig(
+      {},
+      { AUTH_PASSWORD_BREACH_ENABLED: 'false' },
+    )();
 
     expect(resolved.passwordBreach).toBeUndefined();
     expect(resolved).not.toHaveProperty('passwordBreach');

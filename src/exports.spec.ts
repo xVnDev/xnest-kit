@@ -61,7 +61,9 @@ function callPlaceholders(module: object): void {
   for (const [name, value] of Object.entries(module)) {
     if (typeof value !== 'function') continue;
     // Call only plain config/placeholder functions; skip classes/controllers/services.
-    const isClassLike = /^[A-Z]/.test(name) && /^class\s/.test(Function.prototype.toString.call(value));
+    const isClassLike =
+      /^[A-Z]/.test(name) &&
+      /^class\s/.test(Function.prototype.toString.call(value));
     if (isClassLike) continue;
     try {
       (value as (options?: unknown) => unknown)();

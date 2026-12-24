@@ -33,7 +33,11 @@ function createCredentials(breach?: Partial<PasswordBreachService>) {
     findCredentials,
     updatePasswordHash,
   } as unknown as UsersService;
-  const passwordHasher = { hash, verify, needsRehash } as unknown as PasswordHasher;
+  const passwordHasher = {
+    hash,
+    verify,
+    needsRehash,
+  } as unknown as PasswordHasher;
   const assertNotBreached = vi
     .fn<() => Promise<void>>()
     .mockResolvedValue(undefined);
@@ -111,41 +115,59 @@ describe('CredentialsService.verify', () => {
   it('returns null for an unknown email', async () => {
     const { service, findCredentials, verify } = createCredentials();
 
-    await expect(service.verify('unknown@example.com', 'password123')).resolves.toBeNull();
+    await expect(
+      service.verify('unknown@example.com', 'password123'),
+    ).resolves.toBeNull();
     expect(findCredentials).toHaveBeenCalledWith('unknown@example.com');
     expect(verify).toHaveBeenCalledWith('password123', undefined);
   });
 
   it('returns null for a wrong password', async () => {
-    const { service, findCredentials, verify, needsRehash } = createCredentials();
+    const { service, findCredentials, verify, needsRehash } =
+      createCredentials();
     findCredentials.mockResolvedValueOnce({
       user,
       passwordHash: '$scrypt$stored',
     });
 
-    await expect(service.verify('user@example.com', 'wrong')).resolves.toBeNull();
+    await expect(
+      service.verify('user@example.com', 'wrong'),
+    ).resolves.toBeNull();
     expect(findCredentials).toHaveBeenCalledWith('user@example.com');
     expect(verify).toHaveBeenCalledWith('wrong', '$scrypt$stored');
     expect(needsRehash).not.toHaveBeenCalled();
   });
 
   it('returns the user for valid credentials without rehashing', async () => {
-    const { service, findCredentials, verify, needsRehash, updatePasswordHash } =
-      createCredentials();
+    const {
+      service,
+      findCredentials,
+      verify,
+      needsRehash,
+      updatePasswordHash,
+    } = createCredentials();
     findCredentials.mockResolvedValueOnce({
       user,
       passwordHash: '$scrypt$stored',
     });
     verify.mockResolvedValueOnce(true);
 
-    await expect(service.verify('user@example.com', 'password123')).resolves.toEqual(user);
+    await expect(
+      service.verify('user@example.com', 'password123'),
+    ).resolves.toEqual(user);
     expect(needsRehash).toHaveBeenCalledWith('$scrypt$stored');
     expect(updatePasswordHash).not.toHaveBeenCalled();
   });
 
   it('upgrades outdated password hashes while the plaintext is available', async () => {
-    const { service, findCredentials, verify, needsRehash, updatePasswordHash, hash } =
-      createCredentials();
+    const {
+      service,
+      findCredentials,
+      verify,
+      needsRehash,
+      updatePasswordHash,
+      hash,
+    } = createCredentials();
     findCredentials.mockResolvedValueOnce({
       user,
       passwordHash: '$scrypt$old',
@@ -153,7 +175,9 @@ describe('CredentialsService.verify', () => {
     verify.mockResolvedValueOnce(true);
     needsRehash.mockReturnValueOnce(true);
 
-    await expect(service.verify('user@example.com', 'password123')).resolves.toEqual(user);
+    await expect(
+      service.verify('user@example.com', 'password123'),
+    ).resolves.toEqual(user);
     expect(hash).toHaveBeenCalledWith('password123');
     expect(updatePasswordHash).toHaveBeenCalledWith('user-1', '$scrypt$new');
   });

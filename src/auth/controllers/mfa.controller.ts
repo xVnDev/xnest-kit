@@ -9,11 +9,28 @@
  * @see https://docs.nestjs.com/security/authentication.md
  * @see https://docs.nestjs.com/application/validation.md
  */
-import { Body, Controller, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
-import { Authenticate, CurrentUser, MfaService, Public, SignInService } from '@nestjs/authentication';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
+import {
+  Authenticate,
+  CurrentUser,
+  MfaService,
+  Public,
+  SignInService,
+} from '@nestjs/authentication';
 
 import type { AuthUser } from '../interfaces/user.interface.js';
-import { confirmMfaSchema, mfaCodeSchema, type ConfirmMfaDto, type MfaCodeDto } from '../dto/auth.schemas.js';
+import {
+  confirmMfaSchema,
+  mfaCodeSchema,
+  type ConfirmMfaDto,
+  type MfaCodeDto,
+} from '../dto/auth.schemas.js';
 
 /**
  * Controller that manages MFA enrollment and verification routes.
@@ -73,7 +90,10 @@ export class MfaController {
    */
   @Post('confirm')
   @HttpCode(200)
-  async confirm(@CurrentUser() user: AuthUser, @Body({ schema: confirmMfaSchema }) body: ConfirmMfaDto) {
+  async confirm(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: confirmMfaSchema }) body: ConfirmMfaDto,
+  ) {
     const confirmed = await this.signIn.confirmMfa(user.id, body.code);
     if (!confirmed) {
       throw new UnauthorizedException('Invalid code');

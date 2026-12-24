@@ -11,8 +11,18 @@
  * @see https://docs.nestjs.com/application/validation.md
  */
 
-import { Body, Controller, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
-import { MagicLinkService, Public, type HandoffRequest } from '@nestjs/authentication';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
+import {
+  MagicLinkService,
+  Public,
+  type HandoffRequest,
+} from '@nestjs/authentication';
 
 import {
   handoffSchema,
@@ -73,7 +83,9 @@ export class MagicLinkController {
    */
   @Post()
   @HttpCode(202)
-  async request(@Body({ schema: magicLinkRequestSchema }) body: MagicLinkRequestDto): Promise<void> {
+  async request(
+    @Body({ schema: magicLinkRequestSchema }) body: MagicLinkRequestDto,
+  ): Promise<void> {
     await this.magicLinks.create(body.email, {
       ...(body.redirectTo ? { redirectTo: body.redirectTo } : {}),
       ...(body.handoff ? { handoff: toHandoffRequest(body.handoff) } : {}),
@@ -99,7 +111,10 @@ export class MagicLinkController {
     if (!result) {
       throw new UnauthorizedException('Invalid or expired link');
     }
-    return { redirectTo: result.redirectTo ?? '/', mfaRequired: result.session.mfa === 'pending' };
+    return {
+      redirectTo: result.redirectTo ?? '/',
+      mfaRequired: result.session.mfa === 'pending',
+    };
   }
 
   /**
@@ -120,7 +135,10 @@ export class MagicLinkController {
     if (!result) {
       throw new UnauthorizedException('Invalid or expired code');
     }
-    return { redirectTo: result.redirectTo ?? '/', mfaRequired: result.session.mfa === 'pending' };
+    return {
+      redirectTo: result.redirectTo ?? '/',
+      mfaRequired: result.session.mfa === 'pending',
+    };
   }
 
   /**
@@ -137,7 +155,10 @@ export class MagicLinkController {
   @Post('hand-off')
   @HttpCode(200)
   async handOff(@Body({ schema: handoffSchema }) body: HandoffDto) {
-    const result = await this.magicLinks.handOff(body.token, toHandoffRequest(body.handoff));
+    const result = await this.magicLinks.handOff(
+      body.token,
+      toHandoffRequest(body.handoff),
+    );
     if (!result) {
       throw new UnauthorizedException('Invalid or expired link');
     }

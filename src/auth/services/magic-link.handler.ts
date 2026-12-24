@@ -18,7 +18,6 @@ import {
 } from '@nestjs/authentication';
 import { Mailer } from '@nestjs/mail';
 
-
 import { UsersService } from './users.service.js';
 
 /**
@@ -95,7 +94,11 @@ export class MagicLinkHandlerImpl extends MagicLinkHandler {
       }
       return { id: existing.id, email: existing.email };
     }
-    const created = await this.users.create({ email, emailVerified: true, roles: ['customer'] });
+    const created = await this.users.create({
+      email,
+      emailVerified: true,
+      roles: ['customer'],
+    });
     return { id: created.id, email: created.email };
   }
 }

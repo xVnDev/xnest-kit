@@ -12,7 +12,11 @@
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type OidcStateStore, type OidcTransaction } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type OidcStateStore,
+  type OidcTransaction,
+} from '@nestjs/authentication';
 
 import { OidcStateEntity } from '../entities/oidc-state.entity.js';
 
@@ -61,7 +65,9 @@ export class TypeormOidcStateStore implements OidcStateStore {
       nonce: transaction.nonce ?? null,
       redirectTo: transaction.redirectTo ?? null,
       linkToUserId: transaction.link?.userId ?? null,
-      metadata: transaction.link?.sessionId ? { linkSessionId: transaction.link.sessionId } : null,
+      metadata: transaction.link?.sessionId
+        ? { linkSessionId: transaction.link.sessionId }
+        : null,
       createdAt: transaction.createdAt,
       expiresAt: transaction.expiresAt,
     });
@@ -92,7 +98,10 @@ export class TypeormOidcStateStore implements OidcStateStore {
     };
     if (row.linkToUserId) {
       const meta = (row.metadata ?? {}) as { linkSessionId?: string };
-      tx.link = { userId: row.linkToUserId, sessionId: meta.linkSessionId ?? '' };
+      tx.link = {
+        userId: row.linkToUserId,
+        sessionId: meta.linkSessionId ?? '',
+      };
     }
     return tx;
   }

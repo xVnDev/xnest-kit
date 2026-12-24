@@ -7,7 +7,11 @@
  */
 
 import { Injectable } from '@nestjs/common';
-import { AuthenticationRegistry, JwtBearerProvider, type JwtClaims } from '@nestjs/authentication';
+import {
+  AuthenticationRegistry,
+  JwtBearerProvider,
+  type JwtClaims,
+} from '@nestjs/authentication';
 
 import type { AuthUser } from '../interfaces/user.interface.js';
 import { UsersService } from '../services/users.service.js';

@@ -19,7 +19,11 @@
  */
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { type AuthenticationStorage, type MagicLinkCodeRecord, type MagicLinkCodeStore } from '@nestjs/authentication';
+import {
+  type AuthenticationStorage,
+  type MagicLinkCodeRecord,
+  type MagicLinkCodeStore,
+} from '@nestjs/authentication';
 
 import { MagicLinkCodeEntity } from '../entities/magic-link-code.entity.js';
 
@@ -68,7 +72,10 @@ export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
    * @see https://docs.nestjs.com/security/authentication.md
    * @see https://docs.nestjs.com/application/configuration.md
    */
-  async saveMagicLinkCode(record: MagicLinkCodeRecord, maxPerEmail: number): Promise<boolean> {
+  async saveMagicLinkCode(
+    record: MagicLinkCodeRecord,
+    maxPerEmail: number,
+  ): Promise<boolean> {
     return this.repo.manager.transaction(async (m) => {
       await m
         .createQueryBuilder()
@@ -86,7 +93,9 @@ export class TypeormMagicLinkCodeStore implements MagicLinkCodeStore {
         createdAt: record.createdAt,
         expiresAt: record.expiresAt,
       });
-      const count = await m.count(MagicLinkCodeEntity, { where: { email: record.email } });
+      const count = await m.count(MagicLinkCodeEntity, {
+        where: { email: record.email },
+      });
       if (count > maxPerEmail) {
         await m.delete(MagicLinkCodeEntity, { id: record.id });
         return false;

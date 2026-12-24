@@ -7,7 +7,11 @@
  */
 
 import { Injectable } from '@nestjs/common';
-import { AuthenticationRegistry, SessionCookieProvider, type SessionRecord } from '@nestjs/authentication';
+import {
+  AuthenticationRegistry,
+  SessionCookieProvider,
+  type SessionRecord,
+} from '@nestjs/authentication';
 
 import type { AuthUser } from '../interfaces/user.interface.js';
 import { UsersService } from '../services/users.service.js';
