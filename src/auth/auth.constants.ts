@@ -16,3 +16,17 @@
  * @see https://docs.nestjs.com/application/configuration.md
  */
 export const XNEST_AUTH_OPTIONS = Symbol('XNEST_AUTH_OPTIONS');
+
+/**
+ * Name of the `@nestjs/http-client` instance used for breached-password lookups.
+ *
+ * @see https://docs.nestjs.com/application/http-client#named-clients
+ */
+export const XNEST_PASSWORD_BREACH_HTTP_CLIENT = 'xnest_auth_password_breach';
+
+/**
+ * Prefix for cache keys holding Pwned Passwords prefix-range responses.
+ *
+ * @see https://docs.nestjs.com/data/caching.md
+ */
+export const XNEST_PASSWORD_BREACH_CACHE_PREFIX = 'xnest:auth:password-breach:';

@@ -17,6 +17,7 @@ import type {
   AuthenticationModuleForRootOptions,
   AuthenticationModuleOptions,
 } from '@nestjs/authentication';
+import type { Duration } from '@nestjs/http-client';
 import type { AuthorizationModuleOptions } from '@nestjs/authorization';
 import { z } from 'zod';
 
@@ -25,7 +26,7 @@ import {
   withDefaultNamespace,
   type ConfigNamespace,
 } from '../common/config.js';
-import { zodBooleanEnv } from '../common/env.js';
+import { zodBooleanEnv, zodIntegerEnv } from '../common/env.js';
 
 /**
  * Environment shape accepted by the auth config resolver.
@@ -54,6 +55,43 @@ export interface XNestApiKeyOptions {
    */
   realm?: string;
 }
+
+/**
+ * Breached-password check options accepted by {@link XNestAuthModule.forRoot}.
+ *
+ * @see https://docs.nestjs.com/application/http-client.md
+ * @see https://docs.nestjs.com/data/caching.md
+ */
+export interface XNestPasswordBreachOptions {
+  /** Check passwords against the Pwned Passwords API on sign-up. Default false. */
+  enabled?: boolean;
+  /**
+   * Base URL of the Pwned Passwords k-anonymity API.
+   *
+   * @default 'https://api.pwnedpasswords.com'
+   */
+  baseUrl?: string;
+  /**
+   * Timeout for each lookup, in milliseconds or as a duration string such as `'5s'`.
+   *
+   * @default '5s'
+   */
+  timeout?: Duration;
+  /** TTL of cached prefix-range results, in milliseconds. Default 5 minutes. */
+  cacheTtl?: number;
+  /** Minimum number of breaches before a password is considered breached. Default 1. */
+  minBreachCount?: number;
+  /** Allow sign-up when the upstream API is unavailable. Default true. */
+  failOpen?: boolean;
+}
+
+/**
+ * Fully resolved password-breach check options used at runtime.
+ *
+ * @see https://docs.nestjs.com/application/http-client.md
+ * @see https://docs.nestjs.com/data/caching.md
+ */
+export interface ResolvedPasswordBreachOptions extends Required<XNestPasswordBreachOptions> {}
 
 /**
  * Options accepted by {@link XNestAuthModule.forRoot}.
@@ -86,6 +124,8 @@ export interface XNestAuthModuleOptions {
   enableApiKeyProvider?: boolean;
   /** API key provider options. */
   apiKey?: XNestApiKeyOptions;
+  /** Breached-password check options. */
+  passwordBreach?: XNestPasswordBreachOptions;
 }
 
 const envSchema = z.object({
@@ -101,6 +141,14 @@ const envSchema = z.object({
   AUTH_ENABLE_API_KEY_PROVIDER: zodBooleanEnv.default(false),
   AUTH_API_KEY_PREFIX: z.string().min(1).max(16).optional(),
   AUTH_API_KEY_REALM: z.string().min(1).optional(),
+  AUTH_PASSWORD_BREACH_ENABLED: zodBooleanEnv.optional(),
+  AUTH_PASSWORD_BREACH_BASE_URL: z.url().optional(),
+  AUTH_PASSWORD_BREACH_TIMEOUT: z
+    .union([zodIntegerEnv, z.string().regex(/^\d+(ms|s|m|h|d|w)$/)])
+    .optional(),
+  AUTH_PASSWORD_BREACH_CACHE_TTL: zodIntegerEnv.optional(),
+  AUTH_PASSWORD_BREACH_MIN_BREACH_COUNT: zodIntegerEnv.optional(),
+  AUTH_PASSWORD_BREACH_FAIL_OPEN: zodBooleanEnv.optional(),
 });
 
 /**
@@ -115,6 +163,7 @@ export interface ResolvedXNestAuthModuleOptions extends XNestAuthModuleOptions {
   useTypeormStores: boolean;
   routePrefix: string;
   enableControllers: boolean;
+  passwordBreach?: ResolvedPasswordBreachOptions;
 }
 
 /**
@@ -137,7 +186,9 @@ function resolveDefaults(
       ? {
           key: parsed.AUTH_JWT_SECRET,
           ...(parsed.AUTH_JWT_ISSUER ? { issuer: parsed.AUTH_JWT_ISSUER } : {}),
-          ...(parsed.AUTH_JWT_AUDIENCE ? { audience: parsed.AUTH_JWT_AUDIENCE } : {}),
+          ...(parsed.AUTH_JWT_AUDIENCE
+            ? { audience: parsed.AUTH_JWT_AUDIENCE }
+            : {}),
         }
       : undefined;
 
@@ -159,15 +210,52 @@ function resolveDefaults(
     authentication.accessToken !== undefined;
 
   const enableApiKeyProvider =
-    options.enableApiKeyProvider ?? parsed.AUTH_ENABLE_API_KEY_PROVIDER ?? false;
+    options.enableApiKeyProvider ??
+    parsed.AUTH_ENABLE_API_KEY_PROVIDER ??
+    false;
+
+  const passwordBreachEnabled =
+    options.passwordBreach?.enabled ??
+    parsed.AUTH_PASSWORD_BREACH_ENABLED ??
+    false;
+  const passwordBreach: ResolvedPasswordBreachOptions | undefined =
+    passwordBreachEnabled || options.passwordBreach !== undefined
+      ? {
+          enabled: passwordBreachEnabled,
+          baseUrl:
+            options.passwordBreach?.baseUrl ??
+            parsed.AUTH_PASSWORD_BREACH_BASE_URL ??
+            'https://api.pwnedpasswords.com',
+          timeout:
+            options.passwordBreach?.timeout ??
+            (parsed.AUTH_PASSWORD_BREACH_TIMEOUT as Duration | undefined) ??
+            '5s',
+          cacheTtl:
+            options.passwordBreach?.cacheTtl ??
+            parsed.AUTH_PASSWORD_BREACH_CACHE_TTL ??
+            300_000,
+          minBreachCount:
+            options.passwordBreach?.minBreachCount ??
+            parsed.AUTH_PASSWORD_BREACH_MIN_BREACH_COUNT ??
+            1,
+          failOpen:
+            options.passwordBreach?.failOpen ??
+            parsed.AUTH_PASSWORD_BREACH_FAIL_OPEN ??
+            true,
+        }
+      : undefined;
+
+  const { passwordBreach: _passwordBreachOption, ...rest } = options;
 
   return {
-    ...options,
+    ...rest,
     authentication,
     authorization: { enabled: true, ...options.authorization },
-    useTypeormStores: options.useTypeormStores ?? parsed.AUTH_USE_TYPEORM_STORES,
+    useTypeormStores:
+      options.useTypeormStores ?? parsed.AUTH_USE_TYPEORM_STORES,
     routePrefix: options.routePrefix ?? parsed.AUTH_ROUTE_PREFIX,
-    enableControllers: options.enableControllers ?? parsed.AUTH_ENABLE_CONTROLLERS,
+    enableControllers:
+      options.enableControllers ?? parsed.AUTH_ENABLE_CONTROLLERS,
     enableSessionProvider,
     enableJwtProvider,
     enableApiKeyProvider,
@@ -175,6 +263,7 @@ function resolveDefaults(
       prefix: options.apiKey?.prefix ?? parsed.AUTH_API_KEY_PREFIX ?? 'xnk',
       realm: options.apiKey?.realm ?? parsed.AUTH_API_KEY_REALM ?? 'api',
     },
+    ...(passwordBreach === undefined ? {} : { passwordBreach }),
   };
 }
 

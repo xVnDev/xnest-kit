@@ -49,7 +49,9 @@ describe('authConfig', () => {
   });
 
   it('omits optional issuer and audience when only a secret is set', () => {
-    const env: AuthEnv = { AUTH_JWT_SECRET: '0123456789abcdef0123456789abcdef' };
+    const env: AuthEnv = {
+      AUTH_JWT_SECRET: '0123456789abcdef0123456789abcdef',
+    };
 
     expect(resolveConfig({}, env)().authentication).toEqual({
       accessToken: { key: '0123456789abcdef0123456789abcdef' },
@@ -166,12 +168,80 @@ describe('authConfig', () => {
     expect(resolved.enableJwtProvider).toBe(false);
   });
 
+  it('resolves breached-password options from environment variables', () => {
+    const resolved = resolveConfig(
+      {},
+      {
+        AUTH_PASSWORD_BREACH_ENABLED: 'true',
+        AUTH_PASSWORD_BREACH_BASE_URL: 'https://passwords.example.com',
+        AUTH_PASSWORD_BREACH_TIMEOUT: '250ms',
+        AUTH_PASSWORD_BREACH_CACHE_TTL: '60000',
+        AUTH_PASSWORD_BREACH_MIN_BREACH_COUNT: '3',
+        AUTH_PASSWORD_BREACH_FAIL_OPEN: 'false',
+      },
+    )();
+
+    expect(resolved.passwordBreach).toEqual({
+      enabled: true,
+      baseUrl: 'https://passwords.example.com',
+      timeout: '250ms',
+      cacheTtl: 60_000,
+      minBreachCount: 3,
+      failOpen: false,
+    });
+  });
+
+  it('uses defaults and lets explicit breached-password options win', () => {
+    expect(
+      resolveConfig({ passwordBreach: { enabled: true } }, {})().passwordBreach,
+    ).toEqual({
+      enabled: true,
+      baseUrl: 'https://api.pwnedpasswords.com',
+      timeout: '5s',
+      cacheTtl: 300_000,
+      minBreachCount: 1,
+      failOpen: true,
+    });
+
+    const resolved = resolveConfig(
+      {
+        passwordBreach: {
+          enabled: true,
+          baseUrl: 'https://passwords.example.com',
+          timeout: 2000,
+          cacheTtl: 10_000,
+          minBreachCount: 2,
+          failOpen: false,
+        },
+      },
+      {
+        AUTH_PASSWORD_BREACH_BASE_URL: 'https://env.example.com',
+        AUTH_PASSWORD_BREACH_CACHE_TTL: '1000',
+      },
+    )();
+
+    expect(resolved.passwordBreach).toEqual({
+      enabled: true,
+      baseUrl: 'https://passwords.example.com',
+      timeout: 2000,
+      cacheTtl: 10_000,
+      minBreachCount: 2,
+      failOpen: false,
+    });
+  });
+
   it('rejects malformed environment values', () => {
     expect(() =>
       resolveConfig({}, { AUTH_ENABLE_CONTROLLERS: 'yes' })(),
     ).toThrow();
     expect(() =>
       resolveConfig({}, { AUTH_JWT_SECRET: 'too-short' })(),
+    ).toThrow();
+    expect(() =>
+      resolveConfig({}, { AUTH_PASSWORD_BREACH_TIMEOUT: '5x' })(),
+    ).toThrow();
+    expect(() =>
+      resolveConfig({}, { AUTH_PASSWORD_BREACH_CACHE_TTL: '-1' })(),
     ).toThrow();
   });
 });

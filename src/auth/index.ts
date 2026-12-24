@@ -14,10 +14,26 @@
 
 export { XNestAuthModule } from './auth.module.js';
 export { authConfig, resolveConfig } from './auth.options.js';
-export type { AuthConfig, AuthEnv, ResolvedXNestAuthModuleOptions, XNestAuthModuleOptions } from './auth.options.js';
-export { XNEST_AUTH_OPTIONS } from './auth.constants.js';
+export type {
+  AuthConfig,
+  AuthEnv,
+  ResolvedPasswordBreachOptions,
+  ResolvedXNestAuthModuleOptions,
+  XNestAuthModuleOptions,
+  XNestPasswordBreachOptions,
+} from './auth.options.js';
+export {
+  XNEST_AUTH_OPTIONS,
+  XNEST_PASSWORD_BREACH_CACHE_PREFIX,
+  XNEST_PASSWORD_BREACH_HTTP_CLIENT,
+} from './auth.constants.js';
 
-export { AuthenticationProvider, ApiKeyProvider, SessionCookieProvider, JwtBearerProvider } from '@nestjs/authentication';
+export {
+  AuthenticationProvider,
+  ApiKeyProvider,
+  SessionCookieProvider,
+  JwtBearerProvider,
+} from '@nestjs/authentication';
 export { github, google, microsoft } from '@nestjs/authentication';
 
 export * from './entities/index.js';
@@ -27,6 +43,10 @@ export * from './dto/auth.schemas.js';
 
 export { UsersService } from './services/users.service.js';
 export { CredentialsService } from './services/credentials.service.js';
+export {
+  PasswordBreachService,
+  type PasswordBreachResult,
+} from './services/password-breach.service.js';
 export { EmailVerificationHandlerImpl } from './services/email-verification.handler.js';
 export { PasswordResetHandlerImpl } from './services/password-reset.handler.js';
 export { MagicLinkHandlerImpl } from './services/magic-link.handler.js';

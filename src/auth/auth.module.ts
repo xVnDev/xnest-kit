@@ -17,16 +17,26 @@
  * @see https://docs.nestjs.com/modules.md
  */
 
-import { Module, type DynamicModule, type Provider, type Type } from '@nestjs/common';
+import {
+  Module,
+  type DynamicModule,
+  type Provider,
+  type Type,
+} from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { HttpClientModule } from '@nestjs/http-client';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 
 import { AUTH_TYPEORM_ENTITIES } from './entities/index.js';
-import { XNEST_AUTH_OPTIONS } from './auth.constants.js';
-import { type ResolvedXNestAuthModuleOptions, resolveConfig } from './auth.options.js';
+import {
+  XNEST_AUTH_OPTIONS,
+  XNEST_PASSWORD_BREACH_HTTP_CLIENT,
+} from './auth.constants.js';
+import { type XNestAuthModuleOptions, resolveConfig } from './auth.options.js';
 import { UsersService } from './services/users.service.js';
 import { CredentialsService } from './services/credentials.service.js';
+import { PasswordBreachService } from './services/password-breach.service.js';
 import { EmailVerificationHandlerImpl } from './services/email-verification.handler.js';
 import { PasswordResetHandlerImpl } from './services/password-reset.handler.js';
 import { MagicLinkHandlerImpl } from './services/magic-link.handler.js';
@@ -98,20 +108,24 @@ export class XNestAuthModule {
   /**
    * Creates the dynamic module from xnest-kit and NestJS auth options.
    *
-   * @param options Partial resolved options; missing values come from
-   * environment variables and built-in defaults. `authentication` is passed
-   * directly to `AuthenticationModule.forRoot(...)`.
+   * @param options Explicit auth options; missing values come from environment
+   * variables and built-in defaults. `authentication` is passed directly to
+   * `AuthenticationModule.forRoot(...)`.
    * @returns A Nest dynamic module with selected imports, controllers,
    * providers, and exports.
    * @see https://docs.nestjs.com/fundamentals/dynamic-modules.md
    * @see https://docs.nestjs.com/security/authentication.md
    */
-  static forRoot(options: Partial<ResolvedXNestAuthModuleOptions> = {}): DynamicModule {
+  static forRoot(options: XNestAuthModuleOptions = {}): DynamicModule {
     const resolved = resolveConfig(options)();
     const authOpts = resolved.authentication;
 
-    const wantsSession = (resolved.enableSessionProvider ?? authOpts.session !== undefined) !== false;
-    const wantsJwt = (resolved.enableJwtProvider ?? authOpts.accessToken !== undefined) !== false;
+    const wantsSession =
+      (resolved.enableSessionProvider ?? authOpts.session !== undefined) !==
+      false;
+    const wantsJwt =
+      (resolved.enableJwtProvider ?? authOpts.accessToken !== undefined) !==
+      false;
     const wantsEmailVerification = authOpts.emailVerification !== undefined;
     const wantsPasswordReset = authOpts.passwordReset !== undefined;
     const wantsMagicLink = authOpts.magicLink !== undefined;
@@ -119,6 +133,7 @@ export class XNestAuthModule {
     const wantsMfa = authOpts.mfa !== undefined;
     const wantsPasskey = authOpts.passkey !== undefined;
     const wantsApiKey = resolved.enableApiKeyProvider === true;
+    const wantsPasswordBreach = resolved.passwordBreach?.enabled === true;
 
     const storeProviders: Provider[] = resolved.useTypeormStores
       ? [
@@ -144,7 +159,10 @@ export class XNestAuthModule {
     const authProviderProviders: Provider[] = [
       ...providerIf(Boolean(wantsSession), SessionCookieAuthProvider),
       ...providerIf(Boolean(wantsJwt), JwtBearerAuthProvider),
-      ...providerIf(Boolean(wantsApiKey) && resolved.useTypeormStores, TypeormApiKeyProvider),
+      ...providerIf(
+        Boolean(wantsApiKey) && resolved.useTypeormStores,
+        TypeormApiKeyProvider,
+      ),
     ];
 
     const controllers = resolved.enableControllers
@@ -158,7 +176,10 @@ export class XNestAuthModule {
           ...controllerIf(wantsMagicLink, MagicLinkController),
           ...controllerIf(wantsOidc, OidcController),
           ...controllerIf(wantsPasskey, PasskeyController),
-          ...controllerIf(wantsApiKey && resolved.useTypeormStores, ApiKeyController),
+          ...controllerIf(
+            wantsApiKey && resolved.useTypeormStores,
+            ApiKeyController,
+          ),
         ]
       : [];
 
@@ -167,7 +188,18 @@ export class XNestAuthModule {
       ...(resolved.authorization?.enabled === false
         ? []
         : [AuthorizationModule.forRoot(resolved.authorization)]),
-      ...(resolved.useTypeormStores ? [TypeOrmModule.forFeature([...AUTH_TYPEORM_ENTITIES])] : []),
+      ...(resolved.useTypeormStores
+        ? [TypeOrmModule.forFeature([...AUTH_TYPEORM_ENTITIES])]
+        : []),
+      ...(wantsPasswordBreach && resolved.passwordBreach
+        ? [
+            HttpClientModule.register({
+              name: XNEST_PASSWORD_BREACH_HTTP_CLIENT,
+              baseUrl: resolved.passwordBreach.baseUrl,
+              timeout: resolved.passwordBreach.timeout,
+            }),
+          ]
+        : []),
     ];
 
     return {
@@ -181,6 +213,7 @@ export class XNestAuthModule {
         ...storeProviders,
         ...handlerProviders,
         ...authProviderProviders,
+        ...providerIf(wantsPasswordBreach, PasswordBreachService),
       ],
       exports: [
         XNEST_AUTH_OPTIONS,
@@ -188,7 +221,10 @@ export class XNestAuthModule {
         CredentialsService,
         AuthenticationModule,
         AuthorizationModule,
-        ...(wantsApiKey && resolved.useTypeormStores ? [TypeormApiKeyProvider] : []),
+        ...(wantsApiKey && resolved.useTypeormStores
+          ? [TypeormApiKeyProvider]
+          : []),
+        ...(wantsPasswordBreach ? [PasswordBreachService] : []),
       ],
     };
   }

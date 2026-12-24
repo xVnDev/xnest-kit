@@ -240,6 +240,7 @@
     "@nestjs/cache-manager": "^12.0.5",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
+    "@nestjs/http-client": "^1.0.0",
     "@nestjs/i18n": "^1.0.0",
     "@nestjs/mail": "^1.0.0",
     "@nestjs/observe": "^0.3.31",
@@ -276,6 +277,7 @@
     "@nestjs/cache-manager": "^12.0.0",
     "@nestjs/common": "^12.0.0",
     "@nestjs/config": "^12.1.1",
+    "@nestjs/http-client": "^1.0.0",
     "@nestjs/i18n": "^1.0.0",
     "@nestjs/mail": "^1.0.0",
     "@nestjs/observe": "^0.3.31",
@@ -301,6 +303,9 @@
       "optional": true
     },
     "@nestjs/config": {
+      "optional": true
+    },
+    "@nestjs/http-client": {
       "optional": true
     },
     "@nestjs/i18n": {

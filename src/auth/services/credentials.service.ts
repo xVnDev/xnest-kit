@@ -11,10 +11,11 @@
  * @see https://docs.nestjs.com/security/encryption-and-hashing.md
  * @see https://docs.nestjs.com/providers.md
  */
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, Optional } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 
 import type { AuthUser } from '../interfaces/user.interface.js';
+import { PasswordBreachService } from './password-breach.service.js';
 import { UsersService } from './users.service.js';
 
 /**
@@ -34,12 +35,14 @@ export class CredentialsService {
    *
    * @param users - User service used to read and persist account records.
    * @param passwordHasher - Nest authentication password hasher used for secure hash/verify operations.
+   * @param passwordBreach - Optional breached-password checker enabled by `passwordBreach.enabled`.
    * @see https://docs.nestjs.com/security/authentication.md
    * @see https://docs.nestjs.com/providers.md
    */
   constructor(
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
+    @Optional() private readonly passwordBreach?: PasswordBreachService,
   ) {}
 
   /**
@@ -56,10 +59,17 @@ export class CredentialsService {
    * @see https://docs.nestjs.com/security/authentication.md
    * @see https://docs.nestjs.com/security/encryption-and-hashing.md
    */
-  async register(email: string, password: string, name?: string | null): Promise<AuthUser> {
+  async register(
+    email: string,
+    password: string,
+    name?: string | null,
+  ): Promise<AuthUser> {
     const existing = await this.users.findByEmail(email);
     if (existing) {
       throw new ConflictException('Email already registered');
+    }
+    if (this.passwordBreach) {
+      await this.passwordBreach.assertNotBreached(password);
     }
     return this.users.create({
       email,
@@ -86,12 +96,18 @@ export class CredentialsService {
    */
   async verify(email: string, password: string): Promise<AuthUser | null> {
     const found = await this.users.findCredentials(email);
-    const valid = await this.passwordHasher.verify(password, found?.passwordHash);
+    const valid = await this.passwordHasher.verify(
+      password,
+      found?.passwordHash,
+    );
     if (!valid || !found?.passwordHash) {
       return null;
     }
     if (this.passwordHasher.needsRehash(found.passwordHash)) {
-      await this.users.updatePasswordHash(found.user.id, await this.passwordHasher.hash(password));
+      await this.users.updatePasswordHash(
+        found.user.id,
+        await this.passwordHasher.hash(password),
+      );
     }
     return found.user;
   }
