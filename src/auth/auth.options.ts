@@ -210,9 +210,7 @@ function resolveDefaults(
     authentication.accessToken !== undefined;
 
   const enableApiKeyProvider =
-    options.enableApiKeyProvider ??
-    parsed.AUTH_ENABLE_API_KEY_PROVIDER ??
-    false;
+    options.enableApiKeyProvider ?? parsed.AUTH_ENABLE_API_KEY_PROVIDER;
 
   const passwordBreachEnabled =
     options.passwordBreach?.enabled ??

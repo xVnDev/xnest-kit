@@ -59,7 +59,11 @@ describe('mailConfig', () => {
     expect(
       resolveConfig(
         {},
-        { MAIL_TRANSPORT: 'smtp', SMTP_URL: 'smtp://localhost:587' },
+        {
+          MAIL_TRANSPORT: 'smtp',
+          SMTP_URL: 'smtp://localhost:587',
+          SMTP_START_TLS: 'required',
+        },
       )().transport,
     ).toBeInstanceOf(SmtpTransport);
     expect(
@@ -83,6 +87,12 @@ describe('mailConfig', () => {
 
     expect(resolved.templates).toBeInstanceOf(FileTemplateEngine);
     expect(resolved.retry).toBe(false);
+  });
+
+  it('builds a template engine with default layout and cache', () => {
+    const resolved = resolveConfig({}, { MAIL_TEMPLATE_DIR: 'mail/templates' })();
+
+    expect(resolved.templates).toBeInstanceOf(FileTemplateEngine);
   });
 
   it('applies caller overrides last', () => {
