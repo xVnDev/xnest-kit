@@ -107,7 +107,7 @@ export class PasswordBreachService {
     // never stored or used for authentication; only its first 5 hex characters
     // are sent upstream.
     // codeql[js/insufficient-password-hash]: k-anonymity lookup, not a password hash
-    const digest = createHash('sha1').update(password).digest('hex'); // lgtm[js/insufficient-password-hash]
+    const digest = createHash('sha1').update(password).digest('hex');
     const hash = digest.toUpperCase();
     const prefix = hash.slice(0, 5);
     const suffix = hash.slice(5);
