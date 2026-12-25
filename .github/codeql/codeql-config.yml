@@ -1,0 +1,8 @@
+name: xnest-kit CodeQL config
+
+# SHA-1 is mandated by the Pwned Passwords k-anonymity API in
+# password-breach.service.ts (only a 5-char prefix is sent upstream; never used
+# for password storage/authentication). Ignore this file to suppress the
+# js/insufficient-password-hash false positive for that API requirement.
+paths-ignore:
+  - src/auth/services/password-breach.service.ts

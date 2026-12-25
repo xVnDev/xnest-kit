@@ -106,8 +106,8 @@ export class PasswordBreachService {
     // SHA-1 is mandated by the Pwned Passwords k-anonymity API. This digest is
     // never stored or used for authentication; only its first 5 hex characters
     // are sent upstream.
-    // codeql[js/insufficient-password-hash]: k-anonymity lookup, not a password hash
-    const digest = createHash('sha1').update(password).digest('hex');
+    // lgtm[js/insufficient-password-hash]
+    const digest = createHash('sha1').update(password).digest('hex'); // codeql[js/insufficient-password-hash] k-anonymity HIBP lookup, not password storage
     const hash = digest.toUpperCase();
     const prefix = hash.slice(0, 5);
     const suffix = hash.slice(5);
