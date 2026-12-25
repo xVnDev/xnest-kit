@@ -48,6 +48,15 @@ describe('storageConfig', () => {
     expect(resolved.disks?.private).toBeInstanceOf(LocalDisk);
   });
 
+  it('supports local signed URLs with the default base URL', () => {
+    const resolved = resolveConfig(
+      {},
+      { STORAGE_SIGNING_KEY: 'x'.repeat(32) },
+    )();
+
+    expect(resolved.disks?.private).toBeInstanceOf(LocalDisk);
+  });
+
   it('resolves an S3 disk with credentials', () => {
     const resolved = resolveConfig(
       {},
@@ -66,6 +75,42 @@ describe('storageConfig', () => {
 
     expect(resolved.default).toBe('uploads');
     expect(resolved.disks?.uploads).toBeInstanceOf(S3Disk);
+  });
+
+  it('resolves an S3 disk without endpoint, session token or public URL', () => {
+    const resolved = resolveConfig(
+      {},
+      {
+        STORAGE_DRIVER: 's3',
+        AWS_ACCESS_KEY_ID: 'key',
+        AWS_SECRET_ACCESS_KEY: 'secret',
+      },
+    )();
+
+    expect(resolved.disks?.private).toBeInstanceOf(S3Disk);
+  });
+
+  it('resolves an S3 disk with a public URL', () => {
+    const resolved = resolveConfig(
+      {},
+      {
+        STORAGE_DRIVER: 's3',
+        STORAGE_PUBLIC_URL: 'https://cdn.example.com/assets',
+        AWS_ACCESS_KEY_ID: 'key',
+        AWS_SECRET_ACCESS_KEY: 'secret',
+      },
+    )();
+
+    expect(resolved.disks?.private).toBeInstanceOf(S3Disk);
+  });
+
+  it('throws when S3 credentials are incomplete', () => {
+    expect(() =>
+      resolveConfig(
+        {},
+        { STORAGE_DRIVER: 's3', AWS_SECRET_ACCESS_KEY: 'secret' },
+      )(),
+    ).toThrow('S3Disk needs credentials');
   });
 
   it('applies caller overrides last', () => {

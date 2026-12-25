@@ -50,7 +50,7 @@ function resolveDisk(parsed: ParsedStorageEnv): StorageDisk {
   if (parsed.STORAGE_DRIVER === 'local') {
     return new LocalDisk({
       root: `${parsed.STORAGE_ROOT}/${parsed.STORAGE_DEFAULT_DISK}`,
-      ...(publicUrl === undefined ? {} : { publicUrl }),
+      publicUrl: publicUrl!,
       ...signedUrls,
     });
   }

@@ -1,0 +1,9 @@
+# Enable in-source CodeQL suppression comments (`// codeql[rule-id]` and
+# `// lgtm[rule-id]`). The default code-scanning suite does not include the
+# `alert-suppression` query, so without this suite GitHub code scanning ignores
+# suppression annotations in the source.
+- description: In-source alert suppression annotations
+- queries: .
+  from: codeql/javascript-queries
+- include:
+    id: js/alert-suppression

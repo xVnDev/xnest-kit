@@ -5,6 +5,13 @@ All notable changes to this package will be documented in this file.
 This project uses [Changesets](https://github.com/changesets/changesets) for versioning.
 The major version tracks the supported NestJS major line (see `docs/release-versioning.md`).
 
+## 12.1.3
+
+### Patch Changes
+
+- Add the `auth` subpath: `XNestAuthModule.forRoot(...)` composes `@nestjs/authentication` and `@nestjs/authorization` with pass-through options, TypeORM entities/stores, default credential providers, handlers and feature-gated built-in controllers following the Nest auth docs. Add `authConfig` / `resolveConfig` for zod-validated `AUTH_*` env defaults with `KEY` / `asProvider()` and caller overrides applied last. Add optional breached-password checks against Pwned Passwords using cached k-anonymity lookups with a named `@nestjs/http-client` client and `failOpen` defaulting to `true`. Update the README feature table, auth README, compatibility matrix and roadmap to mark `auth` as Ready.
+- a196781: Simplify package documentation and publish metadata: rewrite the root README, move feature docs into per-subpackage READMEs with native-NestJS comparison and Zod env-validation examples, and compact package.json exports/keywords/links to reduce npm package size.
+
 ## 12.1.2
 
 ### Patch Changes
