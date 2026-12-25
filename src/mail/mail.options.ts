@@ -63,7 +63,7 @@ function resolveTransport(parsed: ParsedMailEnv): MailTransport {
   }
   if (parsed.MAIL_TRANSPORT === 'smtp') {
     return new SmtpTransport({
-      url: parsed.SMTP_URL ?? '',
+      url: parsed.SMTP_URL!,
       pool: parsed.SMTP_POOL,
       ...(parsed.SMTP_START_TLS === undefined
         ? {}
@@ -71,7 +71,7 @@ function resolveTransport(parsed: ParsedMailEnv): MailTransport {
     });
   }
   if (parsed.MAIL_TRANSPORT === 'resend') {
-    return new ResendTransport({ apiKey: parsed.RESEND_API_KEY ?? '' });
+    return new ResendTransport({ apiKey: parsed.RESEND_API_KEY! });
   }
   return new FileMailTransport({ directory: parsed.MAIL_DIRECTORY });
 }

@@ -181,6 +181,26 @@ describe('setupOpenApi', () => {
     });
   });
 
+  it('uses default scheme names and locations when auth details are minimal', async () => {
+    const app = await startApp();
+
+    await setupOpenApi(
+      app,
+      swaggerConfig({
+        auth: { bearer: true, apiKey: { name: 'x-api-key' } },
+      }),
+    );
+    await app.init();
+
+    const response = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+    expect(response.body.components.securitySchemes).toMatchObject({
+      bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      apiKey: { type: 'apiKey', name: 'x-api-key', in: 'header' },
+    });
+  });
+
   it('registers custom cookie scheme metadata', async () => {
     const app = await startApp();
 
