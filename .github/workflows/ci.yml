@@ -173,6 +173,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
+          config-file: ${{ matrix.language == 'javascript-typescript' && './.github/codeql/codeql-config.yml' || '' }}
           queries: ${{ matrix.language == 'javascript-typescript' && './.github/codeql/alert-suppression.qls' || '' }}
 
       - name: Perform CodeQL analysis
