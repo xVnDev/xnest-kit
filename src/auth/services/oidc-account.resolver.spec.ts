@@ -118,9 +118,11 @@ describe('OidcAccountResolverImpl', () => {
 
     it('refuses a profile without an email', async () => {
       const { resolver, findByEmail } = createResolver();
+      const profile = makeProfile();
+      delete profile.email;
 
       await expect(
-        resolver.resolveUser(makeProfile({ email: undefined }), tokens, {}),
+        resolver.resolveUser(profile, tokens, {}),
       ).resolves.toBeNull();
       expect(findByEmail).not.toHaveBeenCalled();
     });
@@ -157,8 +159,10 @@ describe('OidcAccountResolverImpl', () => {
     it('stores a null name when the profile has no name', async () => {
       const { resolver, create } = createResolver();
       create.mockResolvedValueOnce({ ...baseUser, id: 'new-1' });
+      const profile = makeProfile();
+      delete profile.name;
 
-      await resolver.resolveUser(makeProfile({ name: undefined }), tokens, {});
+      await resolver.resolveUser(profile, tokens, {});
 
       expect(create).toHaveBeenCalledWith(
         expect.objectContaining({ name: null }),
