@@ -1,6 +1,7 @@
 ﻿# Compatibility matrix (NestJS 12)
 
-Verified: 2026-12-16 (npm registry lookups from this repository).
+Verified: 2026-12-16 (npm registry lookups from this repository); auth and
+breached-password rows verified 2026-12-25.
 
 ## Scope
 
@@ -46,8 +47,9 @@ npm view @nestjs/platform-node@12.7.2 peerDependencies
 ## Official NestJS 12 modules / built-ins (P0-07b)
 
 Verified against NestJS docs (docs.nestjs.com, fetched 2026-12-16) and the
-installed package typings for the config-only subpaths (2026-12-19). The
-official APIs are used directly; `xnest-kit` does not re-implement them.
+installed package typings for the config-only subpaths (2026-12-19) and auth
+integration (2026-12-25). The official APIs are used directly; `xnest-kit` does
+not re-implement them.
 
 | Surface                            | Verified package line                                                                     | Official API shape                                                                                                              | `xnest-kit` status                                                                    |
 | ---------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -56,8 +58,9 @@ official APIs are used directly; `xnest-kit` does not re-implement them.
 | Scalar API Reference (optional UI) | `@scalar/nestjs-api-reference@1.2.50`                                                     | `apiReference({ url })` mounted by the app                                                                                      | Optional via `swaggerConfig({ ui: 'scalar' })`; JSON stays available with `ui: false` |
 | Internationalization               | `@nestjs/i18n@1.0.0` (peer `@nestjs/common/core ^12.1.0`)                                 | `I18nModule.forRoot({ loader, ... })` / `forRootAsync(...)`; `loader` is required and may be a class or instance                | Ready via `i18nConfig`; supplies `JsonI18nLoader` from env                            |
 | Mail                               | `@nestjs/mail@1.0.0` (peer Nest 11/12)                                                    | `MailModule.forRoot({ transport, templates?, from? })` / `forRootAsync(...)`; transport classes must be top-level in async mode | Ready via `mailConfig`; env selects file / log / SMTP / Resend                        |
-| Authentication                     | `@nestjs/authentication@1.0.0`                                                            | `AuthenticationModule.forRoot(...)` / `forRootAsync(...)` with guards and decorators                                            | Planned; `auth` subpath is still a placeholder                                        |
-| Authorization                      | `@nestjs/authorization@1.0.0`                                                             | `AuthorizationModule.forRoot(...)` / `@Authorize(...)` guards                                                                   | Planned; no public helper yet                                                         |
+| Authentication                     | `@nestjs/authentication@1.0.0`                                                            | `AuthenticationModule.forRoot(...)` / `forRootAsync(...)` with guards and decorators                                            | Ready via `XNestAuthModule.forRoot(...)` / `authConfig`; options pass through         |
+| Authorization                      | `@nestjs/authorization@1.0.0`                                                             | `AuthorizationModule.forRoot(...)` / `@Authorize(...)` guards                                                                   | Ready via `XNestAuthModule` `authorization` pass-through                              |
+| HTTP client (supporting)           | `@nestjs/http-client@1.0.0`                                                               | `HttpClientModule.register({ name, baseUrl, timeout })` named clients with `@InjectHttpClient(name)`                            | Used by the auth breached-password check via a named client; optional peer            |
 | File storage                       | `@nestjs/storage@1.0.0` (peer `@nestjs/common/core ^12.1.0`)                              | `StorageModule.forRoot({ default, disks })` / `forRootAsync(...)`                                                               | Ready via `storageConfig`; disks stay app-owned                                       |
 | Config (supporting)                | `@nestjs/config@12.1.1`                                                                   | `registerAs()`, `ConfigModule.forRoot(...)`, `ConfigService.get(...)`                                                           | Ready; `registerAs` helpers live in `src/common/config.ts`                            |
 | Cache (supporting)                 | `@nestjs/cache-manager@12.0.5`, `cache-manager@7.2.12`, `keyv@6.2.0`, `@keyv/redis@6.2.0` | `CacheModule.register(...)` / `registerAsync(...)`; `createKeyv()` / `createKeyvNonBlocking()` for Redis stores                 | Ready via `cacheConfig`; first Redis URL is primary, rest are non-blocking fallbacks  |
@@ -76,7 +79,8 @@ official APIs are used directly; `xnest-kit` does not re-implement them.
 ## Replica-client assumptions (P0-07c)
 
 Verified: 2026-12-16 (TypeORM docs + ioredis README + npm package metadata),
-updated 2026-12-19 for the config-only mappings shipped in 12.1.2. No replica
+updated 2026-12-19 for the config-only mappings shipped in 12.1.2 and
+2026-12-25 for the auth toolkit shipped in 12.1.3. No replica
 client is created by `xnest-kit`; configs only map env values to first-party
 options and record the operational risks below.
 

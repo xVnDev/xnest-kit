@@ -6,10 +6,39 @@ and this file is the release-level summary. Version alignment follows
 `docs/release-versioning.md`; verified first-party APIs live in
 `docs/compatibility-matrix.md`.
 
-## 12.1.2 (pending release)
+## 12.1.3 (pending release)
 
-Patch changeset ready (`12.1.1` to `12.1.2`). Publishing happens when the
+Patch changeset ready (`12.1.2` to `12.1.3`). Publishing happens when the
 **Version Packages** PR is merged on `master`.
+
+### Auth toolkit
+
+- New `auth` subpath: `XNestAuthModule.forRoot(...)` composes
+  `@nestjs/authentication` and `@nestjs/authorization` with pass-through options,
+  and `authConfig` / `resolveConfig` expose zod-validated `AUTH_*` env defaults
+  with `KEY` / `asProvider()` and caller overrides applied last.
+- TypeORM entities and store adapters cover every Nest authentication storage
+  contract; default session cookie, JWT bearer and optional API key providers plus
+  email verification, password reset, magic link and OIDC handlers are included.
+- Built-in feature-gated controllers follow the Nest authentication docs:
+  auth, sessions, tokens, email verification, password reset, MFA, magic link,
+  OIDC, passkeys and API keys under `AUTH_ROUTE_PREFIX` (default `auth`).
+- Optional breached-password checks validate new passwords against Pwned
+  Passwords with k-anonymity lookups and cached prefix ranges, using a named
+  `@nestjs/http-client` client and `CacheModule`. `failOpen` defaults to `true`.
+- Added optional peers/dev deps: `@nestjs/authentication`,
+  `@nestjs/authorization` and `@nestjs/http-client`.
+- Root README, auth README, compatibility matrix and roadmap updated: `auth` is
+  now **Ready**.
+
+### Still pending
+
+`templates` and `integrations` remain placeholder subpaths. Use the first-party
+Nest packages directly until real helpers are released.
+
+## 12.1.2 (released)
+
+Released via the **Version Packages** PR on `master`.
 
 ### Config-only subpaths
 

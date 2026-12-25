@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">xnest-kit</h1>
-<p align="center">Thin, zod-validated config helpers for <a href="https://docs.nestjs.com">NestJS 12</a>. No wrapper modules, no custom DI tokens, no bundled runtime dependencies.</p>
+<p align="center">Thin, zod-validated config helpers and an auth toolkit for <a href="https://docs.nestjs.com">NestJS 12</a>. First-party APIs, no bundled runtime dependencies.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/xnest-kit"><img src="https://img.shields.io/npm/v/xnest-kit?style=flat-square" alt="npm version" /></a>
@@ -16,11 +16,11 @@
   <a href="https://sonarcloud.io/summary/new_code?id=xVnDev_xnest-kit"><img src="https://sonarcloud.io/api/project_badges/measure?project=xVnDev_xnest-kit&metric=coverage" alt="SonarQube coverage" /></a>
 </p>
 
-<p align="center">NestJS config toolkit ? Zod env validation ? TypeORM ? BullMQ ? Cache (Redis/Keyv) ? I18n ? Mail ? Storage ? Swagger/Scalar ? Observe ? Security ? Throttler</p>
+<p align="center">NestJS config toolkit ? Zod env validation ? TypeORM ? BullMQ ? Cache (Redis/Keyv) ? I18n ? Mail ? Storage ? Swagger/Scalar ? Observe ? Security ? Throttler ? Auth</p>
 
 ## Why
 
-- **Config only:** returns plain Nest options + `KEY`/`asProvider()` (no wrapper modules/DI tokens).
+- **Config-first:** returns plain Nest options + `KEY`/`asProvider()` for config subpaths; `auth` composes first-party auth modules through `XNestAuthModule`.
 - **Zero bundled runtime deps:** `@nestjs/common` is the only required peer.
 - **Zod-validated env:** fail-fast on invalid values; caller overrides win.
 - **Tree-shakeable:** ESM/CJS subpath exports, `sideEffects: false`.
@@ -31,6 +31,8 @@
 npm install xnest-kit
 # install peers for the subpaths you use, e.g.:
 npm install @nestjs/typeorm typeorm pg zod
+# auth peers:
+npm install @nestjs/authentication @nestjs/authorization typeorm
 ```
 
 ## Quick start
@@ -65,7 +67,7 @@ await app.listen(3000);
 
 ## Features
 
-Plain config helpers only (no custom Nest module wrappers). **Ready** = implemented + tested. **Planned** = placeholder.
+Config subpaths return plain Nest options; `auth` provides a thin `XNestAuthModule` over the first-party auth modules. **Ready** = implemented + tested. **Planned** = placeholder.
 
 | Subpath        | Status  | Export                                        | Docs                                 |
 | -------------- | ------- | --------------------------------------------- | ------------------------------------ |
@@ -81,7 +83,7 @@ Plain config helpers only (no custom Nest module wrappers). **Ready** = implemen
 | `storage`      | Ready   | `storageConfig` / `resolveConfig`             | [README](src/storage/README.md)      |
 | `observe`      | Ready   | `observeConfig` / `resolveConfig`             | [README](src/observe/README.md)      |
 | `common`       | Partial | `zodBooleanEnv`, `zodCsvEnv`, `zodIntegerEnv` | [README](src/common/README.md)       |
-| `auth`         | Planned | placeholder                                   | [README](src/auth/README.md)         |
+| `auth`         | Ready   | `XNestAuthModule` / `authConfig`              | [README](src/auth/README.md)         |
 | `templates`    | Planned | placeholder                                   | [README](src/templates/README.md)    |
 | `integrations` | Planned | placeholder                                   | [README](src/integrations/README.md) |
 

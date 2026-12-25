@@ -1,8 +1,8 @@
-﻿# Roadmap (Phase 0 → config-only 12.1.2)
+﻿# Roadmap (Phase 0 → config-only surfaces + auth toolkit, 12.1.3)
 
 This roadmap tracks phase-0 compatibility and release-readiness work for `xnest-kit`.
 It is intentionally narrow: verify NestJS 12 module APIs, document safe fallbacks,
-and expose only thin config helpers on top of first-party modules.
+and expose only thin helpers/modules on top of first-party packages.
 
 ## P0-07 Compatibility matrix
 
@@ -14,7 +14,7 @@ and expose only thin config helpers on top of first-party modules.
   uses the first Redis URL as a blocking primary with the rest as non-blocking
   fallbacks. Neither claims automatic failover or replica-read correctness.
 
-## Config-only surfaces shipped in 12.1.2
+## Config-only surfaces shipped in 12.1.2 (still current)
 
 - `typeormConfig`, `cacheConfig`, `queueConfig`, `i18nConfig`, `mailConfig`,
   `storageConfig` and `observeConfig` are callable `registerAs` namespaces with
@@ -24,10 +24,21 @@ and expose only thin config helpers on top of first-party modules.
 - Shared namespace helpers live in `src/common/config.ts`; no wrapper modules or
   custom DI tokens are introduced.
 
+## Auth toolkit shipped in 12.1.3
+
+- `XNestAuthModule.forRoot(...)` composes `@nestjs/authentication` and
+  `@nestjs/authorization` with pass-through options, TypeORM entities/stores,
+  default credential providers, handlers and feature-gated controllers.
+- `authConfig` / `resolveConfig` expose zod-validated `AUTH_*` env defaults with
+  `KEY` / `asProvider()` and caller overrides applied last.
+- Optional breached-password checks use Pwned Passwords k-anonymity lookups with
+  cached prefix ranges, a named `@nestjs/http-client` client, and `failOpen` on by
+  default.
+
 ## Still planned
 
-- `auth`, `templates` and `integrations` remain placeholder subpaths. Applications
-  should use the first-party Nest packages directly until real config helpers land.
+- `templates` and `integrations` remain placeholder subpaths. Applications
+  should use the first-party Nest packages directly until real helpers land.
 - Failover, Sentinel/Cluster topology discovery and replica-read routing remain
   application concerns; no claim of automatic replica correctness is made.
 

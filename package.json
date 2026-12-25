@@ -1,6 +1,6 @@
 {
   "name": "xnest-kit",
-  "version": "12.1.2",
+  "version": "12.1.3",
   "description": "NestJS 12 toolkit package",
   "keywords": [
     "nestjs",
@@ -23,6 +23,9 @@
     "throttler",
     "rate-limit",
     "security",
+    "auth",
+    "authentication",
+    "authorization",
     "esm",
     "typescript"
   ],
